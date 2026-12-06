@@ -1,0 +1,26 @@
+# Traefik IngressRoute cho domain tnvhoang.id.vn (Cloudflare SSL Full Strict + Origin Cert)
+# QUAN TRỌNG: KHÔNG dùng StripPrefix vì apps/api/src/main.ts đã đặt sẵn app.setGlobalPrefix('api')
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: vleague-ingress
+  namespace: vleague
+  labels:
+    app.kubernetes.io/part-of: vleague
+    app.kubernetes.io/component: ingress
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`tnvhoang.id.vn`) && (PathPrefix(`/api`) || PathPrefix(`/uploads`))
+      kind: Rule
+      services:
+        - name: vleague-api-svc
+          port: 8080
+    - match: Host(`tnvhoang.id.vn`)
+      kind: Rule
+      services:
+        - name: vleague-web-svc
+          port: 80
+  tls:
+    secretName: vleague-origin-tls

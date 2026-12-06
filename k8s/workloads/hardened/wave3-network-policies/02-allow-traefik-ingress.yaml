@@ -1,0 +1,27 @@
+# ĐỢT 3 HARDENING (CIS 4.3.2) — Chỉ cho phép Traefik (namespace traefik) gọi vào Pod FE và BE trên cổng 8080
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-traefik-to-apps
+  namespace: vleague
+  labels:
+    app.kubernetes.io/part-of: vleague
+    cis-control: "4.3.2"
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - vleague-web
+          - vleague-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - protocol: TCP
+          port: 8080

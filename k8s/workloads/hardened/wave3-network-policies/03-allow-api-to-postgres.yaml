@@ -1,0 +1,54 @@
+# ĐỢT 3 HARDENING (CIS 4.3.2) — Chỉ cho phép BE (vleague-api) và Job (vleague-migration) kết nối PostgreSQL cổng 5432
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-egress-to-postgres
+  namespace: vleague
+  labels:
+    app.kubernetes.io/part-of: vleague
+    cis-control: "4.3.2"
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - vleague-api
+          - vleague-migration
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: vleague-postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-postgres-ingress-from-api
+  namespace: vleague
+  labels:
+    app.kubernetes.io/part-of: vleague
+    cis-control: "4.3.2"
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: vleague-postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - vleague-api
+                  - vleague-migration
+      ports:
+        - protocol: TCP
+          port: 5432

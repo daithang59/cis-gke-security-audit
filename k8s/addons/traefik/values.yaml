@@ -1,0 +1,52 @@
+# Helm values cho Traefik (namespace: traefik)
+# Hỗ trợ HTTPS từ Cloudflare SSL Full (Strict) bằng Origin Certificate trên IngressRoute
+
+deployment:
+  replicas: 1
+
+ports:
+  web:
+    port: 8000
+    exposedPort: 80
+    redirections:
+      entryPoint:
+        to: websecure
+        scheme: https
+        permanent: true
+  websecure:
+    port: 8443
+    exposedPort: 443
+
+service:
+  enabled: true
+  type: LoadBalancer
+
+providers:
+  kubernetesCRD:
+    enabled: true
+    allowCrossNamespace: false
+    allowExternalNameServices: false
+  kubernetesIngress:
+    enabled: false
+
+securityContext:
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsGroup: 65532
+  runAsNonRoot: true
+  runAsUser: 65532
+
+podSecurityContext:
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi

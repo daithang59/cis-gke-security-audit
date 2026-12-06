@@ -1,0 +1,59 @@
+# ĐỢT 1 HARDENING — Job Prisma Migration dùng SA riêng, tắt token và đọc DATABASE_URL từ FILE MOUNT
+# Lưu ý: Chạy `kubectl delete job vleague-migration -n vleague --ignore-not-found` trước khi apply
+# để không còn Pod Job Baseline cũ lưu trong namespace vleague khi chạy audit After.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vleague-migration
+  namespace: vleague
+  labels:
+    app: vleague-migration
+    app.kubernetes.io/name: vleague-migration
+    app.kubernetes.io/part-of: vleague
+    app.kubernetes.io/component: migration
+    vleague.audit/state: hardened-wave1
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: vleague-migration
+        app.kubernetes.io/name: vleague-migration
+        app.kubernetes.io/part-of: vleague
+        app.kubernetes.io/component: migration
+        vleague.audit/state: hardened-wave1
+    spec:
+      serviceAccountName: vleague-migration-sa
+      automountServiceAccountToken: false
+      restartPolicy: OnFailure
+      securityContext:
+        fsGroup: 10001
+      containers:
+        - name: prisma-migrate
+          image: REPLACE_WITH_API_IMAGE_DIGEST
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              node -r /app/apps/api/load-secrets.cjs /app/node_modules/prisma/build/index.js migrate deploy && \
+              node -r /app/apps/api/load-secrets.cjs /app/node_modules/tsx/dist/cli.mjs prisma/seed-demo-users.ts
+          env:
+            - name: SECRETS_DIR
+              value: /run/secrets/vleague
+          volumeMounts:
+            - name: api-secrets
+              mountPath: /run/secrets/vleague
+              readOnly: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: api-secrets
+          secret:
+            secretName: vleague-api-secrets
+            defaultMode: 0440
