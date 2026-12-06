@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Render toàn bộ Kubernetes manifests trong k8s/ bằng cách điền các placeholder thật
     ra thư mục tạm (mặc định artifacts/rendered-k8s/ — đã nằm trong .gitignore).

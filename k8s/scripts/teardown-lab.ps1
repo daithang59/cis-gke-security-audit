@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Dọn dẹp toàn bộ hạ tầng lab theo đúng thứ tự ngược vào Ngày 7 để tránh sót
     Persistent Disk, Load Balancer hoặc Static IP phát sinh chi phí trên GCP.

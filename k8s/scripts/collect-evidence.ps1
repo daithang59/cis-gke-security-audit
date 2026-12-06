@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Thu thập tự động toàn bộ log bằng chứng hạ tầng/ứng dụng (đã tách khỏi bí mật)
     vào thư mục evidence/thang/<phase>-<timestamp>/ (đã nằm trong .gitignore).

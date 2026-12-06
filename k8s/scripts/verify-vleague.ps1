@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Kiểm thử tự động ứng dụng VLeague và trạng thái bảo mật CIS sau Baseline và sau MỖI ĐỢT Hardening.
 
