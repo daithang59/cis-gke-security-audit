@@ -17,7 +17,7 @@ environment:
 source_control:
   app_repository: "daithang-organization/SE104_VLEAGUE"
   app_branch: "feat/gke-prod-dockerfiles"
-  app_commit_sha: "96cfe3e88b9bbd94cc9c1ee426367d2e23d57aa6"
+  app_commit_sha: "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52"
   # Điền 2 digest thật sau khi Thái chạy build-push-vleague.yml (Luồng 2):
   pinned_images:
     web: "REPLACE_WITH_WEB_IMAGE_DIGEST"

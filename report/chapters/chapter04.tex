@@ -39,7 +39,7 @@ Quản lý ảnh container & Artifact Registry \texttt{vleague-images} tại \te
 Quản lý bí mật & Google Cloud Secret Manager đồng bộ vào namespace \texttt{vleague} thông qua \texttt{sa-eso-vleague} và External Secrets Operator (CIS 4.4.2). \\
 Danh tính CI/CD (OIDC) & Tách biệt hai danh tính không khóa tĩnh: \texttt{sa-ci-builder} (chỉ ghi repo \texttt{vleague-images}) và \texttt{sa-cis-auditor} (5 vai trò đọc metadata GCP, không đọc Secret, không ghi). \\
 Tên miền và TLS & \texttt{https://tnvhoang.id.vn} cấu hình Cloudflare SSL/TLS \textbf{Full (Strict)} kết cuối tại Traefik bằng Cloudflare Origin Certificate. \\
-Mã nguồn và Image Digest & Nhánh \texttt{feat/gke-prod-dockerfiles}, commit \texttt{96cfe3e88b9bbd94cc9c1ee426367d2e23d57aa6}; FE/BE digest: \emph{[Chờ bổ sung sau khi chạy \texttt{build-push-vleague.yml}]}. \\
+Mã nguồn và Image Digest & Nhánh \texttt{feat/gke-prod-dockerfiles}, commit \texttt{94a2bb7a41d6d5fcb160f9ef14d2aa267184af52}; FE/BE digest: \emph{[Chờ bổ sung sau khi chạy \texttt{build-push-vleague.yml}]}. \\
 \end{longtable}
 
 \section{Triển khai ứng dụng VLeague theo kiến trúc 4 tầng}
