@@ -8,18 +8,20 @@ ports:
   web:
     port: 8000
     exposedPort: 80
-    redirections:
-      entryPoint:
-        to: websecure
-        scheme: https
-        permanent: true
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
   websecure:
     port: 8443
     exposedPort: 443
 
 service:
   enabled: true
-  type: LoadBalancer
+  spec:
+    type: LoadBalancer
 
 providers:
   kubernetesCRD:

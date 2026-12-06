@@ -18,6 +18,10 @@ source_control:
   app_repository: "daithang-organization/SE104_VLEAGUE"
   app_branch: "feat/gke-prod-dockerfiles"
   app_commit_sha: "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52"
+  helm_charts:
+    traefik: "43.1.0"
+    external_secrets: "2.15.0"
+    cloudnative_pg: "0.29.2"
   # Điền 2 digest thật sau khi Thái chạy build-push-vleague.yml (Luồng 2):
   pinned_images:
     web: "REPLACE_WITH_WEB_IMAGE_DIGEST"
