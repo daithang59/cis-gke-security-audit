@@ -1,0 +1,27 @@
+project_id     = "your-gcp-project-id"
+region         = "asia-southeast1"
+zone           = "asia-southeast1-a"
+cluster_name   = "vleague-gke-standard"
+tfstate_bucket = "your-gcp-project-id-tfstate"
+
+# Đặt false để Thắng & Hoàng dùng kubectl từ máy nhà qua authorized_networks;
+# nếu bật enable_self_hosted_runner = true ở shared, IP nội bộ của Runner VM sẽ được TỰ ĐỘNG thêm vào danh sách này
+# và Runner dùng cờ --internal-ip để gọi K8s API nội bộ.
+enable_private_endpoint = false
+
+# Thay bằng IP public thực tế dạng /32 của máy bạn & Hoàng (tuyệt đối KHÔNG điền 0.0.0.0/0)
+authorized_networks = [
+  {
+    cidr_block   = "203.0.113.10/32"
+    display_name = "thang-workstation"
+  },
+  {
+    cidr_block   = "203.0.113.20/32"
+    display_name = "hoang-workstation"
+  },
+]
+
+# 2 x e2-standard-2 đủ chạy Traefik + ESO + CNPG (1 instance) + VLeague FE/BE tiết kiệm chi phí lab
+node_count        = 2
+node_machine_type = "e2-standard-2"
+node_disk_size_gb = 40
