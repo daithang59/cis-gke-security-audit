@@ -9,6 +9,7 @@ k8s/
 ├── cluster/          # Tầng 1: StorageClass pd-cmek (CIS 5.9.1)
 ├── addons/           # Tầng 2: Helm values cho Traefik, ESO, CNPG (cài trước tầng 3)
 ├── platform/         # Tầng 3: Namespace vleague, ESO SecretStore/ExternalSecret, CNPG PostgreSQL 16 (1 instance)
+├── scripts/          # Bộ 4 script PowerShell tự động hóa (render, verify, collect-evidence, teardown)
 └── workloads/        # Tầng 4: Ứng dụng VLeague (FE, BE, Migration Job, IngressRoute)
     ├── baseline/     # Trạng thái đo Before (dữ liệu tổng hợp, mạng cô lập)
     └── hardened/     # Trạng thái đo After (áp dụng cuốn chiếu 3 đợt)
@@ -25,6 +26,8 @@ k8s/
 | `REPLACE_WITH_WEB_IMAGE_DIGEST` | Output từ workflow `build-push-vleague.yml` của Thái (`...@sha256:...`) | `baseline/01-*.yaml`, `hardened/wave1/01-*.yaml`, `hardened/wave2/01-*.yaml` |
 | `REPLACE_WITH_API_IMAGE_DIGEST` | Output từ workflow `build-push-vleague.yml` của Thái (`...@sha256:...`) | `baseline/02-*.yaml`, `03-*.yaml`, `hardened/wave1/02-*.yaml`, `03-*.yaml`, `wave2/02-*.yaml`, `03-*.yaml` |
 | `REPLACE_WITH_K8S_API_ENDPOINT_IP` | `kubectl get endpoints kubernetes -n default -o jsonpath="{.subsets[0].addresses[0].ip}"` | `hardened/wave3-network-policies/04-allow-cnpg-operator-and-api.yaml` |
+
+> **Khuyến nghị:** Dùng script [k8s/scripts/render-manifests.ps1](scripts/render-manifests.ps1) để tự động điền 4 placeholder trên ra thư mục tạm `artifacts/rendered-k8s/` (đã nằm trong `.gitignore`) thay vì sửa trực tiếp file mẫu trong Git. Xem đầy đủ bộ 4 script vận hành tại [k8s/scripts/README.md](scripts/README.md).
 
 ## Thứ tự triển khai chuẩn (Ngày 4 $\rightarrow$ Ngày 5)
 
