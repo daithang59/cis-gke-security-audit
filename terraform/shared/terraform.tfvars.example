@@ -1,0 +1,15 @@
+project_id = "your-gcp-project-id"
+region     = "asia-southeast1"
+zone       = "asia-southeast1-a"
+
+# Tên repo GitHub chạy workflows của Thái (định dạng <owner>/<repo>)
+github_repository = "daithang59/cis-gke-security-audit"
+
+# Danh sách nhánh được phép xác thực OIDC (thêm nhánh test của Thái nếu cần)
+github_allowed_refs = [
+  "refs/heads/main",
+]
+
+# Đặt true nếu Thắng & Thái chốt chạy Self-hosted Runner VM trong VPC để gọi K8s API nội bộ
+enable_self_hosted_runner = false
+runner_machine_type       = "e2-small"

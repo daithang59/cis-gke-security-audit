@@ -1,0 +1,16 @@
+# CIS 5.9.1: StorageClass mã hóa Persistent Disk bằng Cloud KMS CMEK
+# Thay REPLACE_WITH_PROJECT_ID bằng GCP Project ID (hoặc lấy nguyên chuỗi từ output kms_crypto_key_id của terraform/shared)
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: pd-cmek
+  labels:
+    app.kubernetes.io/part-of: vleague
+    cis-control: "5.9.1"
+provisioner: pd.csi.storage.gke.io
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+parameters:
+  type: pd-balanced
+  disk-encryption-kms-key: projects/REPLACE_WITH_PROJECT_ID/locations/asia-southeast1/keyRings/vleague-cmek-ring/cryptoKeys/vleague-pd-cmek

@@ -64,4 +64,8 @@ Thumbs.db
 # XeLaTeX report build artifacts
 report/build/
 
+# Local workload & planning notes
+thang_workload/
+
+
 

@@ -1,0 +1,17 @@
+# Cấu hình phi nhạy cảm dùng chung cho API ở cả trạng thái Baseline và Hardened
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vleague-api-config
+  namespace: vleague
+  labels:
+    app.kubernetes.io/part-of: vleague
+    app.kubernetes.io/component: api
+data:
+  NODE_ENV: "production"
+  PORT: "8080"
+  CORS_ORIGIN: "https://tnvhoang.id.vn"
+  FRONTEND_URL: "https://tnvhoang.id.vn"
+  MAIL_SKIP_SEND: "true"
+  JWT_ACCESS_TTL: "15m"
+  JWT_REFRESH_TTL: "7d"

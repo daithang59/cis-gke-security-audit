@@ -1,0 +1,26 @@
+# ĐỢT 3 HARDENING (CIS 4.3.2) — Cho phép toàn bộ Pod trong vleague phân giải tên miền qua kube-dns
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: vleague
+  labels:
+    app.kubernetes.io/part-of: vleague
+    cis-control: "4.3.2"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

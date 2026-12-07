@@ -1,0 +1,153 @@
+# ==============================================================================
+# BẢN NHÁP BÀN GIAO NGỮ CẢNH (LUỒNG 3: THẮNG -> HOÀNG)
+# File này CHỈ chứa metadata phi nhạy cảm (KHÔNG chứa token, password hay secret).
+# Hoàng dùng thông số & danh sách ngoại lệ này làm đầu vào cho policy-context.yaml
+# của cis-gke-audit (cơ chế Assisted Automation / REVIEW).
+# ==============================================================================
+
+schema_version: "1.0"
+environment:
+  mode: "STANDARD"
+  project_id: "REPLACE_WITH_PROJECT_ID"
+  location: "asia-southeast1-a"
+  cluster_name: "vleague-gke-standard"
+  domain: "tnvhoang.id.vn"
+  app_namespace: "vleague"
+
+source_control:
+  app_repository: "daithang-organization/SE104_VLEAGUE"
+  app_branch: "feat/gke-prod-dockerfiles"
+  app_commit_sha: "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52"
+  helm_charts:
+    traefik: "43.1.0"
+    external_secrets: "2.15.0"
+    cloudnative_pg: "0.29.2"
+  # Điền 2 digest thật sau khi Thái chạy build-push-vleague.yml (Luồng 2):
+  pinned_images:
+    web: "REPLACE_WITH_WEB_IMAGE_DIGEST"
+    api: "REPLACE_WITH_API_IMAGE_DIGEST"
+
+workloads:
+  application:
+    - name: "vleague-web"
+      kind: "Deployment"
+      namespace: "vleague"
+      expected_service_account: "vleague-web-sa"
+      requires_k8s_api_token: false
+      expected_secret_delivery: "none"
+    - name: "vleague-api"
+      kind: "Deployment"
+      namespace: "vleague"
+      expected_service_account: "vleague-api-sa"
+      requires_k8s_api_token: false
+      expected_secret_delivery: "file-mount"
+      secret_mount_path: "/run/secrets/vleague"
+    - name: "vleague-migration"
+      kind: "Job"
+      namespace: "vleague"
+      expected_service_account: "vleague-migration-sa"
+      requires_k8s_api_token: false
+      expected_secret_delivery: "file-mount"
+      secret_mount_path: "/run/secrets/vleague"
+
+  database:
+    operator: "cloudnative-pg"
+    cluster_name: "vleague-postgres"
+    service_rw: "vleague-postgres-rw"
+    namespace: "vleague"
+    instances: 1
+    expected_storage_class: "pd-cmek"
+    # CNPG instance manager BẮT BUỘC gọi Kubernetes API để đồng bộ trạng thái cụm:
+    requires_k8s_api_token: true
+    token_justification: "CloudNativePG instance manager cần gọi Kubernetes API để cập nhật Cluster status và quản trị vòng đời PostgreSQL."
+
+# ==============================================================================
+# CÁC NGOẠI LỆ & NGỮ CẢNH PHỤC VỤ 8 CONTROLS MANUAL / ASSISTED AUTOMATION
+# ==============================================================================
+controls_context:
+  # CIS 4.1.2: Danh sách chủ thể HỢP LỆ được phép đọc Kubernetes Secrets
+  "4.1.2":
+    approved_secret_readers:
+      - subject_namespace: "external-secrets"
+        subject_pattern: "external-secrets*"
+        justification: "External Secrets Operator cần tạo/cập nhật/đọc Kubernetes Secrets đích theo định nghĩa ExternalSecret."
+      - subject_namespace: "cnpg-system"
+        subject_pattern: "cnpg-cloudnative-pg*"
+        justification: "CloudNativePG Operator cần đọc secret khởi tạo (vleague-pg-app-secret) và TLS/replication secrets cho cụm PostgreSQL."
+      - subject_namespace: "traefik"
+        subject_pattern: "traefik*"
+        justification: "Traefik Ingress controller cần đọc TLS Secret (vleague-origin-tls) để kết cuối HTTPS với Cloudflare SSL Full (Strict)."
+    disallowed_patterns:
+      - "Wildcard '*' cho workload ứng dụng trong namespace vleague"
+      - "Binding quyền đọc secrets cho ServiceAccount default"
+
+  # CIS 4.1.5: Phân loại nhu cầu gắn ServiceAccount token
+  "4.1.5":
+    workloads_must_disable_automount:
+      - "vleague/vleague-web"
+      - "vleague/vleague-api"
+      - "vleague/vleague-migration"
+    approved_token_mounts:
+      - workload: "vleague/vleague-postgres-*"
+        justification: "CloudNativePG instance manager yêu cầu K8s API để quản lý trạng thái cụm DB."
+      - workload: "traefik/*"
+        justification: "Traefik controller cần đọc IngressRoute, Service, Endpoints và TLS Secret từ K8s API."
+      - workload: "external-secrets/*"
+        justification: "ESO controller cần watch SecretStore/ExternalSecret và đồng bộ Secret qua K8s API."
+      - workload: "cnpg-system/*"
+        justification: "CNPG operator cần quản lý vòng đời Cluster/Pod/PVC qua K8s API."
+
+  # CIS 4.2.1: Mục tiêu Pod Security Admission trên namespace vleague
+  "4.2.1":
+    target_namespace: "vleague"
+    minimum_enforce_level: "baseline"
+    preferred_enforce_level: "restricted"
+    require_dry_run_evidence: true
+
+  # CIS 4.3.2: Tách bạch CIS enforcement và kiểm chứng mở rộng default-deny của nhóm
+  "4.3.2":
+    expected_default_deny_policy: "default-deny-all"
+    expected_policy_types:
+      - "Ingress"
+      - "Egress"
+    allowed_flows_matrix_ref: "k8s/workloads/hardened/wave3-network-policies/README.md"
+    require_live_traffic_test: true
+
+  # CIS 4.4.2: Phương án tương đương Secret Manager + GKE WIF + ESO
+  "4.4.2":
+    equivalent_solution: "GCP Secret Manager + GKE Workload Identity Federation + External Secrets Operator"
+    expected_secret_store: "vleague/gcpsm-vleague-store"
+    expected_external_secrets:
+      - "vleague/vleague-api-secrets-sync"
+      - "vleague/vleague-pg-app-secret-sync"
+    expected_gcp_service_account: "sa-eso-vleague@REPLACE_WITH_PROJECT_ID.iam.gserviceaccount.com"
+    reviewer_signoff_required: true
+
+  # CIS 5.1.1: Phạm vi Artifact Registry Scanning & danh sách image bên thứ ba loại trừ
+  "5.1.1":
+    expected_repository: "asia-southeast1-docker.pkg.dev/REPLACE_WITH_PROJECT_ID/vleague-images"
+    expected_scanning_state: "SCANNING_ACTIVE"
+    in_scope_workloads:
+      - "vleague/vleague-web"
+      - "vleague/vleague-api"
+      - "vleague/vleague-migration"
+    excluded_third_party_image_prefixes:
+      - "ghcr.io/cloudnative-pg/postgresql"
+      - "ghcr.io/cloudnative-pg/cloudnative-pg"
+      - "docker.io/library/traefik"
+      - "ghcr.io/external-secrets/external-secrets"
+      - "gke.gcr.io/"
+      - "registry.k8s.io/"
+
+  # CIS 5.9.1: Khóa Cloud KMS được duyệt cho StorageClass pd-cmek
+  "5.9.1":
+    expected_storage_class: "pd-cmek"
+    expected_csi_provisioner: "pd.csi.storage.gke.io"
+    approved_kms_keys:
+      - "projects/REPLACE_WITH_PROJECT_ID/locations/asia-southeast1/keyRings/vleague-cmek-ring/cryptoKeys/vleague-pd-cmek"
+
+signoff:
+  infra_owner: "Huỳnh Lê Đại Thắng"
+  audit_owner: "Trần Nguyễn Việt Hoàng"
+  ci_owner: "Bùi Ngọc Thái"
+  status: "DRAFT_PENDING_LIVE_CLUSTER_VALUES"

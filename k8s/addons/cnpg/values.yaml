@@ -1,0 +1,12 @@
+# Helm values cho CloudNativePG Operator (namespace: cnpg-system)
+# Quản lý cụm PostgreSQL 16 vleague-postgres trên StorageClass pd-cmek
+
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
