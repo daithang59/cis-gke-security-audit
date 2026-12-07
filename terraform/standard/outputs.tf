@@ -47,6 +47,6 @@ output "lab_handoff_summary" {
     ci_builder_gsa        = data.terraform_remote_state.shared.outputs.ci_builder_service_account_email
     cis_auditor_gsa       = data.terraform_remote_state.shared.outputs.cis_auditor_service_account_email
     github_wif_provider   = data.terraform_remote_state.shared.outputs.github_wif_provider_name
-    runner_internal_ip    = data.terraform_remote_state.shared.outputs.runner_internal_ip
+    runner_internal_ip    = local.runner_internal_ip
   }
 }
