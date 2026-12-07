@@ -7,9 +7,12 @@ data "terraform_remote_state" "shared" {
 }
 
 locals {
-  runner_authorized_network = data.terraform_remote_state.shared.outputs.runner_internal_ip != null ? [
+  # Terraform bỏ qua output mang giá trị null trong terraform_remote_state, nên dùng try(..., null)
+  runner_internal_ip = try(data.terraform_remote_state.shared.outputs.runner_internal_ip, null)
+
+  runner_authorized_network = local.runner_internal_ip != null ? [
     {
-      cidr_block   = "${data.terraform_remote_state.shared.outputs.runner_internal_ip}/32"
+      cidr_block   = "${local.runner_internal_ip}/32"
       display_name = "github-self-hosted-runner-vpc"
     }
   ] : []
