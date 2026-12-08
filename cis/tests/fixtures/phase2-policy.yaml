@@ -1,0 +1,73 @@
+schema_version: "1.0"
+environment:
+  mode: STANDARD
+  project_id: fixture-project
+  cluster_name: fixture-cluster
+  location: asia-southeast1-a
+  app_namespace: vleague
+source_control:
+  manifest_revision: fixture-hardening-revision
+workloads:
+  application:
+    - {kind: Deployment, namespace: vleague, name: vleague-web, requires_k8s_api_token: false}
+  database:
+    cluster_name: vleague-postgres
+    namespace: vleague
+    requires_k8s_api_token: true
+controls_context:
+  "4.1.2":
+    approved_grants:
+      - binding_kind: RoleBinding
+        binding_namespace: vleague
+        binding_name: eso-reader
+        role_kind: ClusterRole
+        role_name: shared-reader
+        subject_kind: ServiceAccount
+        subject_namespace: external-secrets
+        subject_name: external-secrets
+        api_groups: [""]
+        resources: [secrets]
+        verbs: [get]
+        resource_names: [example-target]
+        approved_by: Fixture reviewer
+        reason: Operator manages this target
+        evidence_ref: fixture/rbac-review
+  "4.1.5":
+    approved_api_access:
+      - kind: Cluster
+        namespace: vleague
+        name: vleague-postgres
+        service_account: postgres-sa
+        approved_by: Fixture reviewer
+        reason: Instance manager needs the Kubernetes API
+        evidence_ref: fixture/cnpg-rbac
+  "4.2.1":
+    target_namespace: vleague
+    minimum_enforce_level: baseline
+    require_dry_run_evidence: true
+    dry_run:
+      namespace: vleague
+      profile: baseline
+      manifest_revision: fixture-hardening-revision
+      result: PASS
+      approved_by: Fixture reviewer
+      reason: Workload manifests pass the baseline profile
+      evidence_ref: fixture/pss-dry-run
+  "4.6.4":
+    secret_inventory:
+      - namespace: default
+        result: PASS
+        approved_by: Fixture reviewer
+        reason: No VLeague Secret was identified in default
+        evidence_ref: fixture/default-inventory
+      - namespace: vleague
+        result: PASS
+        approved_by: Fixture reviewer
+        reason: VLeague Secrets are in the dedicated namespace
+        evidence_ref: fixture/vleague-inventory
+    governance:
+      namespace: vleague
+      result: PASS
+      approved_by: Fixture reviewer
+      reason: Namespace ownership and controls were reviewed
+      evidence_ref: fixture/namespace-governance

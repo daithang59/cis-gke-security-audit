@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "cluster_info": {
+    "project_id": "fixture-project",
+    "cluster_name": "fixture-cluster",
+    "location": "asia-southeast1-a",
+    "namespace": "vleague",
+    "mode": "STANDARD",
+    "benchmark_version": "2.0.0",
+    "timestamp": "2026-01-01T00:00:00+00:00",
+    "tool_version": "0.1.0"
+  },
+  "summary": {
+    "PASS": 0,
+    "FAIL": 1,
+    "REVIEW": 0,
+    "N/A": 0,
+    "ERROR": 0
+  },
+  "findings": [
+    {
+      "cis_id": "4.1.4",
+      "title": "Ensure that default service accounts are not actively used",
+      "level": 1,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "FAIL",
+      "evidence": {
+        "default_service_account": {
+          "observed": true,
+          "automount": null,
+          "disable_required": false
+        },
+        "workloads": [
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-web",
+              "uid": null
+            },
+            "declared_service_account": "default",
+            "effective_service_account": "default",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "issues": [
+              "uses_default_service_account",
+              "pod_spec_does_not_disable_token_automount"
+            ],
+            "needs_token_review": false
+          }
+        ],
+        "bindings": [],
+        "violations": [
+          "Deployment/vleague-web: uses_default_service_account",
+          "Deployment/vleague-web: pod_spec_does_not_disable_token_automount"
+        ],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "One or more workloads or bindings violate the default service account policy.",
+      "timestamp": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

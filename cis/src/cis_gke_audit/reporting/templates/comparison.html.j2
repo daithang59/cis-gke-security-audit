@@ -1,0 +1,143 @@
+{%- macro result(entry) -%}
+{% if entry %}
+  <span class="badge {{ entry.status }}">{{ entry.status }}</span>
+  {% if entry.checks.lab_default_deny %}<p>Lab default-deny <strong>{{ entry.checks.lab_default_deny }}</strong></p>{% endif %}
+  {% if entry.checks.lab_dry_run %}<p>Lab dry-run <strong>{{ entry.checks.lab_dry_run }}</strong></p>{% endif %}
+{% else %}
+  <span class="muted">Chưa có dữ liệu</span>
+{% endif %}
+{%- endmacro -%}
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đối chiếu CIS GKE</title>
+<style>
+:root { color-scheme:light; font:15px/1.5 system-ui,sans-serif; color:#171717; background:#fafafa }
+* { box-sizing:border-box }
+body { margin:0 }
+main { max-width:82rem; margin:auto; padding:2.5rem 1.25rem }
+h1 { font-size:2rem; line-height:1.15; margin:0 }
+h2 { font-size:1.2rem; margin:0 0 .75rem }
+h3 { font-size:1rem; margin:.75rem 0 .3rem }
+p { margin:.35rem 0; overflow-wrap:anywhere }
+dl { margin:.5rem 0 }
+dt { color:#525252; margin-top:.45rem }
+dd { margin:0; overflow-wrap:anywhere }
+.muted { color:#525252 }
+.milestones { display:grid; grid-template-columns:repeat(auto-fit,minmax(16rem,1fr)); gap:.75rem; margin:1.25rem 0 }
+section, article { border:1px solid #ddd; border-radius:.65rem; background:#fff; padding:1rem }
+article { margin:.75rem 0 }
+.scroll { overflow:auto }
+table { border-collapse:collapse; min-width:57rem; width:100%; text-align:left }
+th, td { padding:.7rem .55rem; border-bottom:1px solid #eaeaea; vertical-align:top }
+th { background:#f6f6f6; color:#404040 }
+th:first-child, td:first-child { white-space:nowrap }
+.control { max-width:19rem }
+.status-cell { min-width:7rem }
+.badge { display:inline-block; padding:.08rem .55rem; border-radius:1rem; font-weight:650; font-size:.8rem; background:#eee }
+.PASS { color:#13613b; background:#e8f7ee }
+.FAIL, .ERROR { color:#941d24; background:#feecec }
+.REVIEW { color:#7e4b08; background:#fff4dd }
+details { margin-top:.55rem }
+summary { cursor:pointer; font-weight:600 }
+code { overflow-wrap:anywhere; color:#383838 }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Đối chiếu CIS GKE</h1>
+    <p class="muted">{{ report.target.project_id }} / {{ report.target.cluster_name }} / {{ report.target.location }} / {{ report.target.namespace }}</p>
+    <p>GKE Standard v{{ report.target.benchmark_version }} · {{ report.control_count }} tiêu chí</p>
+    {% if report.purpose == "fixture" %}<p><strong>Dữ liệu kiểm thử.</strong></p>{% endif %}
+  </header>
+  <div class="milestones">
+  {% for key, moment in report.milestones.items() %}
+    <section>
+      <h2>{{ key | title }}</h2>
+      <p>{{ ("Đã xác nhận bởi " ~ moment.confirmed_by) if moment.confirmed_by else "Chờ xác nhận mốc đo." }}</p>
+      {% if not moment.sources.remote %}<p class="muted">Chưa có kết quả Remote.</p>{% endif %}
+      {% for method, source in moment.sources.items() %}
+      <details>
+        <summary>{{ {"manual": "Manual Audit", "local": "Local CLI", "remote": "Remote CLI"}[method] }}</summary>
+        {% if not source.matches_target %}<p>Phạm vi nguồn khác cụm đã khai báo.</p>{% endif %}
+        <dl>
+          {% for field, value in source.measurement.items() %}
+          <dt>{{ field }}</dt><dd>{{ value }}</dd>
+          {% endfor %}
+        </dl>
+      </details>
+      {% endfor %}
+      {% if moment.operation_evidence_refs %}
+      <details><summary>Bằng chứng vận hành FE/API/DB</summary>
+        <ul>{% for ref in moment.operation_evidence_refs %}<li>{{ ref }}</li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+    </section>
+  {% endfor %}
+  </div>
+  {% if report.configuration_changes %}
+  <article>
+    <h2>Thay đổi cấu hình giữa hai mốc Local</h2>
+    <dl>{% for field, change in report.configuration_changes.items() %}
+      <dt>{{ field }}</dt><dd><code>{{ change.before }}</code> → <code>{{ change.after }}</code></dd>
+    {% endfor %}</dl>
+  </article>
+  {% endif %}
+  <section>
+    <h2>Kết quả từng tiêu chí</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr>
+        <th scope="col">CIS ID</th><th scope="col">Tiêu chí</th>
+        <th scope="col">Before Manual</th><th scope="col">Before Local</th>
+        <th scope="col">After Manual</th><th scope="col">After Local</th>
+        <th scope="col">Thay đổi và đối chiếu</th>
+      </tr></thead>
+      <tbody>
+      {% for row in report.rows %}
+      <tr>
+        <th scope="row">{{ row.cis_id }}</th>
+        <td class="control"><strong>{{ row.title }}</strong><p class="muted">Level {{ row.level }} - CIS {{ row.assessment_type }}</p></td>
+        {% for stage in (row.before, row.after) %}
+          {% for method in ("manual", "local") %}<td class="status-cell">{{ result(stage.results.get(method)) }}</td>{% endfor %}
+        {% endfor %}
+        <td>
+          <strong>{{ row.change }}</strong>
+          {% for name in ("before", "after") %}
+          {% set stage = row[name] %}
+          <p>{{ name | title }} Manual/Local · {{ stage.agreement.manual.status }}</p>
+          <details>
+            <summary>Bằng chứng và đối chiếu {{ name | title }}</summary>
+            <p>{{ stage.agreement.manual.note }}</p>
+            {% if stage.results.remote %}
+              <div>Remote CLI {{ result(stage.results.remote) }}</div>
+              <p>Remote/Local · {{ stage.agreement.remote.status }}</p>
+            {% endif %}
+            <p>{{ stage.agreement.remote.note }}</p>
+            {% for method, entry in stage.results.items() if entry %}
+              <h3>{{ {"manual": "Manual Audit", "local": "Local CLI", "remote": "Remote CLI"}[method] }}</h3>
+              <p>{{ entry.scope }} · {{ entry.reason }}</p>
+              {% if entry.evidence_ref %}<p>Bằng chứng: {{ entry.evidence_ref }} · {{ entry.checked_by }}</p>{% endif %}
+              {% if entry.evidence_review %}<p>Xác nhận đối chiếu: {{ entry.evidence_review.reviewer }} · {{ entry.evidence_review.note }}</p>{% endif %}
+              {% for key, ref in entry.check_refs | default({}) | items %}<p>{{ key }}: {{ ref }}</p>{% endfor %}
+              {% if entry.evidence_sha256 %}<p>SHA-256 bằng chứng: <code>{{ entry.evidence_sha256 }}</code></p>{% endif %}
+              {% if entry.diagnostics %}
+                {% for issue in entry.diagnostics.violations + entry.diagnostics.review_items %}<p>{{ issue }}</p>{% endfor %}
+                {% for issue in entry.diagnostics.collection_errors %}<p>{{ issue.operation }} - {{ issue.category }}</p>{% endfor %}
+              {% endif %}
+            {% endfor %}
+          </details>
+          {% endfor %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

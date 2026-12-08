@@ -1,50 +1,48 @@
-# Kubernetes Manifests 4 Tầng — Ứng Dụng VLeague trên GKE Standard
+# Triển khai VLeague trên GKE Standard
 
-Thư mục `k8s/` tổ chức hạ tầng ứng dụng VLeague theo đúng kiến trúc 4 tầng để thực nghiệm đối chiếu **Baseline (Before)** $\rightarrow$ **Hardened (After)** trên 12 tiêu chí *CIS GKE Standard Benchmark v2.0.0*.
+Kustomize dựng manifest cho StorageClass, platform và các trạng thái workload. Helm quản lý Traefik, External Secrets Operator (ESO) và CloudNativePG (CNPG). PowerShell điền các thông số của lab và xuất YAML để nhóm xem trước khi tự áp dụng.
 
-## Cấu trúc 4 tầng
+## Cấu trúc
 
 ```text
 k8s/
-├── cluster/          # Tầng 1: StorageClass pd-cmek (CIS 5.9.1)
-├── addons/           # Tầng 2: Helm values cho Traefik, ESO, CNPG (cài trước tầng 3)
-├── platform/         # Tầng 3: Namespace vleague, ESO SecretStore/ExternalSecret, CNPG PostgreSQL 16 (1 instance)
-├── scripts/          # Bộ 4 script PowerShell tự động hóa (render, verify, collect-evidence, teardown)
-└── workloads/        # Tầng 4: Ứng dụng VLeague (FE, BE, Migration Job, IngressRoute)
-    ├── baseline/     # Trạng thái đo Before (dữ liệu tổng hợp, mạng cô lập)
-    └── hardened/     # Trạng thái đo After (áp dụng cuốn chiếu 3 đợt)
-        ├── wave1-identity-secrets/  # CIS 4.1.4, 4.1.5, 4.4.1
-        ├── wave2-pod-security/      # CIS 4.6.3, 4.2.1 (kèm --dry-run=server)
-        └── wave3-network-policies/  # CIS 4.3.2 (Allow rules + Default-Deny 2 chiều)
+├── cluster/                 StorageClass pd-cmek
+├── addons/                  Helm values và hướng dẫn cài CRD
+├── platform/
+│   ├── namespace/           Namespace vleague ở trạng thái Before
+│   ├── external-secrets/    ESO ServiceAccount, SecretStore, ExternalSecret
+│   ├── database/            CNPG Cluster PostgreSQL 16
+│   └── pod-security/        Overlay namespace cho Pod Security Admission
+├── workloads/
+│   ├── base/                Web, API, Job migration, ConfigMap, Services, IngressRoute
+│   ├── baseline/            Trạng thái Before
+│   └── hardened/
+│       ├── wave1-identity-secrets/   Overlay từ baseline
+│       ├── wave2-pod-security/       Overlay từ wave1
+│       └── wave3-network-policies/   Hai bước allow/ và default-deny/
+└── scripts/                 Render, kiểm thử, thu bằng chứng, teardown
 ```
 
-## Các placeholder cần thay trước khi `kubectl apply`
+## Render và xem trước
 
-| Placeholder | Nguồn lấy giá trị thực | Xuất hiện tại |
-|---|---|---|
-| `REPLACE_WITH_PROJECT_ID` | GCP Project ID (`terraform output project_id`) | `cluster/storageclass-pd-cmek.yaml`, `platform/01-*.yaml`, `platform/02-*.yaml` |
-| `REPLACE_WITH_WEB_IMAGE_DIGEST` | Output từ workflow `build-push-vleague.yml` của Thái (`...@sha256:...`) | `baseline/01-*.yaml`, `hardened/wave1/01-*.yaml`, `hardened/wave2/01-*.yaml` |
-| `REPLACE_WITH_API_IMAGE_DIGEST` | Output từ workflow `build-push-vleague.yml` của Thái (`...@sha256:...`) | `baseline/02-*.yaml`, `03-*.yaml`, `hardened/wave1/02-*.yaml`, `03-*.yaml`, `wave2/02-*.yaml`, `03-*.yaml` |
-| `REPLACE_WITH_K8S_API_ENDPOINT_IP` | `kubectl get endpoints kubernetes -n default -o jsonpath="{.subsets[0].addresses[0].ip}"` | `hardened/wave3-network-policies/04-allow-cnpg-operator-and-api.yaml` |
+Chạy [script render](scripts/README.md) từ thư mục gốc. Cung cấp Project ID, hai image digest từ luồng build và IPv4 của Kubernetes API endpoint để dựng đủ 10 tệp. Hai digest được dùng xuyên suốt Before/After. Nếu chỉ có Project ID, script dựng bốn tệp đầu để chuẩn bị cluster và platform. Các tệp nguồn chứa placeholder, vì vậy dùng YAML đã render trong `reports/rendered-k8s/` để thao tác với cụm.
 
-> **Khuyến nghị:** Dùng script [k8s/scripts/render-manifests.ps1](scripts/render-manifests.ps1) để tự động điền 4 placeholder trên ra thư mục tạm `artifacts/rendered-k8s/` (đã nằm trong `.gitignore`) thay vì sửa trực tiếp file mẫu trong Git. Xem đầy đủ bộ 4 script vận hành tại [k8s/scripts/README.md](scripts/README.md).
+## Thứ tự áp dụng thủ công
 
-## Thứ tự triển khai chuẩn (Ngày 4 $\rightarrow$ Ngày 5)
+1. Cài các [Helm add-on](addons/README.md) và xác nhận các CRD đã sẵn sàng. Áp dụng `cluster.yaml` rồi `namespace.yaml`. Tạo TLS Secret `vleague-origin-tls` trong namespace `vleague` nếu cụm chưa có. Giữ chứng chỉ và khóa riêng ngoài Git.
+2. Áp dụng `external-secrets.yaml`. Chờ cả hai `ExternalSecret` báo `SecretSynced` rồi áp dụng `database.yaml`. Kiểm tra CNPG healthy và Persistent Disk dùng khóa CMEK đã chọn.
+3. Áp dụng `baseline.yaml`. Chờ Job migration `Complete`, Web/API `Ready` và kiểm thử đăng nhập, gọi API và đọc/ghi DB. Thu bằng chứng **Before** trước khi sang wave 1.
+4. Trước mỗi lần chuyển sang wave 1 hoặc wave 2, kiểm tra diff và xóa Job `vleague-migration` cũ để tạo Job với Pod template mới. Áp dụng `wave1.yaml`, chờ rollout và Job hoàn thành rồi smoke test. Sau đó lặp lại với `wave2.yaml`. Hai tệp chứa trạng thái workload tích lũy, nên Service và IngressRoute có mặt ở cả hai.
+5. Chạy `kubectl apply --dry-run=server -f reports/rendered-k8s/pod-security.yaml`. Xem cảnh báo về Pod hiện hành trước khi áp dụng thật `pod-security.yaml`. Namespace sẽ có `enforce=baseline`, `warn=restricted` và `audit=restricted`. Chạy kiểm thử wave 2 sau khi bật nhãn. Dùng `namespace.yaml` cho giai đoạn bootstrap; áp dụng lại tệp này sau bước PSS có thể gỡ nhãn hardening.
+6. Xem [ma trận luồng mạng](workloads/hardened/wave3-network-policies/README.md). Áp dụng `wave3-allow.yaml` và kiểm tra Web/API/CNPG. Sau đó áp dụng `wave3-default-deny.yaml`, kiểm thử luồng được phép và bị chặn, rồi thu bằng chứng **After**.
 
-1. **Tầng 2 (`addons/`):** Cài Helm Traefik, ESO, CNPG trước để đăng ký CRD (xem [k8s/addons/README.md](addons/README.md)).
-2. **TLS Origin Cert:** Tạo secret `vleague-origin-tls` trong namespace `vleague` từ Cloudflare Origin Cert (không commit lên Git).
-3. **Tầng 1 & Tầng 3 (`cluster/` $\rightarrow$ `platform/`):**
-   ```powershell
-   kubectl apply -f k8s/cluster/
-   kubectl apply -f k8s/platform/
-   ```
-   Xác nhận `ExternalSecret` ở trạng thái `SecretSynced`, `vleague-postgres` ở `Cluster in healthy state`, và đĩa GCE PD có `kmsKeyName` khớp `vleague-pd-cmek`.
-4. **Tầng 4a — Baseline (`workloads/baseline/`):**
-   ```powershell
-   kubectl apply -f k8s/workloads/baseline/
-   ```
-   Chạy test web `https://tnvhoang.id.vn`, đăng nhập, gọi `/api` đọc/ghi OK $\rightarrow$ đóng băng cho Hoàng đo **Before**.
-5. **Tầng 4b — Hardened cuốn chiếu 3 đợt (`workloads/hardened/`):**
-   - **Đợt 1:** Xóa Job Baseline cũ (`kubectl delete job vleague-migration -n vleague --ignore-not-found`) để không còn Pod Baseline tồn dư trong namespace khi audit After, sau đó `kubectl apply -f k8s/workloads/hardened/wave1-identity-secrets/` $\rightarrow$ test chức năng.
-   - **Đợt 2:** Xóa Job Đợt 1 (`kubectl delete job vleague-migration -n vleague --ignore-not-found`), chạy `kubectl apply -f k8s/workloads/hardened/wave2-pod-security/`, chạy thử `kubectl label --dry-run=server --overwrite ns vleague pod-security.kubernetes.io/enforce=baseline pod-security.kubernetes.io/warn=restricted pod-security.kubernetes.io/audit=restricted` rồi gắn nhãn thật $\rightarrow$ test chức năng.
-   - **Đợt 3:** Apply theo thứ tự `01..04` rồi `99-default-deny-all.yaml` (xem [wave3-network-policies/README.md](workloads/hardened/wave3-network-policies/README.md)) $\rightarrow$ chạy Positive + Negative traffic test $\rightarrow$ đóng băng cho Hoàng & Thái đo **After**.
+Kiểm tra `kubectl config current-context` trước khi dùng các lệnh dưới đây. Chọn đúng **một tệp** cho giai đoạn đang thực hiện.
+
+```powershell
+$manifest = 'reports/rendered-k8s/baseline.yaml'
+kubectl diff -f $manifest
+kubectl apply --dry-run=server -f $manifest
+kubectl apply -f $manifest
+```
+
+`kubectl diff` trả mã `1` khi phát hiện khác biệt. Khi dry-run cho wave 1 hoặc wave 2 báo `Job.spec.template` bất biến, xem riêng diff của các tài nguyên còn lại, xử lý Job cũ theo bước 4 rồi thử lại. Áp dụng một overlay cũ trên namespace đã hardened không tự xóa các ServiceAccount hoặc NetworkPolicy đã tạo ở đợt sau. Dùng trạng thái cụm phù hợp trước khi đo lại Before.

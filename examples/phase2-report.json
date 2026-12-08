@@ -1,0 +1,456 @@
+{
+  "schema_version": "1.0",
+  "cluster_info": {
+    "project_id": "fixture-project",
+    "cluster_name": "fixture-cluster",
+    "location": "asia-southeast1-a",
+    "namespace": "vleague",
+    "mode": "STANDARD",
+    "benchmark_version": "2.0.0",
+    "timestamp": "2026-12-08T00:00:00+00:00",
+    "tool_version": "0.1.0"
+  },
+  "summary": {
+    "PASS": 6,
+    "FAIL": 0,
+    "REVIEW": 0,
+    "N/A": 0,
+    "ERROR": 0
+  },
+  "findings": [
+    {
+      "cis_id": "4.1.2",
+      "title": "Ensure access to Secrets is minimized and granted only where required",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "grants": [
+          {
+            "binding": {
+              "kind": "RoleBinding",
+              "namespace": "vleague",
+              "name": "eso-reader",
+              "uid": null
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "shared-reader",
+            "subject": {
+              "kind": "ServiceAccount",
+              "name": "external-secrets",
+              "namespace": "external-secrets"
+            },
+            "access_namespace": "vleague",
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "get"
+              ],
+              "resource_names": [
+                "example-target"
+              ]
+            },
+            "approval": {
+              "approved_by": "Fixture reviewer",
+              "reason": "Operator manages this target",
+              "evidence_ref": "fixture/rbac-review",
+              "binding_kind": "RoleBinding",
+              "binding_namespace": "vleague",
+              "binding_name": "eso-reader",
+              "role_kind": "ClusterRole",
+              "role_name": "shared-reader",
+              "subject_kind": "ServiceAccount",
+              "subject_namespace": "external-secrets",
+              "subject_name": "external-secrets",
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "get"
+              ],
+              "resource_names": [
+                "example-target"
+              ]
+            }
+          }
+        ],
+        "identity_review": null,
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "Every observed in-scope Kubernetes RBAC Secret read grant is covered by the policy.",
+      "timestamp": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "cis_id": "4.1.4",
+      "title": "Ensure that default service accounts are not actively used",
+      "level": 1,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "default_service_account": {
+          "observed": true,
+          "automount": null,
+          "disable_required": false
+        },
+        "workloads": [
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-web",
+              "uid": "web-id"
+            },
+            "declared_service_account": "web-sa",
+            "effective_service_account": "web-sa",
+            "pod_automount": false,
+            "effective_automount": false,
+            "requires_k8s_api_token": false,
+            "issues": [],
+            "needs_token_review": false
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-postgres-1",
+              "uid": "pg-id"
+            },
+            "declared_service_account": "postgres-sa",
+            "effective_service_account": "postgres-sa",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": true,
+            "issues": [],
+            "needs_token_review": false
+          }
+        ],
+        "bindings": [],
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "Workloads and direct bindings meet the checks in the selected namespace.",
+      "timestamp": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "cis_id": "4.1.5",
+      "title": "Ensure service account tokens are mounted only when Pods require Kubernetes API access",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "workloads": [
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-web",
+              "uid": "web-id"
+            },
+            "service_account": "web-sa",
+            "pod_automount": false,
+            "service_account_automount": false,
+            "effective_automount": false,
+            "requires_k8s_api_token": false,
+            "projected_tokens": [],
+            "unconfirmed_audiences": [],
+            "approval": null
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-postgres-1",
+              "uid": "pg-id"
+            },
+            "service_account": "postgres-sa",
+            "pod_automount": null,
+            "service_account_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": true,
+            "projected_tokens": [],
+            "unconfirmed_audiences": [],
+            "approval": {
+              "approved_by": "Fixture reviewer",
+              "reason": "Instance manager needs the Kubernetes API",
+              "evidence_ref": "fixture/cnpg-rbac",
+              "kind": "Cluster",
+              "namespace": "vleague",
+              "name": "vleague-postgres",
+              "service_account": "postgres-sa",
+              "audiences": []
+            }
+          }
+        ],
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "Observed token configuration aligns with confirmed Kubernetes API access needs.",
+      "timestamp": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "cis_id": "4.2.1",
+      "title": "Enforce baseline or restricted Pod Security Standards on workload namespaces",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "labels": {
+          "pod-security.kubernetes.io/enforce": "baseline"
+        },
+        "cis_enforcement": {
+          "status": "PASS",
+          "observed": "baseline"
+        },
+        "lab_dry_run": {
+          "status": "PASS",
+          "reason": "Reviewer provided server-side dry-run evidence.",
+          "approval": {
+            "approved_by": "Fixture reviewer",
+            "reason": "Workload manifests pass the baseline profile",
+            "evidence_ref": "fixture/pss-dry-run",
+            "namespace": "vleague",
+            "profile": "baseline",
+            "enforce_version": "latest",
+            "manifest_revision": "fixture-hardening-revision",
+            "result": "PASS"
+          }
+        },
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "Namespace enforces a CIS-compliant Pod Security Standards profile.",
+      "timestamp": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "cis_id": "4.6.3",
+      "title": "Require hardened security contexts for all workload Pods and containers",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "workloads": [
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-web",
+              "uid": "web-id"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "main",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": true,
+                      "runAsUser": 1000
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"runAsNonRoot\":true,\"runAsUser\":1000}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": false,
+                    "status": "PASS",
+                    "approval_value": "false",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": false,
+                    "status": "PASS",
+                    "approval_value": "false",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": [
+                        "ALL"
+                      ]
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"add\":[],\"drop\":[\"ALL\"]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": "RuntimeDefault",
+                      "localhostProfile": null
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":\"RuntimeDefault\"}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-postgres-1",
+              "uid": "pg-id"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "main",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": true,
+                      "runAsUser": 1000
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"runAsNonRoot\":true,\"runAsUser\":1000}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": false,
+                    "status": "PASS",
+                    "approval_value": "false",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": false,
+                    "status": "PASS",
+                    "approval_value": "false",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": [
+                        "ALL"
+                      ]
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"add\":[],\"drop\":[\"ALL\"]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": "RuntimeDefault",
+                      "localhostProfile": null
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":\"RuntimeDefault\"}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "Observed Pod and container security contexts satisfy the lab hardening checks.",
+      "timestamp": "2026-12-08T00:00:00+00:00"
+    },
+    {
+      "cis_id": "4.6.4",
+      "title": "Avoid deploying workloads in the default namespace",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "inspected_namespaces": [
+          "default",
+          "vleague"
+        ],
+        "inventory": [
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-web",
+              "uid": "web-id"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-postgres-1",
+              "uid": "pg-id"
+            },
+            "ownership": "VLeague"
+          }
+        ],
+        "secret_inventory": [
+          {
+            "approved_by": "Fixture reviewer",
+            "reason": "No VLeague Secret was identified in default",
+            "evidence_ref": "fixture/default-inventory",
+            "namespace": "default",
+            "result": "PASS"
+          },
+          {
+            "approved_by": "Fixture reviewer",
+            "reason": "VLeague Secrets are in the dedicated namespace",
+            "evidence_ref": "fixture/vleague-inventory",
+            "namespace": "vleague",
+            "result": "PASS"
+          }
+        ],
+        "governance": {
+          "approved_by": "Fixture reviewer",
+          "reason": "Namespace ownership and controls were reviewed",
+          "evidence_ref": "fixture/namespace-governance",
+          "namespace": "vleague",
+          "result": "PASS"
+        },
+        "pod_security_labels": {
+          "pod-security.kubernetes.io/enforce": "baseline"
+        },
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "VLeague resources use a dedicated namespace with reviewed inventory and governance.",
+      "timestamp": "2026-12-08T00:00:00+00:00"
+    }
+  ]
+}

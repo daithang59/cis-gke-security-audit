@@ -9,7 +9,7 @@
 | Thành viên | Khu vực sở hữu trong Repo | Trách nhiệm đầu ra chính | Người review / xác nhận |
 |---|---|---|---|
 | **Huỳnh Lê Đại Thắng**<br>*(Infra & App Deployment)* | `terraform/`<br>`k8s/` (4 tầng)<br>Dockerfiles sản xuất tại `SE104_VLEAGUE` | • Hạ tầng GKE Standard (Dataplane V2, WIF, Artifact Registry, Secret Manager, Cloud KMS `pd-cmek`).<br>• Dockerfile non-root & đọc file secret cho VLeague.<br>• Helm addons (Traefik, ESO, CNPG) + TLS Origin Cert `tnvhoang.id.vn`.<br>• Hai trạng thái manifest (`baseline/` và `hardened/`), ma trận luồng mạng, kết quả test chức năng FE/API/DB và dọn hạ tầng. | • **Hoàng** đối chiếu YAML với 12 tiêu chí CIS.<br>• **Thái** xác nhận build context, image digest và đường kết nối cho CI runner. |
-| **Trần Nguyễn Việt Hoàng**<br>*(Audit Engine & Manual)* | `src/cis_gke_audit/`<br>`tests/`<br>`docs/manual/` (runbook) | • Runbook Manual 12 controls (`gcloud`, `kubectl`, `jq`).<br>• Python CLI `cis-gke-audit` (`K8sCollector`, `GcpCollector`, Normalizers, Rule Registry 12 controls, Assisted Automation `REVIEW`).<br>• File ngữ cảnh `policy-context.yaml` và bộ fixtures unit tests (`pytest`).<br>• Xuất báo cáo JSON/HTML và đối chiếu Manual vs. Local. | • **Thắng** xác nhận ngữ cảnh workload và ngoại lệ trong `policy-context.yaml`.<br>• **Thái** tích hợp và chạy CLI từ xa theo hợp đồng. |
+| **Trần Nguyễn Việt Hoàng**<br>*(Audit Engine & Manual)* | `cis/src/cis_gke_audit/`<br>`tests/`<br>`docs/dev/` (runbook) | • Runbook Manual 12 controls (`gcloud`, `kubectl`, `jq`).<br>• Python CLI `cis-gke-audit` (`K8sCollector`, `GcpCollector`, Normalizers, Rule Registry 12 controls, Assisted Automation `REVIEW`).<br>• File ngữ cảnh `policy-context.yaml` và bộ fixtures unit tests (`pytest`).<br>• Xuất báo cáo JSON/HTML và đối chiếu Manual vs. Local. | • **Thắng** xác nhận ngữ cảnh workload và ngoại lệ trong `policy-context.yaml`.<br>• **Thái** tích hợp và chạy CLI từ xa theo hợp đồng. |
 | **Bùi Ngọc Thái**<br>*(Remote CI/CD & WIF)* | `.github/workflows/`<br>Cấu hình OIDC/WIF & IAM/RBAC cho Runner | • Workflow `ci.yml` (Quality gate: Ruff, Pytest, Terraform, YAML).<br>• Workflow `build-push-vleague.yml` (checkout `SE104_VLEAGUE`, build & push lên Artifact Registry).<br>• Workflow `remote-audit.yml` (OIDC/WIF auth, chạy `cis-gke-audit`, upload Artifacts & Job Summary).<br>• Thiết lập 2 danh tính tách biệt `sa-ci-builder` và `sa-cis-auditor`, đối chiếu Local vs. Remote và test ca lỗi `ERROR`. | • **Thắng** tích hợp cấu hình IAM/RBAC do Thái đề xuất vào hạ tầng.<br>• **Hoàng** xác nhận `sa-cis-auditor` đủ quyền đọc cho mọi collector và không có quyền ghi. |
 
 ---
@@ -59,7 +59,7 @@ cis-gke-audit audit \
   --location <LOCATION> \
   --namespace vleague \
   --context-file policy-context.yaml \
-  --out-dir ./audit-output
+  --out-dir ./reports
 ```
 * **Local & Remote:** Dùng chung một phiên bản CLI, cùng `rule_registry` và cùng `policy-context.yaml`.
 * **Phạm vi truy vấn:** `--namespace vleague` giới hạn phạm vi đánh giá các workload ứng dụng, nhưng Collector vẫn đọc metadata cấp cụm và các tài nguyên cluster-scoped cần thiết (`ClusterRole`, `ClusterRoleBinding`, `StorageClass`, `PV`, `ClusterSecretStore` nếu có).
@@ -68,7 +68,7 @@ cis-gke-audit audit \
 * `report.json` bắt buộc chứa:
   - `cluster_info`: `project_id`, `cluster_name`, `location`, `mode` (`STANDARD`), `timestamp`, `tool_version`.
   - `summary`: Số lượng theo 5 trạng thái (`PASS`, `FAIL`, `REVIEW`, `N/A`, `ERROR`).
-  - `findings[]`: Danh sách kết quả cho đủ 12 control, mỗi phần tử gồm `cis_id`, `title`, `level`, `assessment_type` (`Automated`/`Manual`), `resource`, `status`, `evidence` *(đã làm sạch, không lộ bí mật)*, `reason`, `timestamp`.
+  - `findings[]`: Một kết quả cho mỗi control đã triển khai (6 ở Giai đoạn 2, 12 khi hoàn thiện), mỗi phần tử gồm `cis_id`, `title`, `level`, `assessment_type` (`Automated`/`Manual`), `resource`, `status`, `evidence` *(đã làm sạch, không lộ bí mật)*, `reason`, `timestamp`.
   - **Riêng mục `4.3.2`:** Phải tách rõ 2 kết quả con trong cấu trúc dữ liệu: `cis_enforcement` (theo PDF) và `lab_default_deny` (kiểm chứng mở rộng của nhóm; nếu chưa chạy phép thử traffic thì ghi rõ trạng thái chờ xác minh, không suy diễn từ cấu hình).
 * **Quy ước xử lý lỗi (`ERROR`):**
   - Khi thiếu quyền hoặc mất kết nối API/k8s, CLI ghi trạng thái `ERROR` kèm giai đoạn/tài nguyên bị lỗi và xuất các bằng chứng đã thu thập được trước đó.

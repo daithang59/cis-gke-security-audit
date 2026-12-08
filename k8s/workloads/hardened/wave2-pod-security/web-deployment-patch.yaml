@@ -1,0 +1,42 @@
+- op: replace
+  path: /metadata/labels/vleague.audit~1state
+  value: hardened-wave2
+- op: replace
+  path: /spec/template/metadata/labels/vleague.audit~1state
+  value: hardened-wave2
+- op: add
+  path: /spec/template/spec/securityContext
+  value:
+    runAsNonRoot: true
+    runAsUser: 101
+    runAsGroup: 101
+    fsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault
+- op: add
+  path: /spec/template/spec/containers/0/securityContext
+  value:
+    allowPrivilegeEscalation: false
+    privileged: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+      - ALL
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts
+  value:
+  - name: tmp
+    mountPath: /tmp
+  - name: nginx-cache
+    mountPath: /var/cache/nginx
+  - name: nginx-run
+    mountPath: /var/run
+- op: add
+  path: /spec/template/spec/volumes
+  value:
+  - name: tmp
+    emptyDir: {}
+  - name: nginx-cache
+    emptyDir: {}
+  - name: nginx-run
+    emptyDir: {}

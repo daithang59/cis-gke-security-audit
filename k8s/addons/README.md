@@ -1,6 +1,6 @@
 # Tầng 2 — Helm Addons (Traefik, External Secrets Operator, CloudNativePG)
 
-Cài đặt **bắt buộc trước khi apply tầng `k8s/platform/` và `k8s/workloads/`** để các CRD (`IngressRoute`, `SecretStore`, `ExternalSecret`, `Cluster`) tồn tại trong cụm. Mỗi addon nằm ở một namespace và danh tính ServiceAccount riêng biệt.
+Cài Helm trước các bước áp dụng manifest phụ thuộc CRD (`IngressRoute`, `SecretStore`, `ExternalSecret`, `Cluster`). Xem [thứ tự triển khai](../README.md). Mỗi addon nằm ở một namespace và danh tính ServiceAccount riêng biệt.
 
 ## Danh sách phiên bản ghim (Đã kiểm chứng bằng `helm template` với `values.yaml`)
 

@@ -1,0 +1,74 @@
+# TRẠNG THÁI BASELINE (CHỈ DÙNG TRONG LAB CÔ LẬP VỚI DỮ LIỆU TỔNG HỢP)
+# Điểm yếu có chủ đích để đo Before:
+#   - CIS 4.1.4: Dùng serviceAccountName: default
+#   - CIS 4.1.5: Chưa tắt automountServiceAccountToken
+#   - CIS 4.6.3: Chưa cấu hình securityContext đầy đủ
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vleague-web
+  namespace: vleague
+  labels:
+    app: vleague-web
+    app.kubernetes.io/name: vleague-web
+    app.kubernetes.io/part-of: vleague
+    app.kubernetes.io/component: frontend
+    vleague.audit/state: baseline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vleague-web
+  template:
+    metadata:
+      labels:
+        app: vleague-web
+        app.kubernetes.io/name: vleague-web
+        app.kubernetes.io/part-of: vleague
+        app.kubernetes.io/component: frontend
+        vleague.audit/state: baseline
+    spec:
+      serviceAccountName: default
+      containers:
+        - name: web
+          image: vleague-web-image
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vleague-web-svc
+  namespace: vleague
+  labels:
+    app: vleague-web
+    app.kubernetes.io/part-of: vleague
+spec:
+  type: ClusterIP
+  selector:
+    app: vleague-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

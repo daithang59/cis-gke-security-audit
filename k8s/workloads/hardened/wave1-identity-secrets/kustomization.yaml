@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../baseline
+- serviceaccounts.yaml
+patches:
+- path: web-deployment-patch.yaml
+  target:
+    group: apps
+    version: v1
+    kind: Deployment
+    name: vleague-web
+    namespace: vleague
+- path: api-deployment-patch.yaml
+  target:
+    group: apps
+    version: v1
+    kind: Deployment
+    name: vleague-api
+    namespace: vleague
+- path: migration-job-patch.yaml
+  target:
+    group: batch
+    version: v1
+    kind: Job
+    name: vleague-migration
+    namespace: vleague

@@ -1,0 +1,38 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from jinja2 import Environment, PackageLoader, select_autoescape
+
+from cis_gke_audit.reporting.presentation import diagnostics, resource_labels
+
+
+def write_reports(report: dict, output: Path, *, execution: str = "Local CLI") -> None:
+    write_bundle(report, output, "report", execution=execution)
+
+
+def write_comparison(report: dict, output: Path) -> None:
+    write_bundle(report, output, "comparison")
+
+
+def render_html(report: dict, stem: str, **context) -> str:
+    templates = Environment(
+        loader=PackageLoader("cis_gke_audit.reporting", "templates"),
+        autoescape=select_autoescape(default=True),
+    )
+    templates.filters.update(diagnostics=diagnostics, resource_labels=resource_labels)
+    return templates.get_template(f"{stem}.html.j2").render(report=report, **context)
+
+
+def write_bundle(report: dict, output: Path, stem: str, **context) -> None:
+    html = render_html(report, stem, **context)
+    payload = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+
+    output.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output) as staging:
+        for extension, content in (("json", payload), ("html", html)):
+            filename = f"{stem}.{extension}"
+            (Path(staging) / filename).write_text(content, encoding="utf-8", newline="\n")
+        for extension in ("json", "html"):
+            filename = f"{stem}.{extension}"
+            (Path(staging) / filename).replace(output / filename)

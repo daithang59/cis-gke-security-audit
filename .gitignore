@@ -21,9 +21,13 @@ venv/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+.coverage
+
+# Temp & Cache
+tmp/
+temp/
 dist/
 build/
-.coverage
 htmlcov/
 
 # Local environment and credentials
@@ -41,7 +45,6 @@ kubeconfig
 # Local outputs and live evidence
 reports/
 evidence/
-artifacts/
 
 # Editor / OS
 .vscode/*
@@ -55,14 +58,11 @@ Thumbs.db
 .agents/
 
 # Reference CIS Documents & Benchmark PDFs
-01_CIS_GKE_TongQuan_CoHinh.md
-02_CIS_GKE_PhanCong_PhoiHop_CoHinh.md
-03_CIS_GKE_DacTa_Controls_CoHinh.md
 *.pdf
 !/report/figures/ch3-*.pdf
 
 # XeLaTeX report build artifacts
-report/build/
+latex/build/
 
 # Local workload & planning notes
 thang_workload/

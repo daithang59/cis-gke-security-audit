@@ -1,0 +1,112 @@
+{%- macro show_diagnostics(evidence) -%}
+{% set detail = evidence | diagnostics %}
+{% if detail.violations or detail.review_items or detail.collection_errors %}
+<ul class="diagnostics">
+  {% for item in detail.violations[:3] %}<li>{{ item }}</li>{% endfor %}
+  {% for item in detail.review_items[:3] %}<li>{{ item }}</li>{% endfor %}
+  {% for item in detail.collection_errors[:3] %}
+  <li>{{ item.operation }} - {{ item.category }}{% if item.namespace %} ({{ item.namespace }}){% endif %}</li>
+  {% endfor %}
+  {% if detail.violations | length > 3 or detail.review_items | length > 3 or detail.collection_errors | length > 3 %}
+  <li>See Evidence for the remaining details.</li>
+  {% endif %}
+</ul>
+{% endif %}
+{%- endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIS GKE Audit</title>
+<style>
+:root { color-scheme:light; font:15px/1.5 system-ui,sans-serif; color:#171717; background:#fafafa }
+* { box-sizing:border-box }
+body { margin:0 }
+main { max-width:72rem; margin:auto; padding:3rem 1.5rem }
+h1 { font-size:2rem; line-height:1.15; margin:0 }
+h2 { font-size:1.2rem; margin:0 0 1rem }
+p { margin:.6rem 0; color:#525252 }
+.metadata { overflow-wrap:anywhere }
+.summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.75rem; margin:1.5rem 0 }
+.summary div, section { border:1px solid #dedede; background:#fff; border-radius:.65rem; padding:1rem }
+.summary strong { display:block; font-size:1.5rem }
+table { border-collapse:collapse; table-layout:fixed; width:100%; text-align:left }
+.cis-id-column { width:4.75rem }
+.status-column { width:6.25rem }
+th, td { padding:.75rem .5rem; border-bottom:1px solid #eaeaea; vertical-align:top }
+th { color:#525252; font-weight:600 }
+th:first-child, td:first-child { white-space:nowrap }
+td:nth-child(2) { overflow-wrap:anywhere }
+.scroll { overflow-x:auto }
+.badge { display:inline-block; font-weight:650; font-size:.8rem; padding:.1rem .5rem; border-radius:1rem; background:#eee }
+.PASS { color:#13613b; background:#e8f7ee }
+.FAIL, .ERROR { color:#941d24; background:#feecec }
+.REVIEW { color:#7e4b08; background:#fff4dd }
+details { margin-top:.65rem }
+summary { cursor:pointer; font-weight:600 }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#f6f6f6; border-radius:.4rem }
+.diagnostics { margin:.5rem 0; padding-left:1.25rem; color:#444 }
+.resources { color:#525252; font-size:.9rem }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>CIS GKE Audit</h1>
+    <p class="metadata">{{ report.cluster_info.cluster_name }} - {{ report.cluster_info.location }} - {{ report.cluster_info.namespace }}</p>
+    <p>GKE Standard v{{ report.cluster_info.benchmark_version }} - {{ report.cluster_info.timestamp }}</p>
+    <p>Execution - {{ execution | default("Local CLI") }}</p>
+  </header>
+  <div class="summary" aria-label="Finding counts">
+    {% for status, count in report.summary.items() %}
+    <div><span>{{ status }}</span><strong>{{ count }}</strong></div>
+    {% endfor %}
+  </div>
+  <section>
+    <h2>Evaluated controls</h2>
+    <div class="scroll">
+    <table>
+      <colgroup>
+        <col class="cis-id-column">
+        <col>
+        <col class="status-column">
+      </colgroup>
+      <thead><tr><th scope="col">CIS ID</th><th scope="col">Control</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      {% for finding in report.findings %}
+      <tr>
+        <td>{{ finding.cis_id }}</td>
+        <td><strong>{{ finding.title }}</strong>
+          <p>Level {{ finding.level }} - CIS {{ finding.assessment_type }} - {{ finding.resource.kind }}/{{ finding.resource.name }}</p>
+          <p>{{ finding.reason }}</p>
+          {% set resources = finding.evidence | resource_labels %}
+          {% if resources %}
+          <p class="resources">Resources: {{ resources[:4] | join(", ") }}{% if resources | length > 4 %} (+{{ resources | length - 4 }} in Evidence){% endif %}</p>
+          {% endif %}
+          {{ show_diagnostics(finding.evidence) }}
+          {% if finding.cis_id == "4.3.2" %}
+          {% for key, label in (("cis_enforcement", "CIS enforcement"), ("lab_default_deny", "Lab default-deny")) %}
+          {% set check = finding.evidence.get(key) %}
+          {% if check %}
+          <p><strong>{{ label }}</strong> <span class="badge {{ check.status }}">{{ check.status }}</span> {{ check.reason }}</p>
+          {{ show_diagnostics(check) }}
+          {% endif %}
+          {% endfor %}
+          {% endif %}
+          {% if finding.cis_id == "4.2.1" and finding.evidence.lab_dry_run %}
+          {% set dry_run = finding.evidence.lab_dry_run %}
+          <p><strong>Lab dry-run</strong> <span class="badge {{ dry_run.status }}">{{ dry_run.status }}</span> {{ dry_run.reason }}</p>
+          {% endif %}
+          <details><summary>Evidence</summary><pre>{{ finding.evidence | tojson(indent=2) }}</pre></details>
+        </td>
+        <td><span class="badge {{ finding.status }}">{{ finding.status }}</span></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

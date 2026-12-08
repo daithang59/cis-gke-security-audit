@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cis-gke-audit"
+version = "0.1.0"
+description = "CIS Benchmark Security Audit tool for Google Kubernetes Engine (GKE)"
+readme = { text = "CIS Benchmark Security Audit tool for Google Kubernetes Engine (GKE).", content-type = "text/plain" }
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+    { name = "Audit Team" }
+]
+dependencies = [
+    "google-auth>=2.0.0",
+    "jinja2>=3.1.6",
+    "kubernetes>=29.0.0",
+    "pydantic>=2.5.0",
+    "rich>=13.7.0",
+    "requests>=2.32.4",
+    "typer>=0.9.0",
+    "pyyaml>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.3.0",
+    "mypy>=1.9.0",
+]
+
+[project.scripts]
+cis-gke-audit = "cis_gke_audit.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"cis_gke_audit.reporting" = ["templates/*.j2"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cis_gke_audit"]
+
+[tool.pytest.ini_options]
+testpaths = ["../tests"]
+pythonpath = ["src"]
+
