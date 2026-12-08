@@ -1,0 +1,11 @@
+schema_version: "1.0"
+purpose: experiment
+target:
+  project_id: cis-gke-vleague-lab
+  cluster_name: vleague-gke-standard
+  location: asia-southeast1-a
+  namespace: vleague
+  benchmark_version: "2.0.0"
+  mode: STANDARD
+before: {}
+after: {}

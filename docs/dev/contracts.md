@@ -34,6 +34,7 @@ Nếu bỏ `--kubeconfig`, CLI dùng `KUBECONFIG` hoặc `~/.kube/config`. Conte
 - `report.json` có `schema_version`, `cluster_info`, `summary` và `findings`. Schema hiện là `1.0`. `cluster_info` gồm `project_id`, `cluster_name`, `location`, `namespace`, `mode`, `benchmark_version`, `timestamp` và `tool_version`.
 - `summary` đếm một lần mỗi finding cấp control, tổng bằng 12. Luôn có đủ `PASS`, `FAIL`, `REVIEW`, `N/A`, `ERROR`. `findings` chứa `cis_id`, `title`, `level`, `assessment_type`, `resource`, `status`, `evidence`, `reason` và `timestamp`. `assessment_type` giữ nguyên nhãn chính thức của CIS.
 - `report.html` hiển thị cùng kết quả, mở được ngoại tuyến. Khi tích hợp CI, lưu cả hai tệp nếu chúng tồn tại, kể cả khi CLI thoát `1`. Đọc `.summary` để xác định số finding theo trạng thái.
+- Runner dùng `audit --execution remote` để gắn nhãn Remote CLI trong HTML. Artifact bàn giao để đối chiếu gồm JSON schema 1.0 và metadata lần đo, trong đó có commit CLI, revision manifest, commit ứng dụng, digest FE/BE và SHA-256 của policy. [Hợp đồng nhập artifact và đối chiếu](phase4-comparison.md)
 - `4.3.2` có `evidence.cis_enforcement` và `evidence.lab_default_deny`. Mỗi phần chứa `status`, `reason` và bằng chứng. Finding cấp control lấy trạng thái từ `cis_enforcement`. Phần lab có cấu hình đạt nhưng thiếu phép thử traffic phù hợp nhận `REVIEW`.
 
 [JSON mẫu Giai đoạn 2](../examples/phase2-report.json) dùng dữ liệu kiểm thử và minh họa cấu trúc trước khi bổ sung sáu mục Giai đoạn 3.

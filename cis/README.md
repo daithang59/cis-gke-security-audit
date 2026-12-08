@@ -118,3 +118,13 @@ Start-Process (Resolve-Path -LiteralPath './reports/report.html').Path
 - `reports/report.html` dùng để đọc và bàn giao. `reports/report.json` chứa kết quả và bằng chứng dạng có cấu trúc.
 - Mã thoát `0` cho biết audit đã hoàn tất, kể cả khi có `FAIL` hoặc `REVIEW`. Mã `1` báo lỗi kỹ thuật và mã `2` báo đầu vào không hợp lệ. Xem kết luận từng tiêu chí trong báo cáo.
 - Khi lưu hai mốc đo riêng, thêm `--out-dir ./reports/before` hoặc `--out-dir ./reports/after` vào lệnh audit. Thư mục `reports/` được Git bỏ qua. [Hợp đồng CLI và đầu ra](../docs/dev/contracts.md)
+
+## Đối chiếu Before và After
+
+Khai báo các report JSON, biên bản Manual Audit và metadata của từng lần đo trong một manifest. Lệnh đối chiếu chạy ngoại tuyến và ghi `comparison.html` cùng `comparison.json`.
+
+```powershell
+cis-gke-audit compare --input ./reports/comparison.yaml --out-dir ./reports/comparison
+```
+
+Khi chưa có mốc chính thức, dùng mẫu manifest trống để xem bảng 12 tiêu chí và các mục đang chờ bằng chứng. [Runbook và cấu trúc đầu vào](../docs/dev/phase4-comparison.md) · [Manifest bắt đầu](../docs/examples/phase4-comparison.yaml)

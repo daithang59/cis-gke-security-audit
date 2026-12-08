@@ -1,3 +1,18 @@
+{%- macro show_diagnostics(evidence) -%}
+{% set detail = evidence | diagnostics %}
+{% if detail.violations or detail.review_items or detail.collection_errors %}
+<ul class="diagnostics">
+  {% for item in detail.violations[:3] %}<li>{{ item }}</li>{% endfor %}
+  {% for item in detail.review_items[:3] %}<li>{{ item }}</li>{% endfor %}
+  {% for item in detail.collection_errors[:3] %}
+  <li>{{ item.operation }} - {{ item.category }}{% if item.namespace %} ({{ item.namespace }}){% endif %}</li>
+  {% endfor %}
+  {% if detail.violations | length > 3 or detail.review_items | length > 3 or detail.collection_errors | length > 3 %}
+  <li>See Evidence for the remaining details.</li>
+  {% endif %}
+</ul>
+{% endif %}
+{%- endmacro -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -31,6 +46,8 @@ td:nth-child(2) { overflow-wrap:anywhere }
 details { margin-top:.65rem }
 summary { cursor:pointer; font-weight:600 }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#f6f6f6; border-radius:.4rem }
+.diagnostics { margin:.5rem 0; padding-left:1.25rem; color:#444 }
+.resources { color:#525252; font-size:.9rem }
 </style>
 </head>
 <body>
@@ -39,6 +56,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#
     <h1>CIS GKE Audit</h1>
     <p class="metadata">{{ report.cluster_info.cluster_name }} - {{ report.cluster_info.location }} - {{ report.cluster_info.namespace }}</p>
     <p>GKE Standard v{{ report.cluster_info.benchmark_version }} - {{ report.cluster_info.timestamp }}</p>
+    <p>Execution - {{ execution | default("Local CLI") }}</p>
   </header>
   <div class="summary" aria-label="Finding counts">
     {% for status, count in report.summary.items() %}
@@ -60,15 +78,25 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#
       <tr>
         <td>{{ finding.cis_id }}</td>
         <td><strong>{{ finding.title }}</strong>
-          <p>Level {{ finding.level }} - {{ finding.assessment_type }} - {{ finding.resource.name }}</p>
+          <p>Level {{ finding.level }} - CIS {{ finding.assessment_type }} - {{ finding.resource.kind }}/{{ finding.resource.name }}</p>
           <p>{{ finding.reason }}</p>
+          {% set resources = finding.evidence | resource_labels %}
+          {% if resources %}
+          <p class="resources">Resources: {{ resources[:4] | join(", ") }}{% if resources | length > 4 %} (+{{ resources | length - 4 }} in Evidence){% endif %}</p>
+          {% endif %}
+          {{ show_diagnostics(finding.evidence) }}
           {% if finding.cis_id == "4.3.2" %}
           {% for key, label in (("cis_enforcement", "CIS enforcement"), ("lab_default_deny", "Lab default-deny")) %}
           {% set check = finding.evidence.get(key) %}
           {% if check %}
           <p><strong>{{ label }}</strong> <span class="badge {{ check.status }}">{{ check.status }}</span> {{ check.reason }}</p>
+          {{ show_diagnostics(check) }}
           {% endif %}
           {% endfor %}
+          {% endif %}
+          {% if finding.cis_id == "4.2.1" and finding.evidence.lab_dry_run %}
+          {% set dry_run = finding.evidence.lab_dry_run %}
+          <p><strong>Lab dry-run</strong> <span class="badge {{ dry_run.status }}">{{ dry_run.status }}</span> {{ dry_run.reason }}</p>
           {% endif %}
           <details><summary>Evidence</summary><pre>{{ finding.evidence | tojson(indent=2) }}</pre></details>
         </td>
