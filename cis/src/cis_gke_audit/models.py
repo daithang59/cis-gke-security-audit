@@ -41,6 +41,10 @@ class Container:
     name: str
     mounts: tuple[str, ...] = ()
     security: SecurityContext = field(default_factory=SecurityContext)
+    image: str | None = None
+    image_id: str | None = None
+    secret_env: tuple[tuple[str, str, str], ...] = ()
+    sensitive_literals: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -59,6 +63,8 @@ class Workload:
     security: SecurityContext = field(default_factory=SecurityContext)
     containers: tuple[Container, ...] = ()
     tokens: tuple[ProjectedToken, ...] = ()
+    secret_volumes: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    claims: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -109,6 +115,15 @@ class Snapshot:
     roles: dict[tuple[str, str, str], tuple[Permission, ...]] = field(default_factory=dict)
     namespace_labels: dict[str, str] = field(default_factory=dict)
     inventory: list[InventoryItem] = field(default_factory=list)
+    network_policies: list[dict] = field(default_factory=list)
+    eso_stores: dict[str, dict] = field(default_factory=dict)
+    external_secrets: dict[str, dict] = field(default_factory=dict)
+    account_identities: dict[str, str] = field(default_factory=dict)
+    databases: dict[str, dict] = field(default_factory=dict)
+    claims: dict[str, dict] = field(default_factory=dict)
+    volumes: dict[str, dict] = field(default_factory=dict)
+    storage_classes: dict[str, dict] = field(default_factory=dict)
+    cloud: dict[tuple[str, str], dict | None] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

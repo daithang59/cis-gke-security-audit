@@ -141,6 +141,7 @@ def test_audit_writes_reports_with_expected_exit_code(
     if expected == "ERROR":
         snapshot.errors.append(CollectionError("list RoleBinding", "HTTP 403"))
     monkeypatch.setattr("cis_gke_audit.cli.collect", lambda *_: snapshot)
+    monkeypatch.setattr("cis_gke_audit.cli.GcpCollector.collect", lambda *_: None)
     monkeypatch.chdir(tmp_path)
     argv = [
         "audit",
@@ -161,14 +162,17 @@ def test_audit_writes_reports_with_expected_exit_code(
     assert f"Reports saved to {output.name}." in result.output
     data = json.loads((output / "report.json").read_text(encoding="utf-8"))
     html = (output / "report.html").read_text(encoding="utf-8")
-    assert len(data["findings"]) == sum(data["summary"].values()) == 6
+    assert len({item["cis_id"] for item in data["findings"]}) == 12
+    assert len(data["findings"]) == sum(data["summary"].values()) == 12
     assert (
         next(item for item in data["findings"] if item["cis_id"] == "4.1.4")["status"] == expected
     )
     assert f">{expected}</span>" in html
     assert "4.1.4" in html
     assert "4.1.5" in html
-    assert "5.9.1" not in html
+    assert "5.9.1" in html
+    assert "CIS enforcement" in html
+    assert "Lab default-deny" in html
 
 
 def test_mismatched_policy_target_is_cli_error(tmp_path, monkeypatch):

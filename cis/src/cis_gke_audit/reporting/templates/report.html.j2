@@ -16,9 +16,13 @@ p { margin:.6rem 0; color:#525252 }
 .summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.75rem; margin:1.5rem 0 }
 .summary div, section { border:1px solid #dedede; background:#fff; border-radius:.65rem; padding:1rem }
 .summary strong { display:block; font-size:1.5rem }
-table { border-collapse:collapse; width:100%; text-align:left }
+table { border-collapse:collapse; table-layout:fixed; width:100%; text-align:left }
+.cis-id-column { width:4.75rem }
+.status-column { width:6.25rem }
 th, td { padding:.75rem .5rem; border-bottom:1px solid #eaeaea; vertical-align:top }
 th { color:#525252; font-weight:600 }
+th:first-child, td:first-child { white-space:nowrap }
+td:nth-child(2) { overflow-wrap:anywhere }
 .scroll { overflow-x:auto }
 .badge { display:inline-block; font-weight:650; font-size:.8rem; padding:.1rem .5rem; border-radius:1rem; background:#eee }
 .PASS { color:#13613b; background:#e8f7ee }
@@ -33,8 +37,8 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#
 <main>
   <header>
     <h1>CIS GKE Audit</h1>
-    <p class="metadata">{{ report.cluster_info.cluster_name }} ? {{ report.cluster_info.location }} ? {{ report.cluster_info.namespace }}</p>
-    <p>GKE Standard v{{ report.cluster_info.benchmark_version }} ? {{ report.cluster_info.timestamp }}</p>
+    <p class="metadata">{{ report.cluster_info.cluster_name }} - {{ report.cluster_info.location }} - {{ report.cluster_info.namespace }}</p>
+    <p>GKE Standard v{{ report.cluster_info.benchmark_version }} - {{ report.cluster_info.timestamp }}</p>
   </header>
   <div class="summary" aria-label="Finding counts">
     {% for status, count in report.summary.items() %}
@@ -45,14 +49,27 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#
     <h2>Evaluated controls</h2>
     <div class="scroll">
     <table>
+      <colgroup>
+        <col class="cis-id-column">
+        <col>
+        <col class="status-column">
+      </colgroup>
       <thead><tr><th scope="col">CIS ID</th><th scope="col">Control</th><th scope="col">Status</th></tr></thead>
       <tbody>
       {% for finding in report.findings %}
       <tr>
         <td>{{ finding.cis_id }}</td>
         <td><strong>{{ finding.title }}</strong>
-          <p>Level {{ finding.level }} ? {{ finding.assessment_type }} ? {{ finding.resource.name }}</p>
+          <p>Level {{ finding.level }} - {{ finding.assessment_type }} - {{ finding.resource.name }}</p>
           <p>{{ finding.reason }}</p>
+          {% if finding.cis_id == "4.3.2" %}
+          {% for key, label in (("cis_enforcement", "CIS enforcement"), ("lab_default_deny", "Lab default-deny")) %}
+          {% set check = finding.evidence.get(key) %}
+          {% if check %}
+          <p><strong>{{ label }}</strong> <span class="badge {{ check.status }}">{{ check.status }}</span> {{ check.reason }}</p>
+          {% endif %}
+          {% endfor %}
+          {% endif %}
           <details><summary>Evidence</summary><pre>{{ finding.evidence | tojson(indent=2) }}</pre></details>
         </td>
         <td><span class="badge {{ finding.status }}">{{ finding.status }}</span></td>

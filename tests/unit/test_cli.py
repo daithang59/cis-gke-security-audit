@@ -17,8 +17,8 @@ def test_cli_list_rules():
     assert result.exit_code == 0
     output = _strip_ansi(result.stdout)
     assert "Registered CIS Benchmark Rules" in output
-    assert len(re.findall(r"\bIMPLEMENTED\b", output)) == 6
-    assert len(re.findall(r"\bNOT_IMPLEMENTED\b", output)) == 6
+    assert len(re.findall(r"\bIMPLEMENTED\b", output)) == 12
+    assert "NOT_IMPLEMENTED" not in output
 
 
 def test_cli_audit_help():

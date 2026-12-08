@@ -41,6 +41,7 @@ workloads:
       expected_service_account: "vleague-api-sa"
       requires_k8s_api_token: false
       expected_secret_delivery: "file-mount"
+      expected_secret: "vleague-api-secrets"
       secret_mount_path: "/run/secrets/vleague"
     - name: "vleague-migration"
       kind: "Job"
@@ -48,6 +49,7 @@ workloads:
       expected_service_account: "vleague-migration-sa"
       requires_k8s_api_token: false
       expected_secret_delivery: "file-mount"
+      expected_secret: "vleague-api-secrets"
       secret_mount_path: "/run/secrets/vleague"
 
   database:

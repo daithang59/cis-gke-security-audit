@@ -70,10 +70,15 @@ def findings(snapshot, policy=None):
 
 def test_phase2_positive_fixture_and_original_assessment_labels():
     report = build_report(TARGET, load_policy(POLICY, TARGET), good_snapshot(), STAMP)
-    assert report["summary"] == {"PASS": 6, "FAIL": 0, "REVIEW": 0, "N/A": 0, "ERROR": 0}
-    assert [f["cis_id"] for f in report["findings"] if f["assessment_type"] == "Automated"] == [
-        "4.1.4"
-    ]
+    evaluated = {item["cis_id"]: item for item in report["findings"]}
+    for cis_id in ("4.1.2", "4.1.4", "4.1.5", "4.2.1", "4.6.3", "4.6.4"):
+        assert evaluated[cis_id]["status"] == "PASS"
+    assert {f["cis_id"] for f in report["findings"] if f["assessment_type"] == "Automated"} == {
+        "4.1.4",
+        "4.3.2",
+        "4.4.1",
+        "5.1.1",
+    }
 
 
 def test_rbac_approval_requires_same_scope_and_permissions():

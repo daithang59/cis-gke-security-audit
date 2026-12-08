@@ -7,6 +7,7 @@ from rich.console import Console
 from rich.table import Table
 
 from cis_gke_audit.audit import build_report
+from cis_gke_audit.collectors.gcp import GcpCollector
 from cis_gke_audit.collectors.kubernetes import collect
 from cis_gke_audit.config import Target, load_policy
 from cis_gke_audit.evaluation.registry import RULES
@@ -49,6 +50,7 @@ def audit(
         typer.echo(str(exc), err=True)
         raise typer.Exit(2) from exc
     snapshot = collect(target, kubeconfig, kube_context)
+    GcpCollector(snapshot).collect(target, policy)
     report = build_report(target, policy, snapshot)
     try:
         write_reports(report, out_dir)
@@ -59,7 +61,11 @@ def audit(
     for finding in report["findings"]:
         typer.echo(f"CIS {finding['cis_id']}: {finding['status']}")
     typer.echo(f"Reports saved to {out_dir}.")
-    if report["summary"]["ERROR"]:
+    lab_error = any(
+        finding["evidence"].get("lab_default_deny", {}).get("status") == "ERROR"
+        for finding in report["findings"]
+    )
+    if report["summary"]["ERROR"] or lab_error:
         for error in snapshot.errors:
             scope = f" ({error.namespace})" if error.namespace else ""
             typer.echo(f"{error.operation}{scope}: {error.category}", err=True)

@@ -1,6 +1,6 @@
-# Hợp đồng CLI audit GKE Standard — Giai đoạn 2
+# Hợp đồng CLI audit GKE Standard
 
-`list-rules` công bố 12 control trong [ma trận đồ án](../target/01_TongQuan_NoiDung_DoAn.md). `audit` đánh giá sáu mục `4.1.2`, `4.1.4`, `4.1.5`, `4.2.1`, `4.6.3` và `4.6.4` qua Kubernetes API chỉ đọc. Sáu mục `NOT_IMPLEMENTED` xuất hiện trong danh mục. Xem [runbook](phase2-workload-audit.md) để đối chiếu bằng chứng.
+`list-rules` công bố 12 control và `audit` đánh giá cả 12 qua Kubernetes và Google Cloud API chỉ đọc. [Ma trận đồ án](../target/01_TongQuan_NoiDung_DoAn.md) · [Runbook Giai đoạn 2](phase2-workload-audit.md) · [Runbook Giai đoạn 3](phase3-cloud-audit.md)
 
 ## Chạy Local
 
@@ -21,22 +21,22 @@ cis-gke-audit audit `
 
 Nếu bỏ `--out-dir`, CLI ghi `report.json` và `report.html` vào `./reports/` tính từ thư mục đang chạy lệnh. Chọn một thư mục con như `./reports/before` hoặc `./reports/after` để lưu riêng từng lần đo.
 
-Nếu bỏ `--kubeconfig`, CLI dùng `KUBECONFIG` hoặc `~/.kube/config`. Context mặc định là `gke_<project>_<location>_<cluster>`. `--kube-context` có thể chọn tên context khác nếu context đó tham chiếu cùng tên cluster chuẩn của gcloud trong kubeconfig. Kubeconfig do gcloud tạo dùng `gke-gcloud-auth-plugin`.
+Nếu bỏ `--kubeconfig`, CLI dùng `KUBECONFIG` hoặc `~/.kube/config`. Context mặc định là `gke_<project>_<location>_<cluster>`. `--kube-context` có thể chọn tên context khác nếu context đó tham chiếu cùng tên cluster chuẩn của gcloud trong kubeconfig. Kubeconfig do gcloud tạo dùng `gke-gcloud-auth-plugin`. Google Cloud API dùng ADC từ `gcloud auth application-default login` trên local hoặc credentials do bước WIF tạo trên runner.
 
 | Mã thoát | Ý nghĩa |
 | --- | --- |
 | `0` | Audit hoàn thành và ghi báo cáo. Kết luận tuân thủ đọc từ `report.json`, kể cả `FAIL`. |
-| `1` | Lỗi kết nối, thu thập hoặc xuất báo cáo. Khi API lỗi, các finding phụ thuộc nguồn lỗi nhận `ERROR` và giữ bằng chứng đã thu được. Lỗi khởi tạo kết nối ảnh hưởng đến cả sáu mục. |
+| `1` | Lỗi kết nối, thu thập hoặc xuất báo cáo. Finding phụ thuộc nguồn lỗi nhận `ERROR` và giữ bằng chứng đã thu được. Lỗi thu thập riêng trong `lab_default_deny` cũng trả mã thoát `1`. |
 | `2` | Tham số CLI hoặc policy context không hợp lệ. |
 
 ## Đầu ra cho Thái
 
 - `report.json` có `schema_version`, `cluster_info`, `summary` và `findings`. Schema hiện là `1.0`. `cluster_info` gồm `project_id`, `cluster_name`, `location`, `namespace`, `mode`, `benchmark_version`, `timestamp` và `tool_version`.
-- `summary` đếm một lần mỗi finding cấp control, tổng bằng 6 ở Giai đoạn 2. Luôn có đủ `PASS`, `FAIL`, `REVIEW`, `N/A`, `ERROR`. `findings` chứa `cis_id`, `title`, `level`, `assessment_type`, `resource`, `status`, `evidence`, `reason` và `timestamp`. `assessment_type` giữ nguyên nhãn chính thức của CIS.
+- `summary` đếm một lần mỗi finding cấp control, tổng bằng 12. Luôn có đủ `PASS`, `FAIL`, `REVIEW`, `N/A`, `ERROR`. `findings` chứa `cis_id`, `title`, `level`, `assessment_type`, `resource`, `status`, `evidence`, `reason` và `timestamp`. `assessment_type` giữ nguyên nhãn chính thức của CIS.
 - `report.html` hiển thị cùng kết quả, mở được ngoại tuyến. Khi tích hợp CI, lưu cả hai tệp nếu chúng tồn tại, kể cả khi CLI thoát `1`. Đọc `.summary` để xác định số finding theo trạng thái.
-- Khi triển khai `4.3.2`, dành `evidence.cis_enforcement` cho kết quả theo Audit Procedure và `evidence.lab_default_deny` cho kiểm chứng mở rộng của nhóm. Mỗi phần chứa `status`, `reason` và bằng chứng. Phần lab dùng `REVIEW` nếu còn thiếu phép thử traffic.
+- `4.3.2` có `evidence.cis_enforcement` và `evidence.lab_default_deny`. Mỗi phần chứa `status`, `reason` và bằng chứng. Finding cấp control lấy trạng thái từ `cis_enforcement`. Phần lab có cấu hình đạt nhưng thiếu phép thử traffic phù hợp nhận `REVIEW`.
 
-[JSON mẫu](../examples/phase2-report.json) và [HTML mẫu](../examples/phase2-report.html) được tạo từ [fixture Giai đoạn 2](../../tests/fixtures/phase2-policy.yaml). Cụm, tài nguyên, xác nhận và mốc thời gian trong mẫu là dữ liệu kiểm thử.
+[JSON mẫu Giai đoạn 2](../examples/phase2-report.json) dùng dữ liệu kiểm thử và minh họa cấu trúc trước khi bổ sung sáu mục Giai đoạn 3.
 
 ## Quyền Kubernetes cho runner
 
@@ -44,13 +44,27 @@ Nếu bỏ `--kubeconfig`, CLI dùng `KUBECONFIG` hoặc `~/.kube/config`. Conte
 | --- | --- | --- |
 | Cấp cụm | `get` | Core `namespaces`. Có thể giới hạn vào namespace đích bằng `resourceNames`. |
 | Cấp cụm | `list` | `rbac.authorization.k8s.io` — `clusterroles`, `clusterrolebindings`. |
+| Cấp cụm | `get` | Core `persistentvolumes` và `storage.k8s.io` `storageclasses` được PVC/CNPG tham chiếu. |
 | Namespace đích và `default` | `list` | Core — `pods`, `replicationcontrollers`, `services`, `configmaps`, `persistentvolumeclaims`, `serviceaccounts`, `resourcequotas`. |
 | Namespace đích và `default` | `list` | `apps` — `deployments`, `replicasets`, `statefulsets`, `daemonsets`. `batch` — `jobs`, `cronjobs`. |
 | Namespace đích và `default` | `list` | `networking.k8s.io` — `ingresses`, `networkpolicies`. `rbac.authorization.k8s.io` — `rolebindings`. |
 | Namespace đích và `default` | `list` | `traefik.io` — `ingressroutes`. `postgresql.cnpg.io` — `clusters`. |
 | Namespace đích | `list` | `rbac.authorization.k8s.io` — `roles`. |
+| Namespace đích | `list` | `external-secrets.io` — `secretstores`, `externalsecrets`. |
 
 CLI dùng `PartialObjectMetadataList` để kiểm kê tài nguyên, gồm cả ConfigMap. Kubernetes RBAC cấp quyền theo tài nguyên và verb, vì vậy danh tính có quyền `list configmaps` vẫn có thể dùng quyền đó bằng yêu cầu API thông thường. Danh tính CLI không cần quyền đọc Secret. 4.1.2 xét Kubernetes RBAC trong namespace đích và các binding cấp cụm.
+
+## Quyền Google Cloud cho runner
+
+| Nguồn | Quyền cần có |
+| --- | --- |
+| GKE configuration | `container.clusters.get` |
+| Trạng thái API | `serviceusage.services.get` trên project của image repository |
+| Artifact Registry | `artifactregistry.repositories.get`, `artifactregistry.dockerimages.get` |
+| Secret Manager | `secretmanager.secrets.get` cho các secret mà ESO tham chiếu. Có thể cấp `roles/secretmanager.viewer` trên từng secret để đọc metadata. |
+| Compute Disk | `compute.disks.get` cho Persistent Disk zonal hoặc regional |
+
+Runner dùng danh tính `sa-cis-auditor` qua GitHub OIDC/WIF. Phần Secret Manager yêu cầu bổ sung quyền metadata cho runner nếu cấu hình IAM hiện tại chưa cấp quyền này. [Secret Manager IAM](https://docs.cloud.google.com/secret-manager/docs/access-control)
 
 ## Xác nhận trong policy context
 

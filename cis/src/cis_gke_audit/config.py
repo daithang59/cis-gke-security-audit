@@ -35,6 +35,7 @@ class Application(BaseModel):
     namespace: NonEmpty
     name: NonEmpty
     requires_k8s_api_token: StrictBool
+    expected_secret: NonEmpty | None = None
 
 
 class Database(BaseModel):
@@ -140,6 +141,39 @@ class NamespaceContext(BaseModel):
     governance: InventoryApproval | None = None
 
 
+class TrafficApproval(Approval):
+    manifest_revision: NonEmpty
+    policy_fingerprint: NonEmpty
+    flows: dict[str, Literal["PASS", "FAIL"]]
+
+
+class NetworkContext(BaseModel):
+    traffic_test: TrafficApproval | None = None
+
+
+class EsoApproval(Approval):
+    chain_fingerprint: NonEmpty
+    result: Literal["PASS", "FAIL"]
+
+
+class EsoContext(BaseModel):
+    expected_secret_store: NonEmpty | None = None
+    expected_external_secrets: list[NonEmpty] = Field(default_factory=list)
+    expected_gcp_service_account: NonEmpty | None = None
+    signoff: EsoApproval | None = None
+
+
+class ImageContext(BaseModel):
+    expected_repository: NonEmpty | None = None
+    in_scope_workloads: list[NonEmpty] = Field(default_factory=list)
+    excluded_third_party_image_prefixes: list[NonEmpty] = Field(default_factory=list)
+
+
+class StorageContext(BaseModel):
+    expected_storage_class: NonEmpty = "pd-cmek"
+    approved_kms_keys: list[NonEmpty] = Field(default_factory=list)
+
+
 class ControlContext(BaseModel):
     secret_access: SecretAccessContext = Field(default_factory=SecretAccessContext, alias="4.1.2")
     default_account: DefaultAccountContext = Field(
@@ -147,6 +181,10 @@ class ControlContext(BaseModel):
     )
     token: TokenContext = Field(default_factory=TokenContext, alias="4.1.5")
     pod_security: PodSecurityContext = Field(default_factory=PodSecurityContext, alias="4.2.1")
+    network: NetworkContext = Field(default_factory=NetworkContext, alias="4.3.2")
+    eso: EsoContext = Field(default_factory=EsoContext, alias="4.4.2")
+    images: ImageContext = Field(default_factory=ImageContext, alias="5.1.1")
+    storage: StorageContext = Field(default_factory=StorageContext, alias="5.9.1")
     hardened: HardenedContext = Field(default_factory=HardenedContext, alias="4.6.3")
     namespace: NamespaceContext = Field(default_factory=NamespaceContext, alias="4.6.4")
 

@@ -13,11 +13,12 @@ authors = [
     { name = "Audit Team" }
 ]
 dependencies = [
-    "google-cloud-container>=2.30.0",
+    "google-auth>=2.0.0",
     "jinja2>=3.1.6",
     "kubernetes>=29.0.0",
     "pydantic>=2.5.0",
     "rich>=13.7.0",
+    "requests>=2.32.4",
     "typer>=0.9.0",
     "pyyaml>=6.0.1",
 ]

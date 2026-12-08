@@ -1,160 +1,64 @@
 # CIS GKE Security Audit
 
-Hệ thống đánh giá và tăng cường bảo mật tự động dành cho Google Kubernetes Engine (GKE) dựa trên hai bộ chuẩn CIS Benchmark v2.0.0 (phát hành ngày 30/06/2026):
-- **CIS Google Kubernetes Engine (GKE) Benchmark v2.0.0** (áp dụng cho GKE Standard)
-- **CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v2.0.0** (áp dụng cho GKE Autopilot)
+Đồ án **Lập trình kịch bản tự động hóa** triển khai **VLeague trên GKE Standard** và đánh giá cấu hình bảo mật theo **CIS Google Kubernetes Engine (GKE) Benchmark v2.0.0**. VLeague gồm frontend **ReactJS**, backend **NestJS** và **PostgreSQL 16** do CloudNativePG quản lý.
 
-> **Thông báo quan trọng về bản quyền & tính pháp lý:**  
-> Dự án này là công cụ độc lập do đội ngũ kỹ sư xây dựng nhằm tham chiếu và đối soát theo các khuyến nghị an ninh mở của Center for Internet Security (CIS). Dự án **không phải là CIS-CAT**, không được CIS tài trợ hay chứng nhận chính thức, và không tuyên bố một cụm GKE đạt "chứng nhận CIS". Các tài liệu PDF gốc của CIS Benchmark **không được lưu trữ trong repository** này; dự án chỉ dẫn chiếu theo mã Control ID, tiêu đề, và diễn giải kỹ thuật của nhóm.
+Phạm vi tập trung vào workload chạy trên worker node và các cấu hình, dịch vụ hỗ trợ ứng dụng. Nhóm đối chiếu bằng chứng kiểm tra thủ công, audit tự động trên máy local và luồng audit từ xa theo kế hoạch, rồi so sánh cấu hình trước và sau hardening. CLI thu thập bằng chứng chỉ đọc và xuất báo cáo HTML, JSON. [Hướng dẫn dùng công cụ Python](cis/README.md)
 
----
+## Thành viên
 
-## 1. Trạng thái dự án (Project Status)
+| Thành viên | Phụ trách |
+| --- | --- |
+| Huỳnh Lê Đại Thắng | Hạ tầng Google Cloud, manifest Kubernetes, triển khai VLeague và kiểm thử sau hardening. |
+| Trần Nguyễn Việt Hoàng | Công cụ audit Python, runbook kiểm tra thủ công, đối chiếu bằng chứng và báo cáo HTML/JSON. |
+| Bùi Ngọc Thái | CI/CD, build và đẩy image, xác thực OIDC/WIF và tích hợp audit từ xa. |
 
-- **Giai đoạn hiện tại:** `KHỞI TẠO NỀN TẢNG (INITIAL SETUP / DRAFT / CHƯA TRIỂN KHAI)`.
-- **Hạ tầng Cloud:** Mã nguồn Terraform đã được phân vùng nhưng **chưa chạy `terraform apply`**; chưa có tài nguyên thật trên Google Cloud.
-- **Audit Engine:** Đang xây dựng khung code (skeleton), CLI, và các hợp đồng dữ liệu (data contracts). **Chưa chạy audit trên cluster thật**.
-- **Dữ liệu kiểm thử:** Tất cả các kết quả mẫu hoặc test fixtures trong repo hiện tại chỉ phục vụ unit tests offline, **tuyệt đối không phải là bằng chứng (evidence) thu thập từ môi trường thật**.
+[Phân công chi tiết](docs/target/02_PhanCong_CongViec.md) · [Lộ trình đồ án](docs/target/03_LoTrinh_ThucHien.md)
 
----
+## Phạm vi 12 tiêu chí CIS
 
-## 2. Mục tiêu dự án
+Danh mục gồm **4 tiêu chí Automated** và **8 tiêu chí Manual** theo nhãn chính thức của CIS. Bảng dưới đây mô tả phạm vi toàn đồ án. Tiến độ triển khai từng rule được ghi trong [README của CLI](cis/README.md#phạm-vi-đã-triển-khai).
 
-1. **Đánh giá tự động theo đúng chế độ cụm (Mode-aware Audit):** Tự động phát hiện cluster chạy GKE Standard hay GKE Autopilot để áp dụng đúng tập rule từ benchmark tương ứng.
-2. **Minh bạch bằng chứng (Evidence-based Findings):** Mỗi kết luận (`PASS`, `FAIL`, `REVIEW`, `N/A`, `ERROR`) đều phải đính kèm bằng chứng cấu hình thực tế, thời điểm quét, và lý do kỹ thuật rõ ràng.
-3. **Tách biệt đánh giá và khắc phục (Read-only by Default):** Engine audit chỉ đọc (read-only), không bao giờ tự ý sửa đổi cụm. Thao tác khắc phục (Remediation) phải qua phê duyệt và kiểm soát nghiêm ngặt.
-4. **Minh họa Hardening có kiểm soát:** Thực nghiệm 2 kịch bản tăng cường an ninh mẫu trong môi trường lab (Service Account Hardening & NetworkPolicy Default-Deny), có đo lường trước/sau (before/after), kiểm thử chức năng ứng dụng, và sẵn sàng kế hoạch rollback.
+| CIS ID | Nhãn CIS | Nội dung trong đồ án |
+| --- | --- | --- |
+| 4.1.2 | Level 1 · Manual | Giới hạn quyền đọc Kubernetes Secret qua RBAC. |
+| 4.1.4 | Level 1 · Automated | Tránh dùng ServiceAccount mặc định cho workload. |
+| 4.1.5 | Level 1 · Manual | Chỉ gắn ServiceAccount token khi workload cần Kubernetes API. |
+| 4.2.1 | Level 1 · Manual | Áp dụng Pod Security Standards `baseline` hoặc `restricted` ở chế độ `enforce`. |
+| 4.3.1 | Level 1 · Manual | Xác minh cơ chế thực thi NetworkPolicy qua GKE Dataplane V2 hoặc Calico. |
+| 4.3.2 | Level 2 · Automated | Kiểm tra NetworkPolicy theo CIS và kiểm chứng thêm default-deny cùng luồng mạng thực tế của VLeague. |
+| 4.4.1 | Level 2 · Automated | Ưu tiên gắn Secret dưới dạng tệp thay vì biến môi trường. |
+| 4.4.2 | Level 2 · Manual | Kiểm tra lưu trữ Secret bên ngoài qua Google Secret Manager và cơ chế đồng bộ vào workload. |
+| 4.6.3 | Level 2 · Manual | Kiểm tra security context của Pod và container. |
+| 4.6.4 | Level 2 · Manual | Triển khai workload trong namespace riêng. |
+| 5.1.1 | Level 2 · Automated | Xác minh quét lỗ hổng image tại Artifact Registry. |
+| 5.9.1 | Level 2 · Manual | Xác minh Google Cloud KMS bảo vệ ổ đĩa PostgreSQL qua StorageClass dùng CMEK. |
 
----
+[Ma trận bằng chứng và kỳ vọng Before/After](docs/target/01_TongQuan_NoiDung_DoAn.md)
 
-## 3. Phạm vi P0 (Core CIS Scope)
+## Kiến trúc hệ thống
 
-Đội ngũ tập trung tối đa nguồn lực vào 6 CIS Controls cốt lõi thuộc nhóm `P0`:
+- **Hạ tầng và ứng dụng.** Terraform quản lý VPC, GKE Standard và các dịch vụ Google Cloud. Kustomize tổ chức manifest theo tầng `cluster`, `platform` và `workloads`. Helm quản lý Traefik, External Secrets Operator và CloudNativePG.
+- **Luồng phục vụ.** Cloudflare chuyển lưu lượng HTTPS qua Load Balancer đến Traefik. Traefik định tuyến tới frontend hoặc backend. Backend kết nối PostgreSQL qua Service do CloudNativePG quản lý.
+- **Luồng đánh giá.** CLI Python chạy ngoài cụm, đọc Kubernetes API qua kubeconfig, chuẩn hóa dữ liệu, áp dụng rule CIS và xuất HTML/JSON. Luồng từ xa theo kế hoạch tái sử dụng CLI trên GitHub Actions, với OIDC/WIF cho xác thực Google Cloud.
 
-| CIS ID | Tiêu đề kiểm tra | GKE Standard | GKE Autopilot | Người phụ trách chính |
-| :---: | :--- | :---: | :---: | :---: |
-| **4.1.4** | Ensure default Service Account is not actively used by workloads | Level 1 · Automated | Level 1 · Automated | **B** (Review: C) |
-| **4.1.5** | Ensure Service Account token is only mounted when workload requires K8s API | Level 1 · Manual (`REVIEW`) | Level 1 · Manual (`REVIEW`) | **B** (Review: C) |
-| **4.1.9** | Ensure custom RBAC is not granted to `system:authenticated` group | Level 1 · Automated | Level 1 · Automated | **B** (Review: C) |
-| **4.2.1** | Ensure Pod Security Admission (PSS `baseline`/`restricted`) is enforced on workload namespaces | Level 1 · Manual | **Không có trong Autopilot v2.0.0** | **C** (Review: B) |
-| **4.3.1** | Evaluate NetworkPolicy enforcement mechanism | Level 1 · Manual (Dataplane V2 / Calico) | Level 2 · Manual (Dataplane V2 built-in) | **C** (Review: A, B) |
-| **4.3.2** | Ensure default-deny NetworkPolicy (ingress & egress) is enforced on workload namespaces | Level 2 · Automated | **Không có trong Autopilot v2.0.0** | **C** (Review: A, B) |
+[Sơ đồ kiến trúc](docs/architecture/README.md) · [Hướng dẫn triển khai GKE](k8s/README.md)
 
-### Ghi chú quan trọng về ngữ nghĩa đánh giá:
-- **Khác biệt Benchmark:** Control `4.2.1` và `4.3.2` **chỉ tồn tại trong Standard Benchmark v2.0.0**, không áp dụng cho Autopilot.
-- **Khác biệt Level:** Control `4.3.1` xếp hạng **Level 1** trên Standard (yêu cầu kiểm tra Dataplane V2 hoặc Calico), nhưng xếp hạng **Level 2** trên Autopilot (chỉ ghi nhận Dataplane V2 tích hợp sẵn).
-- **Phân định rõ trạng thái:** Các rule chưa được lập trình phải được đánh dấu rõ ràng trong metadata là `NOT_IMPLEMENTED` hoặc `OUT_OF_SCOPE`, **tuyệt đối không được đánh tráo thành `N/A` hay `PASS`**. Trạng thái `N/A` chỉ dùng khi control không tồn tại trong benchmark của mode tương ứng.
+## Cấu trúc thư mục
 
----
+| Đường dẫn | Nội dung |
+| --- | --- |
+| [cis/](cis/) | Mã nguồn và cấu hình công cụ Python. |
+| [k8s/](k8s/) | Manifest, Helm values, kịch bản thực nghiệm và script triển khai. |
+| [terraform/](terraform/) | Mã nguồn hạ tầng Google Cloud. |
+| [tests/](tests/) | Kiểm thử và fixture của audit engine. |
+| [docs/](docs/) | Phạm vi, phân công, kiến trúc, bàn giao và tài liệu kỹ thuật. |
+| [latex/](latex/) | Mã nguồn báo cáo đồ án. |
+| [GitHub workflows](.github/workflows/) | Cấu hình CI của repo. |
+| `reports/` | Báo cáo audit và manifest đã render trên máy local. |
 
-## 4. Kiến trúc hệ thống (System Architecture)
+## Quy trình đóng góp
 
-Hệ thống được thiết kế theo mô hình 5 khối chức năng độc lập với ranh giới trách nhiệm rõ ràng:
-
-```text
-[ Khối 1: Git & Collaboration ]  ──>  [ Khối 2: CI / Quality Gate ]
-  • Git branch, PR review               • Ruff, Pytest, Terraform fmt/validate
-  • CODEOWNERS, Issue templates         • Không cấp quyền mutate Cloud
-
-[ Khối 3: GCP Infrastructure (IaC) ]
-  • Terraform: VPC & Subnets (shared), GKE Standard, GKE Autopilot
-  • GCS Backend với state độc lập (shared, standard, autopilot)
-
-[ Khối 4: Python CIS Audit Engine (Out-of-cluster, Read-only) ]
-  • Collectors: Google Cloud API Collector (A) + K8s API Collector (B)
-  • Normalizers & Evaluator: Chuẩn hóa dữ liệu & đối soát theo mode (B)
-  • Rule Registry: Quản lý rules 4.1.x (B) và 4.2.x/4.3.x (C)
-
-[ Khối 5: Reporting & Controlled Remediation ]
-  • Reporter: Xuất kết quả JSON & HTML kèm bằng chứng (B)
-  • Labs & Hardening: Service Account & NetworkPolicy manifests (C)
-  • Controlled Rollback & Post-audit Re-evaluation (A + B + C)
-```
-
----
-
-## 5. Phân công trách nhiệm (A / B / C Ownership)
-
-| Thành viên | Vai trò | Khu vực sở hữu chính | Trách nhiệm cốt lõi |
-| :--- | :--- | :--- | :--- |
-| **A** | **Cloud & Integration Lead** | `/terraform/`<br>`/src/cis_gke_audit/collectors/gcp/`<br>`.github/workflows/` (IaC & WIF) | • Quản lý Google Cloud project, IAM, chi phí và hạn mức (quota).<br>• Xây dựng Terraform cho VPC, Subnets, GKE Standard, GKE Autopilot.<br>• Viết Google Cloud API collector (read-only) thu thập cấu hình cluster/network.<br>• Quản trị CI/WIF authentication, điều phối tích hợp end-to-end và cleanup. |
-| **B** | **Python Audit & Reporting Lead** | `/src/cis_gke_audit/`<br>`/tests/`<br>`docs/contracts.md` | • Kiến trúc phần mềm Python Audit Engine, thiết kế Typer CLI.<br>• Viết Kubernetes API collector (read-only) và normalizers.<br>• Quản trị data contracts, rule registry, evaluator và bộ rule `4.1.4`, `4.1.5`, `4.1.9`.<br>• Xây dựng reporter xuất JSON/HTML và cơ chế so sánh Before/After. |
-| **C** | **CIS Security, Labs & QA Lead** | `/labs/`<br>`/src/cis_gke_audit/rules/` (4.2.x, 4.3.x)<br>`docs/cis-control-matrix.md` | • Chuẩn hóa ma trận CIS Benchmark v2.0.0 theo Standard và Autopilot.<br>• Lập trình security rules `4.2.1`, `4.3.1`, `4.3.2` theo interface chung của B.<br>• Xây dựng Kubernetes manifests và môi trường lab (SA, PSS, NetworkPolicy).<br>• Chủ trì kịch bản Remediation (phê duyệt, backup, thực thi, functional test, rollback). |
-
----
-
-## 6. Cấu trúc thư mục
-
-```text
-cis-gke-security-audit/
-├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── bug_report.yml       # Form báo cáo lỗi chuẩn GitHub
-│   │   └── task.yml             # Form tạo task công việc phân vai A/B/C
-│   ├── workflows/
-│   │   └── ci.yml               # Pipeline kiểm tra linting và unit tests
-│   ├── CODEOWNERS               # Quy định reviewers tối thiểu cho từng vùng
-│   └── pull_request_template.md # Template PR chuẩn cho dự án
-├── docs/
-│   ├── architecture/            # Sơ đồ và tài liệu kiến trúc
-│   ├── runbooks/                # Hướng dẫn vận hành, triển khai và dọn dẹp
-│   ├── cis-control-matrix.md    # Ma trận đối chiếu chi tiết CIS Controls v2.0.0
-│   ├── contracts.md             # DRAFT khung schema trao đổi dữ liệu nội bộ
-│   └── contributing.md          # Hướng dẫn quy trình đóng góp và Git workflow
-├── labs/                        # Kịch bản thực nghiệm an ninh (Role C)
-│   ├── network-policy/          # Lab NetworkPolicy default-deny & allow rules
-│   ├── pod-security/            # Lab Pod Security Admission baseline/restricted
-│   └── service-account/         # Lab Service Account hardening & token mount
-├── src/cis_gke_audit/           # Mã nguồn Python Audit Engine (Role B)
-│   ├── collectors/              # API Collectors (Cloud API: A, K8s API: B)
-│   ├── evaluation/              # Engine đối soát rule và đánh giá kết quả
-│   ├── normalizers/             # Chuẩn hóa tài nguyên thành models thống nhất
-│   ├── reporting/               # Xuất báo cáo JSON / HTML
-│   ├── rules/                   # Định nghĩa logic các rule CIS (B & C)
-│   └── cli.py                   # Điểm vào dòng lệnh (CLI Interface)
-├── terraform/                   # Mã nguồn hạ tầng Google Cloud (Role A)
-│   ├── bootstrap/               # GCS Bucket backend cho Terraform state
-│   ├── shared/                  # Mạng dùng chung (VPC, Subnets, Firewall)
-│   ├── standard/                # Cụm GKE Standard
-│   └── autopilot/               # Cụm GKE Autopilot
-├── tests/                       # Bộ kiểm thử tự động
-│   ├── fixtures/                # Dữ liệu giả lập phục vụ unit tests
-│   ├── integration/             # Kiểm thử tích hợp
-│   └── unit/                    # Kiểm thử đơn vị các module
-├── .gitignore                   # Loại trừ secrets, credentials, tfstate, v.v.
-├── cis/pyproject.toml           # Cấu hình dự án Python, dependencies, ruff, pytest
-└── README.md                    # Tài liệu tổng quan dự án
-```
-
----
-
-## 7. Quy trình đóng góp (Contributing)
-
-Mọi thành viên tuân thủ quy trình cộng tác chặt chẽ để đảm bảo an toàn và tính toàn vẹn:
-1. **Tạo Issue:** Mô tả rõ mục tiêu, phân vai (A / B / C) và acceptance criteria.
-2. **Tạo Branch:** Tuân thủ tiền tố: `feat/a-*`, `feat/b-*`, `feat/c-*`, `fix/*`, hoặc `docs/*`.
-3. **Mở Pull Request:** Sử dụng `.github/pull_request_template.md`, ghi rõ CIS mapping, mode, rủi ro, và bằng chứng kiểm thử.
-4. **Kiểm tra chéo & CI:** Tối thiểu 1-2 reviewers phê duyệt; CI phải PASS. Người tạo PR không được tự duyệt.
-5. **Merge:** Hợp nhất qua `Squash and merge`.
-
-> Xem chi tiết tại [Tài liệu hướng dẫn đóng góp](docs/contributing.md).
-
----
-
-## 8. Hướng dẫn phát triển cục bộ (Local Development)
-
-```bash
-# 1. Khởi tạo môi trường ảo Python
-python -m venv .venv
-source .venv/bin/activate  # Trên Linux/macOS
-# hoặc: .venv\Scripts\Activate.ps1 trên Windows
-
-# 2. Cài đặt package ở chế độ editable cùng dev dependencies
-python -m pip install -e "./cis[dev]"
-
-# 3. Kiểm tra mã nguồn với Ruff
-ruff check --config cis/pyproject.toml .
-
-# 4. Chạy toàn bộ kiểm thử đơn vị
-pytest -c cis/pyproject.toml
-```
+1. Tạo issue và ghi mục tiêu, người phụ trách, CIS ID liên quan và điều kiện nghiệm thu.
+2. Tạo nhánh theo phần việc với `feat/thang-*`, `feat/hoang-*`, `feat/thai-*`, `fix/*` hoặc `docs/*`.
+3. Mở pull request theo mẫu. Ghi phạm vi thay đổi và bằng chứng kiểm thử. [Mẫu pull request](.github/pull_request_template.md)
+4. Trước khi merge vào `main`, cần ít nhất một lượt review chéo và CI đạt. [Phân công và quy ước Git](docs/target/02_PhanCong_CongViec.md)

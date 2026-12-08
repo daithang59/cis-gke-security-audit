@@ -34,7 +34,12 @@ RULES = (
         implemented=True,
     ),
     Rule(
-        "4.3.1", "Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico", 1, "Manual", 64
+        "4.3.1",
+        "Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico",
+        1,
+        "Manual",
+        64,
+        True,
     ),
     Rule(
         "4.3.2",
@@ -42,6 +47,7 @@ RULES = (
         2,
         "Automated",
         67,
+        implemented=True,
     ),
     Rule(
         "4.4.1",
@@ -49,8 +55,9 @@ RULES = (
         2,
         "Automated",
         72,
+        implemented=True,
     ),
-    Rule("4.4.2", "Use Secret Manager for external workload secret storage", 2, "Manual", 76),
+    Rule("4.4.2", "Use Secret Manager for external workload secret storage", 2, "Manual", 76, True),
     Rule(
         "4.6.3",
         "Require hardened security contexts for all workload Pods and containers",
@@ -66,6 +73,7 @@ RULES = (
         2,
         "Automated",
         95,
+        implemented=True,
     ),
     Rule(
         "5.9.1",
@@ -73,6 +81,7 @@ RULES = (
         2,
         "Manual",
         185,
+        implemented=True,
     ),
 )
 RULES_BY_ID = {rule.cis_id: rule for rule in RULES}

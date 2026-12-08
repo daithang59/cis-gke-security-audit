@@ -5,11 +5,15 @@ from cis_gke_audit import __version__
 from cis_gke_audit.config import Policy, Target
 from cis_gke_audit.models import STATUSES, Snapshot
 from cis_gke_audit.rules import (
+    artifact_scanning,
     default_service_account,
     namespaces,
+    network,
     secret_access,
+    secret_delivery,
     security_contexts,
     service_account_tokens,
+    storage,
 )
 
 EVALUATORS = (
@@ -17,8 +21,14 @@ EVALUATORS = (
     default_service_account.evaluate,
     service_account_tokens.evaluate,
     namespaces.evaluate_pod_security,
+    network.enforcement,
+    network.default_deny,
+    secret_delivery.environment_variables,
+    secret_delivery.external_storage,
     security_contexts.evaluate,
     namespaces.evaluate_placement,
+    artifact_scanning.evaluate,
+    storage.evaluate,
 )
 
 

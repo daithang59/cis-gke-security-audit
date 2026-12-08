@@ -1,4 +1,8 @@
+import re
+
 from cis_gke_audit.models import Container, ProjectedToken, Resource, SecurityContext, Workload
+
+SENSITIVE_ENV = {"DATABASE_URL", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "POSTGRES_PASSWORD"}
 
 
 def resource(kind, metadata):
@@ -11,20 +15,20 @@ def owner(metadata):
 
 
 def workload(kind, item, pod_spec, pod_metadata):
-    containers = tuple(
-        Container(
-            category,
-            container.name,
-            tuple(mount.name for mount in container.volume_mounts or ()),
-            security_context(container.security_context),
+    status = getattr(item, "status", None) if kind == "Pod" else None
+    containers = []
+    for category, attribute, status_field in (
+        ("regular", "containers", "container_statuses"),
+        ("init", "init_containers", "init_container_statuses"),
+        ("ephemeral", "ephemeral_containers", "ephemeral_container_statuses"),
+    ):
+        image_ids = {
+            entry.name: entry.image_id for entry in getattr(status, status_field, None) or ()
+        }
+        containers.extend(
+            normalize_container(category, container, image_ids.get(container.name))
+            for container in getattr(pod_spec, attribute, None) or ()
         )
-        for category, attribute in (
-            ("regular", "containers"),
-            ("init", "init_containers"),
-            ("ephemeral", "ephemeral_containers"),
-        )
-        for container in getattr(pod_spec, attribute, None) or ()
-    )
     tokens = tuple(
         ProjectedToken(volume.name, source.service_account_token.audience)
         for volume in getattr(pod_spec, "volumes", None) or ()
@@ -39,8 +43,58 @@ def workload(kind, item, pod_spec, pod_metadata):
         owner(item.metadata),
         (pod_metadata.labels or {}).get("cnpg.io/cluster") if pod_metadata else None,
         security_context(getattr(pod_spec, "security_context", None)),
-        containers,
+        tuple(containers),
         tokens,
+        {
+            volume.name: names
+            for volume in getattr(pod_spec, "volumes", None) or ()
+            if (names := secret_volume_names(volume))
+        },
+        tuple(
+            claim.claim_name
+            for volume in getattr(pod_spec, "volumes", None) or ()
+            if (claim := getattr(volume, "persistent_volume_claim", None))
+        ),
+    )
+
+
+def normalize_container(category, container, image_id):
+    refs = []
+    literals = []
+    for env in getattr(container, "env", None) or ():
+        ref = getattr(env.value_from, "secret_key_ref", None)
+        if ref:
+            refs.append(("secretKeyRef", env.name, ref.name))
+        elif (
+            env.name in SENSITIVE_ENV
+            and env.value
+            and not re.fullmatch(r"\$\([\w.-]+\)", env.value)
+        ):
+            literals.append(env.name)
+    refs.extend(
+        ("secretRef", source.prefix or "", source.secret_ref.name)
+        for source in getattr(container, "env_from", None) or ()
+        if source.secret_ref
+    )
+    return Container(
+        category,
+        container.name,
+        tuple(mount.name for mount in container.volume_mounts or ()),
+        security_context(container.security_context),
+        getattr(container, "image", None),
+        image_id,
+        tuple(refs),
+        tuple(literals),
+    )
+
+
+def secret_volume_names(volume):
+    direct = getattr(volume, "secret", None)
+    projected = getattr(volume, "projected", None)
+    if direct:
+        return (direct.secret_name,)
+    return tuple(
+        source.secret.name for source in getattr(projected, "sources", None) or () if source.secret
     )
 
 

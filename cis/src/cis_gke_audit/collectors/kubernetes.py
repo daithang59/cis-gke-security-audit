@@ -7,6 +7,7 @@ from kubernetes.config.config_exception import ConfigException
 from urllib3.exceptions import HTTPError
 
 from cis_gke_audit.collectors.inventory import INVENTORY_RESOURCES, metadata_items
+from cis_gke_audit.collectors.workload_dependencies import collect_dependencies
 from cis_gke_audit.config import Target
 from cis_gke_audit.models import Binding, CollectionError, Permission, Snapshot, Subject
 from cis_gke_audit.normalizers.workloads import binds_default, owner, resource, workload
@@ -64,13 +65,14 @@ def collect(target: Target, kubeconfig: Path | None, context: str | None) -> Sna
                 client.BatchV1Api(api),
                 client.RbacAuthorizationV1Api(api),
                 api,
+                phase3=True,
             )
     except API_ERRORS as exc:
         snapshot.errors.append(_failure("initialize Kubernetes API", exc))
         return snapshot
 
 
-def collect_resources(namespace, core, apps, batch, rbac, api):
+def collect_resources(namespace, core, apps, batch, rbac, api, *, phase3=False):
     snapshot = Snapshot()
 
     def fetch(operation, method, **kwargs):
@@ -109,6 +111,11 @@ def collect_resources(namespace, core, apps, batch, rbac, api):
         "list ServiceAccount", core.list_namespaced_service_account, namespace=namespace
     ):
         snapshot.service_accounts[account.metadata.name] = account.automount_service_account_token
+        identity = (getattr(account.metadata, "annotations", None) or {}).get(
+            "iam.gke.io/gcp-service-account"
+        )
+        if identity:
+            snapshot.account_identities[account.metadata.name] = identity
     if "default" not in snapshot.service_accounts and not any(
         error.operation == "list ServiceAccount" for error in snapshot.errors
     ):
@@ -179,4 +186,18 @@ def collect_resources(namespace, core, apps, batch, rbac, api):
                 snapshot.inventory.extend(metadata_items(api, scope, kind, base, plural, TIMEOUT))
             except API_ERRORS as exc:
                 snapshot.errors.append(_failure(f"inventory {kind}", exc, scope))
+    if phase3:
+        collect_dependencies(
+            snapshot,
+            namespace,
+            core,
+            client.NetworkingV1Api(api),
+            client.StorageV1Api(api),
+            client.CustomObjectsApi(api),
+            api.sanitize_for_serialization,
+            fetch,
+            API_ERRORS,
+            _failure,
+            TIMEOUT,
+        )
     return snapshot
