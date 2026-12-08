@@ -1,39 +1,11 @@
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from datetime import datetime
 
 from cis_gke_audit.config import Policy
+from cis_gke_audit.evaluation.findings import ACCOUNT_OPERATIONS, collection_errors
 from cis_gke_audit.evaluation.registry import DEFAULT_SERVICE_ACCOUNT
-from cis_gke_audit.models import Snapshot, Status
-
-
-@dataclass(frozen=True)
-class Finding:
-    cis_id: str
-    title: str
-    level: int
-    assessment_type: str
-    resource: dict
-    status: Status
-    evidence: dict
-    reason: str
-    timestamp: str
-
-
-def _token_requirement(item, by_name, workloads, database):
-    if database and (
-        item.resource.namespace == database.namespace and item.cnpg_cluster == database.cluster_name
-    ):
-        return database.requires_k8s_api_token
-
-    key = (item.resource.kind, item.resource.name)
-    visited = set()
-    while key and key not in visited:
-        if key in workloads:
-            return workloads[key]
-        visited.add(key)
-        parent = by_name.get(key)
-        key = parent.owner if parent else None
-    return None
+from cis_gke_audit.models import Finding, Snapshot, Status
+from cis_gke_audit.normalizers.workloads import effective_automount, token_policy, workload_index
 
 
 def evaluate(snapshot: Snapshot, policy: Policy, timestamp: datetime) -> Finding:
@@ -42,12 +14,13 @@ def evaluate(snapshot: Snapshot, policy: Policy, timestamp: datetime) -> Finding
         (entry.kind, entry.namespace, entry.name): entry
         for entry in annotations.approved_default_bindings
     }
-    configured = {
-        (entry.kind, entry.name): entry.requires_k8s_api_token
-        for entry in policy.workloads.application
-        if entry.namespace == policy.environment.app_namespace
-    }
-    by_name = {(item.resource.kind, item.resource.name): item for item in snapshot.workloads}
+    namespace = policy.environment.app_namespace
+    by_name = workload_index(
+        item for item in snapshot.workloads if item.resource.namespace == namespace
+    )
+    errors = collection_errors(
+        snapshot, ACCOUNT_OPERATIONS | {"list RoleBinding", "list ClusterRoleBinding"}, namespace
+    )
     violations = []
     reviews = []
     workload_evidence = []
@@ -55,16 +28,8 @@ def evaluate(snapshot: Snapshot, policy: Policy, timestamp: datetime) -> Finding
 
     for _, item in sorted(by_name.items()):
         account = item.service_account or "default"
-        requires_token = _token_requirement(
-            item,
-            by_name,
-            configured,
-            policy.workloads.database,
-        )
-        sa_automount = snapshot.service_accounts.get(account)
-        effective = item.automount if item.automount is not None else sa_automount
-        if effective is None and account in snapshot.service_accounts:
-            effective = True
+        _, requires_token = token_policy(item, by_name, policy)
+        effective = effective_automount(item, snapshot.service_accounts)
 
         issues = []
         if account == "default":
@@ -112,7 +77,7 @@ def evaluate(snapshot: Snapshot, policy: Policy, timestamp: datetime) -> Finding
         reviews.append("No workload was found in the audit namespace.")
 
     status: Status
-    if snapshot.errors:
+    if errors:
         status = "ERROR"
         reason = "Required Kubernetes evidence could not be collected."
     elif violations:
@@ -143,7 +108,7 @@ def evaluate(snapshot: Snapshot, policy: Policy, timestamp: datetime) -> Finding
             "bindings": binding_evidence,
             "violations": violations,
             "review_items": reviews,
-            "collection_errors": [asdict(error) for error in snapshot.errors],
+            "collection_errors": errors,
         },
         reason=reason,
         timestamp=timestamp.isoformat(),

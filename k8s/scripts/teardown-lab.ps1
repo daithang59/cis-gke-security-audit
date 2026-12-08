@@ -15,7 +15,7 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$ProjectId,
 
-    [string]$RenderedDir = "artifacts/rendered-k8s",
+    [string]$RenderedDir = "reports/rendered-k8s",
 
     [string]$Namespace = "vleague",
 

@@ -7,6 +7,7 @@ RULES = (
         1,
         "Manual",
         34,
+        implemented=True,
     ),
     Rule(
         "4.1.4",
@@ -22,6 +23,7 @@ RULES = (
         1,
         "Manual",
         43,
+        implemented=True,
     ),
     Rule(
         "4.2.1",
@@ -29,6 +31,7 @@ RULES = (
         1,
         "Manual",
         60,
+        implemented=True,
     ),
     Rule(
         "4.3.1", "Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico", 1, "Manual", 64
@@ -54,8 +57,9 @@ RULES = (
         2,
         "Manual",
         89,
+        implemented=True,
     ),
-    Rule("4.6.4", "Avoid deploying workloads in the default namespace", 2, "Manual", 92),
+    Rule("4.6.4", "Avoid deploying workloads in the default namespace", 2, "Manual", 92, True),
     Rule(
         "5.1.1",
         "Enable Artifact Analysis scanning for Artifact Registry container images",
@@ -71,4 +75,5 @@ RULES = (
         185,
     ),
 )
-DEFAULT_SERVICE_ACCOUNT = RULES[1]
+RULES_BY_ID = {rule.cis_id: rule for rule in RULES}
+DEFAULT_SERVICE_ACCOUNT = RULES_BY_ID["4.1.4"]

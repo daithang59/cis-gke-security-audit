@@ -6,11 +6,13 @@ from kubernetes.client.exceptions import ApiException
 from kubernetes.config.config_exception import ConfigException
 from urllib3.exceptions import HTTPError
 
+from cis_gke_audit.collectors.inventory import INVENTORY_RESOURCES, metadata_items
 from cis_gke_audit.config import Target
-from cis_gke_audit.models import Binding, CollectionError, Snapshot
+from cis_gke_audit.models import Binding, CollectionError, Permission, Snapshot, Subject
 from cis_gke_audit.normalizers.workloads import binds_default, owner, resource, workload
 
 TIMEOUT = (5, 20)
+API_ERRORS = (ApiException, ConfigException, HTTPError, OSError, ValueError, KeyError)
 
 
 def _pages(method, **kwargs):
@@ -23,12 +25,12 @@ def _pages(method, **kwargs):
             return
 
 
-def _failure(operation, exc):
+def _failure(operation, exc, namespace=""):
     if isinstance(exc, ApiException) and isinstance(exc.status, int) and exc.status > 0:
-        return CollectionError(operation, f"HTTP {exc.status}")
+        return CollectionError(operation, f"HTTP {exc.status}", namespace)
     if isinstance(exc, ConfigException):
-        return CollectionError(operation, "kubeconfig or credential plugin error")
-    return CollectionError(operation, "connection or API response error")
+        return CollectionError(operation, "kubeconfig or credential plugin error", namespace)
+    return CollectionError(operation, "connection or API response error", namespace)
 
 
 def collect(target: Target, kubeconfig: Path | None, context: str | None) -> Snapshot:
@@ -61,20 +63,21 @@ def collect(target: Target, kubeconfig: Path | None, context: str | None) -> Sna
                 client.AppsV1Api(api),
                 client.BatchV1Api(api),
                 client.RbacAuthorizationV1Api(api),
+                api,
             )
-    except (ApiException, ConfigException, HTTPError, OSError, ValueError, KeyError) as exc:
+    except API_ERRORS as exc:
         snapshot.errors.append(_failure("initialize Kubernetes API", exc))
         return snapshot
 
 
-def collect_resources(namespace, core, apps, batch, rbac):
+def collect_resources(namespace, core, apps, batch, rbac, api):
     snapshot = Snapshot()
 
     def fetch(operation, method, **kwargs):
         try:
             yield from _pages(method, **kwargs)
-        except (ApiException, ConfigException, HTTPError, OSError, ValueError) as exc:
-            snapshot.errors.append(_failure(operation, exc))
+        except API_ERRORS as exc:
+            snapshot.errors.append(_failure(operation, exc, kwargs.get("namespace", "")))
 
     calls = (
         ("Deployment", apps.list_namespaced_deployment),
@@ -109,7 +112,34 @@ def collect_resources(namespace, core, apps, batch, rbac):
     if "default" not in snapshot.service_accounts and not any(
         error.operation == "list ServiceAccount" for error in snapshot.errors
     ):
-        snapshot.errors.append(CollectionError("read default ServiceAccount", "missing resource"))
+        snapshot.errors.append(
+            CollectionError("read default ServiceAccount", "missing resource", namespace)
+        )
+
+    try:
+        selected = core.read_namespace(namespace, _request_timeout=TIMEOUT)
+        snapshot.namespace_labels = {
+            key: value
+            for key, value in (selected.metadata.labels or {}).items()
+            if key.startswith("pod-security.kubernetes.io/")
+        }
+    except API_ERRORS as exc:
+        snapshot.errors.append(_failure("read Namespace", exc, namespace))
+
+    for kind, roles in (
+        ("Role", fetch("list Role", rbac.list_namespaced_role, namespace=namespace)),
+        ("ClusterRole", fetch("list ClusterRole", rbac.list_cluster_role)),
+    ):
+        for role in roles:
+            snapshot.roles[kind, role.metadata.namespace or "", role.metadata.name] = tuple(
+                Permission(
+                    tuple(sorted(set(rule.api_groups or ()))),
+                    tuple(sorted(set(rule.resources or ()))),
+                    tuple(sorted(set(rule.verbs or ()))),
+                    tuple(sorted(set(rule.resource_names or ()))),
+                )
+                for rule in role.rules or ()
+            )
 
     for kind, bindings in (
         (
@@ -120,12 +150,33 @@ def collect_resources(namespace, core, apps, batch, rbac):
     ):
         for binding in bindings:
             binding_namespace = binding.metadata.namespace
-            if any(binds_default(s, binding_namespace, namespace) for s in binding.subjects or []):
-                snapshot.bindings.append(
-                    Binding(
-                        resource(kind, binding.metadata),
-                        binding.role_ref.kind,
-                        binding.role_ref.name,
-                    )
+            subjects = binding.subjects or ()
+            reference = resource(kind, binding.metadata)
+            role_kind, role_name = binding.role_ref.kind, binding.role_ref.name
+            snapshot.rbac_bindings.append(
+                Binding(
+                    reference,
+                    role_kind,
+                    role_name,
+                    tuple(
+                        Subject(
+                            subject.kind,
+                            subject.name,
+                            (subject.namespace or binding_namespace or "")
+                            if subject.kind == "ServiceAccount"
+                            else "",
+                        )
+                        for subject in subjects
+                    ),
                 )
+            )
+            if any(binds_default(subject, binding_namespace, namespace) for subject in subjects):
+                snapshot.bindings.append(Binding(reference, role_kind, role_name))
+
+    for scope in dict.fromkeys((namespace, "default")):
+        for kind, base, plural in INVENTORY_RESOURCES:
+            try:
+                snapshot.inventory.extend(metadata_items(api, scope, kind, base, plural, TIMEOUT))
+            except API_ERRORS as exc:
+                snapshot.errors.append(_failure(f"inventory {kind}", exc, scope))
     return snapshot

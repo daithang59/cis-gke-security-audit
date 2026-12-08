@@ -17,7 +17,7 @@ app = typer.Typer(help="Read-only audit of CIS GKE Standard controls.")
 
 @app.command("list-rules")
 def list_rules() -> None:
-    table = Table(title="Registered CIS Benchmark Rules", width=104)
+    table = Table(title="Registered CIS Benchmark Rules")
     for label in ("CIS ID", "Control", "Level", "Assessment", "Implementation"):
         table.add_column(label)
     for rule in RULES:
@@ -38,7 +38,7 @@ def audit(
     location: Annotated[str, typer.Option(help="GKE zone or region.")],
     context_file: Annotated[Path, typer.Option(help="Audit policy context YAML.")],
     namespace: Annotated[str, typer.Option(help="Workload namespace.")] = "vleague",
-    out_dir: Annotated[Path, typer.Option(help="Report output directory.")] = Path("audit-output"),
+    out_dir: Annotated[Path, typer.Option(help="Report output directory.")] = Path("reports"),
     kubeconfig: Annotated[Path | None, typer.Option(help="Kubernetes configuration file.")] = None,
     kube_context: Annotated[str | None, typer.Option(help="Override the GKE context name.")] = None,
 ) -> None:
@@ -56,11 +56,13 @@ def audit(
         typer.echo("Could not write reports. Check the output directory and template.", err=True)
         raise typer.Exit(1) from exc
 
-    finding = report["findings"][0]
-    typer.echo(f"CIS {finding['cis_id']}: {finding['status']}. Reports saved to {out_dir}.")
-    if finding["status"] == "ERROR":
+    for finding in report["findings"]:
+        typer.echo(f"CIS {finding['cis_id']}: {finding['status']}")
+    typer.echo(f"Reports saved to {out_dir}.")
+    if report["summary"]["ERROR"]:
         for error in snapshot.errors:
-            typer.echo(f"{error.operation}: {error.category}", err=True)
+            scope = f" ({error.namespace})" if error.namespace else ""
+            typer.echo(f"{error.operation}{scope}: {error.category}", err=True)
         raise typer.Exit(1)
 
 

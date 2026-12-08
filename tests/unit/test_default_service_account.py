@@ -1,4 +1,5 @@
 import json
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -8,11 +9,11 @@ import pytest
 from kubernetes.client.exceptions import ApiException
 from typer.testing import CliRunner
 
-from cis_gke_audit.audit import build_report
 from cis_gke_audit.cli import app
 from cis_gke_audit.collectors.kubernetes import collect_resources
 from cis_gke_audit.config import BindingException, Target, load_policy
 from cis_gke_audit.models import Binding, CollectionError, Resource, Snapshot, Workload
+from cis_gke_audit.rules.default_service_account import evaluate
 
 TARGET = Target("fixture-project", "fixture-cluster", "asia-southeast1-a", "vleague")
 POLICY = Path(__file__).parents[1] / "fixtures" / "phase1-policy.yaml"
@@ -21,7 +22,8 @@ STAMP = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def report(snapshot, policy=None):
-    return build_report(TARGET, policy or load_policy(POLICY, TARGET), snapshot, STAMP)
+    finding = evaluate(snapshot, policy or load_policy(POLICY, TARGET), STAMP)
+    return {"summary": {finding.status: 1}, "findings": [asdict(finding)]}
 
 
 @pytest.mark.parametrize(
@@ -93,12 +95,12 @@ def test_collector_keeps_pages_and_sanitizes_api_errors():
     def page(items=(), token=None):
         return NS(items=items, metadata=NS(_continue=token))
 
-    core, apps, batch, rbac = (Mock() for _ in range(4))
+    core, apps, batch, rbac, api = (Mock() for _ in range(5))
     for api, methods in (
         (core, ["replication_controller", "pod", "service_account"]),
         (apps, ["deployment", "stateful_set", "daemon_set", "replica_set"]),
         (batch, ["job", "cron_job"]),
-        (rbac, ["role_binding"]),
+        (rbac, ["role_binding", "role"]),
     ):
         for method in methods:
             getattr(api, f"list_namespaced_{method}").return_value = page()
@@ -112,23 +114,34 @@ def test_collector_keeps_pages_and_sanitizes_api_errors():
 
     core.list_namespaced_pod.side_effect = [page([pod("one")], "next"), page([pod("two")])]
     rbac.list_cluster_role_binding.side_effect = ApiException(status=403, reason="fixture secret")
-    snapshot = collect_resources("vleague", core, apps, batch, rbac)
+    core.read_namespace.return_value = NS(metadata=NS(labels={}))
+    rbac.list_cluster_role.return_value = page()
+    api.rest_client.request.return_value = NS(
+        status=200, data=b'{"kind":"PartialObjectMetadataList","items":[]}'
+    )
+    snapshot = collect_resources("vleague", core, apps, batch, rbac, api)
     result = report(snapshot)
     assert [workload.resource.name for workload in snapshot.workloads] == ["one", "two"]
     assert core.list_namespaced_pod.call_args.kwargs["_continue"] == "next"
     assert result["summary"]["ERROR"] == 1
     assert "fixture secret" not in json.dumps(result)
-    assert {"operation": "list ClusterRoleBinding", "category": "HTTP 403"} in (
+    assert {"operation": "list ClusterRoleBinding", "category": "HTTP 403", "namespace": ""} in (
         result["findings"][0]["evidence"]["collection_errors"]
     )
 
 
-@pytest.mark.parametrize(("expected", "exit_code"), [("FAIL", 0), ("ERROR", 1)])
-def test_audit_writes_reports_with_expected_exit_code(tmp_path, monkeypatch, expected, exit_code):
+@pytest.mark.parametrize(
+    ("expected", "exit_code", "output_override"),
+    [("FAIL", 0, None), ("FAIL", 0, "custom"), ("ERROR", 1, "custom")],
+)
+def test_audit_writes_reports_with_expected_exit_code(
+    tmp_path, monkeypatch, expected, exit_code, output_override
+):
     snapshot = Snapshot([Workload(WEB, "default", False)], service_accounts={"default": True})
     if expected == "ERROR":
         snapshot.errors.append(CollectionError("list RoleBinding", "HTTP 403"))
     monkeypatch.setattr("cis_gke_audit.cli.collect", lambda *_: snapshot)
+    monkeypatch.chdir(tmp_path)
     argv = [
         "audit",
         "--project",
@@ -139,18 +152,23 @@ def test_audit_writes_reports_with_expected_exit_code(tmp_path, monkeypatch, exp
         TARGET.location,
         "--context-file",
         str(POLICY),
-        "--out-dir",
-        str(tmp_path),
     ]
+    if output_override:
+        argv.extend(("--out-dir", output_override))
+    output = tmp_path / (output_override or "reports")
     result = CliRunner().invoke(app, argv)
     assert result.exit_code == exit_code, result.output
-    data = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
-    html = (tmp_path / "report.html").read_text(encoding="utf-8")
-    assert len(data["findings"]) == 1
-    assert data["findings"][0]["status"] == expected
+    assert f"Reports saved to {output.name}." in result.output
+    data = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    html = (output / "report.html").read_text(encoding="utf-8")
+    assert len(data["findings"]) == sum(data["summary"].values()) == 6
+    assert (
+        next(item for item in data["findings"] if item["cis_id"] == "4.1.4")["status"] == expected
+    )
     assert f">{expected}</span>" in html
     assert "4.1.4" in html
-    assert "4.1.5" not in html
+    assert "4.1.5" in html
+    assert "5.9.1" not in html
 
 
 def test_mismatched_policy_target_is_cli_error(tmp_path, monkeypatch):

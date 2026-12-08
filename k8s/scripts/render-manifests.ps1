@@ -18,7 +18,7 @@ param(
     [string]$K8sApiEndpointIp = '',
     [switch]$AutoDetectK8sApiIp,
     [string]$SourceDir = 'k8s',
-    [string]$OutputDir = 'artifacts/rendered-k8s'
+    [string]$OutputDir = 'reports/rendered-k8s'
 )
 
 $ErrorActionPreference = 'Stop'

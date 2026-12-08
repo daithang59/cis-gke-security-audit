@@ -21,7 +21,7 @@ Render chỉ cần `kubectl` để build cục bộ. Khi truyền `-AutoDetectK8
   -AutoDetectK8sApiIp
 ```
 
-Script xuất YAML vào `artifacts/rendered-k8s/` theo mặc định. Dùng `-OutputDir` cho một lần đo riêng hoặc khi cần dựng bộ tệp có ít tham số hơn. Dùng các tệp theo thứ tự trong [hướng dẫn triển khai thủ công](../README.md).
+Script xuất YAML vào `reports/rendered-k8s/` theo mặc định. Dùng `-OutputDir` cho một lần đo riêng hoặc khi cần dựng bộ tệp có ít tham số hơn. Dùng các tệp theo thứ tự trong [hướng dẫn triển khai thủ công](../README.md).
 
 ## Kiểm thử và thu bằng chứng
 

@@ -25,7 +25,7 @@ k8s/
 
 ## Render và xem trước
 
-Chạy [script render](scripts/README.md) từ thư mục gốc. Cung cấp Project ID, hai image digest từ luồng build và IPv4 của Kubernetes API endpoint để dựng đủ 10 tệp. Hai digest được dùng xuyên suốt Before/After. Nếu chỉ có Project ID, script dựng bốn tệp đầu để chuẩn bị cluster và platform. Các tệp nguồn chứa placeholder, vì vậy dùng YAML đã render trong `artifacts/rendered-k8s/` để thao tác với cụm.
+Chạy [script render](scripts/README.md) từ thư mục gốc. Cung cấp Project ID, hai image digest từ luồng build và IPv4 của Kubernetes API endpoint để dựng đủ 10 tệp. Hai digest được dùng xuyên suốt Before/After. Nếu chỉ có Project ID, script dựng bốn tệp đầu để chuẩn bị cluster và platform. Các tệp nguồn chứa placeholder, vì vậy dùng YAML đã render trong `reports/rendered-k8s/` để thao tác với cụm.
 
 ## Thứ tự áp dụng thủ công
 
@@ -33,13 +33,13 @@ Chạy [script render](scripts/README.md) từ thư mục gốc. Cung cấp Proj
 2. Áp dụng `external-secrets.yaml`. Chờ cả hai `ExternalSecret` báo `SecretSynced` rồi áp dụng `database.yaml`. Kiểm tra CNPG healthy và Persistent Disk dùng khóa CMEK đã chọn.
 3. Áp dụng `baseline.yaml`. Chờ Job migration `Complete`, Web/API `Ready` và kiểm thử đăng nhập, gọi API và đọc/ghi DB. Thu bằng chứng **Before** trước khi sang wave 1.
 4. Trước mỗi lần chuyển sang wave 1 hoặc wave 2, kiểm tra diff và xóa Job `vleague-migration` cũ để tạo Job với Pod template mới. Áp dụng `wave1.yaml`, chờ rollout và Job hoàn thành rồi smoke test. Sau đó lặp lại với `wave2.yaml`. Hai tệp chứa trạng thái workload tích lũy, nên Service và IngressRoute có mặt ở cả hai.
-5. Chạy `kubectl apply --dry-run=server -f artifacts/rendered-k8s/pod-security.yaml`. Xem cảnh báo về Pod hiện hành trước khi áp dụng thật `pod-security.yaml`. Namespace sẽ có `enforce=baseline`, `warn=restricted` và `audit=restricted`. Chạy kiểm thử wave 2 sau khi bật nhãn. Dùng `namespace.yaml` cho giai đoạn bootstrap; áp dụng lại tệp này sau bước PSS có thể gỡ nhãn hardening.
+5. Chạy `kubectl apply --dry-run=server -f reports/rendered-k8s/pod-security.yaml`. Xem cảnh báo về Pod hiện hành trước khi áp dụng thật `pod-security.yaml`. Namespace sẽ có `enforce=baseline`, `warn=restricted` và `audit=restricted`. Chạy kiểm thử wave 2 sau khi bật nhãn. Dùng `namespace.yaml` cho giai đoạn bootstrap; áp dụng lại tệp này sau bước PSS có thể gỡ nhãn hardening.
 6. Xem [ma trận luồng mạng](workloads/hardened/wave3-network-policies/README.md). Áp dụng `wave3-allow.yaml` và kiểm tra Web/API/CNPG. Sau đó áp dụng `wave3-default-deny.yaml`, kiểm thử luồng được phép và bị chặn, rồi thu bằng chứng **After**.
 
 Kiểm tra `kubectl config current-context` trước khi dùng các lệnh dưới đây. Chọn đúng **một tệp** cho giai đoạn đang thực hiện.
 
 ```powershell
-$manifest = 'artifacts/rendered-k8s/baseline.yaml'
+$manifest = 'reports/rendered-k8s/baseline.yaml'
 kubectl diff -f $manifest
 kubectl apply --dry-run=server -f $manifest
 kubectl apply -f $manifest

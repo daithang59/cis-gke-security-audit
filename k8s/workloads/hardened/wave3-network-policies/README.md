@@ -22,15 +22,15 @@ Một rule `allow` có thể bắt đầu cô lập chiều Ingress hoặc Egres
 kubectl get endpointslices -n default -l kubernetes.io/service-name=kubernetes -o wide
 
 # 2. Kiểm tra và áp dụng nhóm allow trước.
-kubectl diff -f artifacts/rendered-k8s/wave3-allow.yaml
-kubectl apply --dry-run=server -f artifacts/rendered-k8s/wave3-allow.yaml
-kubectl apply -f artifacts/rendered-k8s/wave3-allow.yaml
+kubectl diff -f reports/rendered-k8s/wave3-allow.yaml
+kubectl apply --dry-run=server -f reports/rendered-k8s/wave3-allow.yaml
+kubectl apply -f reports/rendered-k8s/wave3-allow.yaml
 curl.exe --fail-with-body -sS https://tnvhoang.id.vn/api/health/ready
 kubectl get cluster -n vleague
 
 # 3. Khi API và CNPG đều ổn, áp dụng default-deny.
-kubectl apply --dry-run=server -f artifacts/rendered-k8s/wave3-default-deny.yaml
-kubectl apply -f artifacts/rendered-k8s/wave3-default-deny.yaml
+kubectl apply --dry-run=server -f reports/rendered-k8s/wave3-default-deny.yaml
+kubectl apply -f reports/rendered-k8s/wave3-default-deny.yaml
 
 # 4. Positive Test (phải trả về 200 OK và CNPG giữ trạng thái Healthy):
 curl.exe --fail-with-body -sS https://tnvhoang.id.vn/api/health/ready

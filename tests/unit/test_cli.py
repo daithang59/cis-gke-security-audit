@@ -15,7 +15,10 @@ def _strip_ansi(text: str) -> str:
 def test_cli_list_rules():
     result = runner.invoke(app, ["list-rules"], env={"NO_COLOR": "1"})
     assert result.exit_code == 0
-    assert "Registered CIS Benchmark Rules" in _strip_ansi(result.stdout)
+    output = _strip_ansi(result.stdout)
+    assert "Registered CIS Benchmark Rules" in output
+    assert len(re.findall(r"\bIMPLEMENTED\b", output)) == 6
+    assert len(re.findall(r"\bNOT_IMPLEMENTED\b", output)) == 6
 
 
 def test_cli_audit_help():

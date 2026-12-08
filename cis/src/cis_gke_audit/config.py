@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
@@ -59,10 +61,98 @@ class DefaultAccountContext(BaseModel):
     default_token_disable_required: StrictBool = False
 
 
+class Approval(BaseModel):
+    approved_by: NonEmpty
+    reason: NonEmpty
+    evidence_ref: NonEmpty
+
+
+class SecretGrantApproval(Approval):
+    binding_kind: Literal["RoleBinding", "ClusterRoleBinding"]
+    binding_namespace: str = ""
+    binding_name: NonEmpty
+    role_kind: Literal["Role", "ClusterRole"]
+    role_name: NonEmpty
+    subject_kind: Literal["ServiceAccount", "User", "Group"]
+    subject_namespace: str = ""
+    subject_name: NonEmpty
+    api_groups: list[str]
+    resources: list[NonEmpty]
+    verbs: list[NonEmpty]
+    resource_names: list[NonEmpty] = Field(default_factory=list)
+
+
+class TokenApproval(Approval):
+    kind: NonEmpty
+    namespace: NonEmpty
+    name: NonEmpty
+    service_account: NonEmpty
+    audiences: list[NonEmpty] = Field(default_factory=list)
+
+
+class PodSecurityContext(BaseModel):
+    target_namespace: NonEmpty | None = None
+    minimum_enforce_level: Literal["baseline", "restricted"] = "baseline"
+    require_dry_run_evidence: StrictBool = False
+    dry_run: DryRunApproval | None = None
+
+
+class DryRunApproval(Approval):
+    namespace: NonEmpty
+    profile: Literal["baseline", "restricted"]
+    enforce_version: NonEmpty = "latest"
+    manifest_revision: NonEmpty
+    result: Literal["PASS", "FAIL"]
+
+
+class SecretAccessContext(BaseModel):
+    approved_grants: list[SecretGrantApproval] = Field(default_factory=list)
+    identity_review: Approval | None = None
+
+
+class TokenContext(BaseModel):
+    approved_api_access: list[TokenApproval] = Field(default_factory=list)
+
+
+class SecurityException(Approval):
+    kind: NonEmpty
+    namespace: NonEmpty
+    name: NonEmpty
+    container_category: Literal["regular", "init", "ephemeral"]
+    container_name: NonEmpty
+    check: Literal[
+        "run_as_non_root", "privileged", "allow_privilege_escalation", "capabilities", "seccomp"
+    ]
+    observed_value: NonEmpty
+
+
+class HardenedContext(BaseModel):
+    approved_exceptions: list[SecurityException] = Field(default_factory=list)
+
+
+class InventoryApproval(Approval):
+    namespace: NonEmpty
+    result: Literal["PASS", "FAIL"]
+
+
+class NamespaceContext(BaseModel):
+    secret_inventory: list[InventoryApproval] = Field(default_factory=list)
+    governance: InventoryApproval | None = None
+
+
 class ControlContext(BaseModel):
+    secret_access: SecretAccessContext = Field(default_factory=SecretAccessContext, alias="4.1.2")
     default_account: DefaultAccountContext = Field(
         default_factory=DefaultAccountContext, alias="4.1.4"
     )
+    token: TokenContext = Field(default_factory=TokenContext, alias="4.1.5")
+    pod_security: PodSecurityContext = Field(default_factory=PodSecurityContext, alias="4.2.1")
+    hardened: HardenedContext = Field(default_factory=HardenedContext, alias="4.6.3")
+    namespace: NamespaceContext = Field(default_factory=NamespaceContext, alias="4.6.4")
+
+
+class SourceControl(BaseModel):
+    manifest_revision: NonEmpty | None = None
 
 
 class Policy(BaseModel):
@@ -70,6 +160,7 @@ class Policy(BaseModel):
     environment: Environment
     workloads: Workloads = Field(default_factory=Workloads)
     controls_context: ControlContext = Field(default_factory=ControlContext)
+    source_control: SourceControl = Field(default_factory=SourceControl)
 
 
 def load_policy(path: Path, target: Target) -> Policy:
@@ -90,4 +181,6 @@ def load_policy(path: Path, target: Target) -> Policy:
         target.namespace,
     ):
         raise ValueError("Policy environment does not match the requested GKE target.")
+    if policy.controls_context.pod_security.target_namespace not in {None, target.namespace}:
+        raise ValueError("Pod Security policy namespace does not match the requested GKE target.")
     return policy

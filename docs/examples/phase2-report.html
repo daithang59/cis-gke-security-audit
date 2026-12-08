@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIS GKE Audit</title>
+<style>
+:root { color-scheme:light; font:15px/1.5 system-ui,sans-serif; color:#171717; background:#fafafa }
+* { box-sizing:border-box }
+body { margin:0 }
+main { max-width:72rem; margin:auto; padding:3rem 1.5rem }
+h1 { font-size:2rem; line-height:1.15; margin:0 }
+h2 { font-size:1.2rem; margin:0 0 1rem }
+p { margin:.6rem 0; color:#525252 }
+.metadata { overflow-wrap:anywhere }
+.summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.75rem; margin:1.5rem 0 }
+.summary div, section { border:1px solid #dedede; background:#fff; border-radius:.65rem; padding:1rem }
+.summary strong { display:block; font-size:1.5rem }
+table { border-collapse:collapse; width:100%; text-align:left }
+th, td { padding:.75rem .5rem; border-bottom:1px solid #eaeaea; vertical-align:top }
+th { color:#525252; font-weight:600 }
+.scroll { overflow-x:auto }
+.badge { display:inline-block; font-weight:650; font-size:.8rem; padding:.1rem .5rem; border-radius:1rem; background:#eee }
+.PASS { color:#13613b; background:#e8f7ee }
+.FAIL, .ERROR { color:#941d24; background:#feecec }
+.REVIEW { color:#7e4b08; background:#fff4dd }
+details { margin-top:.65rem }
+summary { cursor:pointer; font-weight:600 }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#f6f6f6; border-radius:.4rem }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>CIS GKE Audit</h1>
+    <p class="metadata">fixture-cluster ? asia-southeast1-a ? vleague</p>
+    <p>GKE Standard v2.0.0 ? 2026-12-08T00:00:00+00:00</p>
+  </header>
+  <div class="summary" aria-label="Finding counts">
+    
+    <div><span>PASS</span><strong>6</strong></div>
+    
+    <div><span>FAIL</span><strong>0</strong></div>
+    
+    <div><span>REVIEW</span><strong>0</strong></div>
+    
+    <div><span>N/A</span><strong>0</strong></div>
+    
+    <div><span>ERROR</span><strong>0</strong></div>
+    
+  </div>
+  <section>
+    <h2>Evaluated controls</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">CIS ID</th><th scope="col">Control</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>4.1.2</td>
+        <td><strong>Ensure access to Secrets is minimized and granted only where required</strong>
+          <p>Level 1 ? Manual ? vleague</p>
+          <p>Every observed in-scope Kubernetes RBAC Secret read grant is covered by the policy.</p>
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [],
+  "grants": [
+    {
+      "access_namespace": "vleague",
+      "approval": {
+        "api_groups": [
+          ""
+        ],
+        "approved_by": "Fixture reviewer",
+        "binding_kind": "RoleBinding",
+        "binding_name": "eso-reader",
+        "binding_namespace": "vleague",
+        "evidence_ref": "fixture/rbac-review",
+        "reason": "Operator manages this target",
+        "resource_names": [
+          "example-target"
+        ],
+        "resources": [
+          "secrets"
+        ],
+        "role_kind": "ClusterRole",
+        "role_name": "shared-reader",
+        "subject_kind": "ServiceAccount",
+        "subject_name": "external-secrets",
+        "subject_namespace": "external-secrets",
+        "verbs": [
+          "get"
+        ]
+      },
+      "binding": {
+        "kind": "RoleBinding",
+        "name": "eso-reader",
+        "namespace": "vleague",
+        "uid": null
+      },
+      "permission": {
+        "api_groups": [
+          ""
+        ],
+        "resource_names": [
+          "example-target"
+        ],
+        "resources": [
+          "secrets"
+        ],
+        "verbs": [
+          "get"
+        ]
+      },
+      "role_kind": "ClusterRole",
+      "role_name": "shared-reader",
+      "subject": {
+        "kind": "ServiceAccount",
+        "name": "external-secrets",
+        "namespace": "external-secrets"
+      }
+    }
+  ],
+  "identity_review": null,
+  "review_items": [],
+  "violations": []
+}</pre></details>
+        </td>
+        <td><span class="badge PASS">PASS</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.1.4</td>
+        <td><strong>Ensure that default service accounts are not actively used</strong>
+          <p>Level 1 ? Automated ? vleague</p>
+          <p>Workloads and direct bindings meet the checks in the selected namespace.</p>
+          <details><summary>Evidence</summary><pre>{
+  "bindings": [],
+  "collection_errors": [],
+  "default_service_account": {
+    "automount": null,
+    "disable_required": false,
+    "observed": true
+  },
+  "review_items": [],
+  "violations": [],
+  "workloads": [
+    {
+      "declared_service_account": "web-sa",
+      "effective_automount": false,
+      "effective_service_account": "web-sa",
+      "issues": [],
+      "needs_token_review": false,
+      "pod_automount": false,
+      "requires_k8s_api_token": false,
+      "resource": {
+        "kind": "Deployment",
+        "name": "vleague-web",
+        "namespace": "vleague",
+        "uid": "web-id"
+      }
+    },
+    {
+      "declared_service_account": "postgres-sa",
+      "effective_automount": true,
+      "effective_service_account": "postgres-sa",
+      "issues": [],
+      "needs_token_review": false,
+      "pod_automount": null,
+      "requires_k8s_api_token": true,
+      "resource": {
+        "kind": "Pod",
+        "name": "vleague-postgres-1",
+        "namespace": "vleague",
+        "uid": "pg-id"
+      }
+    }
+  ]
+}</pre></details>
+        </td>
+        <td><span class="badge PASS">PASS</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.1.5</td>
+        <td><strong>Ensure service account tokens are mounted only when Pods require Kubernetes API access</strong>
+          <p>Level 1 ? Manual ? vleague</p>
+          <p>Observed token configuration aligns with confirmed Kubernetes API access needs.</p>
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [],
+  "review_items": [],
+  "violations": [],
+  "workloads": [
+    {
+      "approval": null,
+      "effective_automount": false,
+      "pod_automount": false,
+      "projected_tokens": [],
+      "requires_k8s_api_token": false,
+      "resource": {
+        "kind": "Deployment",
+        "name": "vleague-web",
+        "namespace": "vleague",
+        "uid": "web-id"
+      },
+      "service_account": "web-sa",
+      "service_account_automount": false,
+      "unconfirmed_audiences": []
+    },
+    {
+      "approval": {
+        "approved_by": "Fixture reviewer",
+        "audiences": [],
+        "evidence_ref": "fixture/cnpg-rbac",
+        "kind": "Cluster",
+        "name": "vleague-postgres",
+        "namespace": "vleague",
+        "reason": "Instance manager needs the Kubernetes API",
+        "service_account": "postgres-sa"
+      },
+      "effective_automount": true,
+      "pod_automount": null,
+      "projected_tokens": [],
+      "requires_k8s_api_token": true,
+      "resource": {
+        "kind": "Pod",
+        "name": "vleague-postgres-1",
+        "namespace": "vleague",
+        "uid": "pg-id"
+      },
+      "service_account": "postgres-sa",
+      "service_account_automount": null,
+      "unconfirmed_audiences": []
+    }
+  ]
+}</pre></details>
+        </td>
+        <td><span class="badge PASS">PASS</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.2.1</td>
+        <td><strong>Enforce baseline or restricted Pod Security Standards on workload namespaces</strong>
+          <p>Level 1 ? Manual ? vleague</p>
+          <p>Namespace enforces a CIS-compliant Pod Security Standards profile.</p>
+          <details><summary>Evidence</summary><pre>{
+  "cis_enforcement": {
+    "observed": "baseline",
+    "status": "PASS"
+  },
+  "collection_errors": [],
+  "lab_dry_run": {
+    "approval": {
+      "approved_by": "Fixture reviewer",
+      "enforce_version": "latest",
+      "evidence_ref": "fixture/pss-dry-run",
+      "manifest_revision": "fixture-hardening-revision",
+      "namespace": "vleague",
+      "profile": "baseline",
+      "reason": "Workload manifests pass the baseline profile",
+      "result": "PASS"
+    },
+    "reason": "Reviewer provided server-side dry-run evidence.",
+    "status": "PASS"
+  },
+  "labels": {
+    "pod-security.kubernetes.io/enforce": "baseline"
+  },
+  "review_items": [],
+  "violations": []
+}</pre></details>
+        </td>
+        <td><span class="badge PASS">PASS</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.6.3</td>
+        <td><strong>Require hardened security contexts for all workload Pods and containers</strong>
+          <p>Level 2 ? Manual ? vleague</p>
+          <p>Observed Pod and container security contexts satisfy the lab hardening checks.</p>
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [],
+  "review_items": [],
+  "violations": [],
+  "workloads": [
+    {
+      "containers": [
+        {
+          "category": "regular",
+          "checks": {
+            "allow_privilege_escalation": {
+              "approval": null,
+              "approval_value": "false",
+              "status": "PASS",
+              "value": false
+            },
+            "capabilities": {
+              "approval": null,
+              "approval_value": "{\"add\":[],\"drop\":[\"ALL\"]}",
+              "status": "PASS",
+              "value": {
+                "add": [],
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "privileged": {
+              "approval": null,
+              "approval_value": "false",
+              "status": "PASS",
+              "value": false
+            },
+            "run_as_non_root": {
+              "approval": null,
+              "approval_value": "{\"runAsNonRoot\":true,\"runAsUser\":1000}",
+              "status": "PASS",
+              "value": {
+                "runAsNonRoot": true,
+                "runAsUser": 1000
+              }
+            },
+            "seccomp": {
+              "approval": null,
+              "approval_value": "{\"localhostProfile\":null,\"type\":\"RuntimeDefault\"}",
+              "status": "PASS",
+              "value": {
+                "localhostProfile": null,
+                "type": "RuntimeDefault"
+              }
+            }
+          },
+          "name": "main"
+        }
+      ],
+      "resource": {
+        "kind": "Deployment",
+        "name": "vleague-web",
+        "namespace": "vleague",
+        "uid": "web-id"
+      }
+    },
+    {
+      "containers": [
+        {
+          "category": "regular",
+          "checks": {
+            "allow_privilege_escalation": {
+              "approval": null,
+              "approval_value": "false",
+              "status": "PASS",
+              "value": false
+            },
+            "capabilities": {
+              "approval": null,
+              "approval_value": "{\"add\":[],\"drop\":[\"ALL\"]}",
+              "status": "PASS",
+              "value": {
+                "add": [],
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "privileged": {
+              "approval": null,
+              "approval_value": "false",
+              "status": "PASS",
+              "value": false
+            },
+            "run_as_non_root": {
+              "approval": null,
+              "approval_value": "{\"runAsNonRoot\":true,\"runAsUser\":1000}",
+              "status": "PASS",
+              "value": {
+                "runAsNonRoot": true,
+                "runAsUser": 1000
+              }
+            },
+            "seccomp": {
+              "approval": null,
+              "approval_value": "{\"localhostProfile\":null,\"type\":\"RuntimeDefault\"}",
+              "status": "PASS",
+              "value": {
+                "localhostProfile": null,
+                "type": "RuntimeDefault"
+              }
+            }
+          },
+          "name": "main"
+        }
+      ],
+      "resource": {
+        "kind": "Pod",
+        "name": "vleague-postgres-1",
+        "namespace": "vleague",
+        "uid": "pg-id"
+      }
+    }
+  ]
+}</pre></details>
+        </td>
+        <td><span class="badge PASS">PASS</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.6.4</td>
+        <td><strong>Avoid deploying workloads in the default namespace</strong>
+          <p>Level 2 ? Manual ? vleague</p>
+          <p>VLeague resources use a dedicated namespace with reviewed inventory and governance.</p>
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [],
+  "governance": {
+    "approved_by": "Fixture reviewer",
+    "evidence_ref": "fixture/namespace-governance",
+    "namespace": "vleague",
+    "reason": "Namespace ownership and controls were reviewed",
+    "result": "PASS"
+  },
+  "inspected_namespaces": [
+    "default",
+    "vleague"
+  ],
+  "inventory": [
+    {
+      "ownership": "VLeague",
+      "resource": {
+        "kind": "Deployment",
+        "name": "vleague-web",
+        "namespace": "vleague",
+        "uid": "web-id"
+      }
+    },
+    {
+      "ownership": "VLeague",
+      "resource": {
+        "kind": "Pod",
+        "name": "vleague-postgres-1",
+        "namespace": "vleague",
+        "uid": "pg-id"
+      }
+    }
+  ],
+  "pod_security_labels": {
+    "pod-security.kubernetes.io/enforce": "baseline"
+  },
+  "review_items": [],
+  "secret_inventory": [
+    {
+      "approved_by": "Fixture reviewer",
+      "evidence_ref": "fixture/default-inventory",
+      "namespace": "default",
+      "reason": "No VLeague Secret was identified in default",
+      "result": "PASS"
+    },
+    {
+      "approved_by": "Fixture reviewer",
+      "evidence_ref": "fixture/vleague-inventory",
+      "namespace": "vleague",
+      "reason": "VLeague Secrets are in the dedicated namespace",
+      "result": "PASS"
+    }
+  ],
+  "violations": []
+}</pre></details>
+        </td>
+        <td><span class="badge PASS">PASS</span></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>
