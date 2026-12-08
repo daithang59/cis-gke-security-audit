@@ -1,0 +1,12 @@
+- op: replace
+  path: /metadata/labels/vleague.audit~1state
+  value: hardened-wave1
+- op: replace
+  path: /spec/template/metadata/labels/vleague.audit~1state
+  value: hardened-wave1
+- op: replace
+  path: /spec/template/spec/serviceAccountName
+  value: vleague-web-sa
+- op: add
+  path: /spec/template/spec/automountServiceAccountToken
+  value: false

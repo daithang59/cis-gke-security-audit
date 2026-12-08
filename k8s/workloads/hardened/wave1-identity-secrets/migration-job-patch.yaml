@@ -1,0 +1,34 @@
+- op: replace
+  path: /metadata/labels/vleague.audit~1state
+  value: hardened-wave1
+- op: replace
+  path: /spec/template/metadata/labels/vleague.audit~1state
+  value: hardened-wave1
+- op: replace
+  path: /spec/template/spec/serviceAccountName
+  value: vleague-migration-sa
+- op: add
+  path: /spec/template/spec/automountServiceAccountToken
+  value: false
+- op: add
+  path: /spec/template/spec/securityContext
+  value:
+    fsGroup: 10001
+- op: replace
+  path: /spec/template/spec/containers/0/env
+  value:
+  - name: SECRETS_DIR
+    value: /run/secrets/vleague
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts
+  value:
+  - name: api-secrets
+    mountPath: /run/secrets/vleague
+    readOnly: true
+- op: add
+  path: /spec/template/spec/volumes
+  value:
+  - name: api-secrets
+    secret:
+      secretName: vleague-api-secrets
+      defaultMode: 288

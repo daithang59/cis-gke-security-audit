@@ -31,7 +31,7 @@ spec:
       serviceAccountName: default
       containers:
         - name: api
-          image: REPLACE_WITH_API_IMAGE_DIGEST
+          image: vleague-api-image
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

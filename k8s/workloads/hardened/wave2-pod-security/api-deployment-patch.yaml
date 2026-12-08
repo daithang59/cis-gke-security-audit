@@ -1,0 +1,48 @@
+- op: replace
+  path: /metadata/labels/vleague.audit~1state
+  value: hardened-wave2
+- op: replace
+  path: /spec/template/metadata/labels/vleague.audit~1state
+  value: hardened-wave2
+- op: add
+  path: /spec/template/spec/securityContext/runAsNonRoot
+  value: true
+- op: add
+  path: /spec/template/spec/securityContext/runAsUser
+  value: 10001
+- op: add
+  path: /spec/template/spec/securityContext/runAsGroup
+  value: 10001
+- op: add
+  path: /spec/template/spec/securityContext/seccompProfile
+  value:
+    type: RuntimeDefault
+- op: add
+  path: /spec/template/spec/containers/0/securityContext
+  value:
+    allowPrivilegeEscalation: false
+    privileged: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+      - ALL
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts/-
+  value:
+    name: tmp
+    mountPath: /tmp
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts/-
+  value:
+    name: uploads
+    mountPath: /app/apps/api/uploads
+- op: add
+  path: /spec/template/spec/volumes/-
+  value:
+    name: tmp
+    emptyDir: {}
+- op: add
+  path: /spec/template/spec/volumes/-
+  value:
+    name: uploads
+    emptyDir: {}

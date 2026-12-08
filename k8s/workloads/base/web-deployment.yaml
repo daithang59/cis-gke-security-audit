@@ -1,4 +1,8 @@
-# ĐỢT 2 HARDENING — FE siết chặt securityContext đầy đủ (CIS 4.6.3 & tương thích PSS restricted/baseline 4.2.1)
+# TRẠNG THÁI BASELINE (CHỈ DÙNG TRONG LAB CÔ LẬP VỚI DỮ LIỆU TỔNG HỢP)
+# Điểm yếu có chủ đích để đo Before:
+#   - CIS 4.1.4: Dùng serviceAccountName: default
+#   - CIS 4.1.5: Chưa tắt automountServiceAccountToken
+#   - CIS 4.6.3: Chưa cấu hình securityContext đầy đủ
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -9,7 +13,7 @@ metadata:
     app.kubernetes.io/name: vleague-web
     app.kubernetes.io/part-of: vleague
     app.kubernetes.io/component: frontend
-    vleague.audit/state: hardened-wave2
+    vleague.audit/state: baseline
 spec:
   replicas: 1
   selector:
@@ -22,38 +26,16 @@ spec:
         app.kubernetes.io/name: vleague-web
         app.kubernetes.io/part-of: vleague
         app.kubernetes.io/component: frontend
-        vleague.audit/state: hardened-wave2
+        vleague.audit/state: baseline
     spec:
-      serviceAccountName: vleague-web-sa
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 101
-        runAsGroup: 101
-        fsGroup: 101
-        seccompProfile:
-          type: RuntimeDefault
+      serviceAccountName: default
       containers:
         - name: web
-          image: REPLACE_WITH_WEB_IMAGE_DIGEST
+          image: vleague-web-image
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
-          securityContext:
-            allowPrivilegeEscalation: false
-            privileged: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop:
-                - ALL
-          volumeMounts:
-            - name: tmp
-              mountPath: /tmp
-            - name: nginx-cache
-              mountPath: /var/cache/nginx
-            - name: nginx-run
-              mountPath: /var/run
           readinessProbe:
             httpGet:
               path: /healthz
@@ -73,10 +55,20 @@ spec:
             limits:
               cpu: 200m
               memory: 128Mi
-      volumes:
-        - name: tmp
-          emptyDir: {}
-        - name: nginx-cache
-          emptyDir: {}
-        - name: nginx-run
-          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vleague-web-svc
+  namespace: vleague
+  labels:
+    app: vleague-web
+    app.kubernetes.io/part-of: vleague
+spec:
+  type: ClusterIP
+  selector:
+    app: vleague-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

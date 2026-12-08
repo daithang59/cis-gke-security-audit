@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Dọn dẹp toàn bộ hạ tầng lab theo đúng thứ tự ngược vào Ngày 7 để tránh sót
     Persistent Disk, Load Balancer hoặc Static IP phát sinh chi phí trên GCP.
@@ -45,13 +45,23 @@ if (-not $SkipK8sCleanup) {
     Write-Host ""
     Write-Host "==> [1/4] Xóa Workloads, Platform & PVC trong namespace '$Namespace'..." -ForegroundColor Cyan
 
-    $k8sBase = if (Test-Path $RenderedDir) { $RenderedDir } else { "k8s" }
-    kubectl delete -f "$k8sBase/workloads/hardened/wave3-network-policies/" --ignore-not-found
-    kubectl delete -f "$k8sBase/workloads/hardened/wave2-pod-security/" --ignore-not-found
-    kubectl delete -f "$k8sBase/workloads/hardened/wave1-identity-secrets/" --ignore-not-found
-    kubectl delete -f "$k8sBase/workloads/baseline/" --ignore-not-found
-    kubectl delete -f "$k8sBase/platform/" --ignore-not-found
+    $cleanupStages = [ordered]@{
+        'wave3-default-deny.yaml' = 'k8s/workloads/hardened/wave3-network-policies/default-deny'
+        'wave3-allow.yaml' = 'k8s/workloads/hardened/wave3-network-policies/allow'
+        'wave2.yaml' = 'k8s/workloads/hardened/wave2-pod-security'
+        'database.yaml' = 'k8s/platform/database'
+        'external-secrets.yaml' = 'k8s/platform/external-secrets'
+    }
+    foreach ($stage in $cleanupStages.Keys) {
+        $renderedFile = Join-Path $RenderedDir $stage
+        if (Test-Path -LiteralPath $renderedFile -PathType Leaf) {
+            kubectl delete -f $renderedFile --ignore-not-found
+        } else {
+            kubectl delete -k $cleanupStages[$stage] --ignore-not-found
+        }
+    }
     kubectl delete pvc --all -n $Namespace --ignore-not-found
+    kubectl delete -k k8s/platform/namespace --ignore-not-found
 
     Write-Host "==> [2/4] Gỡ Helm Addons (Traefik, ESO, CNPG)..." -ForegroundColor Cyan
     helm uninstall traefik -n traefik 2>$null
