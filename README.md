@@ -122,7 +122,7 @@ cis-gke-security-audit/
 │   ├── integration/             # Kiểm thử tích hợp
 │   └── unit/                    # Kiểm thử đơn vị các module
 ├── .gitignore                   # Loại trừ secrets, credentials, tfstate, v.v.
-├── pyproject.toml               # Cấu hình dự án Python, dependencies, ruff, pytest
+├── cis/pyproject.toml           # Cấu hình dự án Python, dependencies, ruff, pytest
 └── README.md                    # Tài liệu tổng quan dự án
 ```
 
@@ -150,11 +150,11 @@ source .venv/bin/activate  # Trên Linux/macOS
 # hoặc: .venv\Scripts\Activate.ps1 trên Windows
 
 # 2. Cài đặt package ở chế độ editable cùng dev dependencies
-pip install -e ".[dev]"
+python -m pip install -e "./cis[dev]"
 
 # 3. Kiểm tra mã nguồn với Ruff
-ruff check .
+ruff check --config cis/pyproject.toml .
 
 # 4. Chạy toàn bộ kiểm thử đơn vị
-pytest
+pytest -c cis/pyproject.toml
 ```
