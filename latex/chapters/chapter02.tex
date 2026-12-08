@@ -1,0 +1,84 @@
+\chapter{Phương pháp thực hiện}
+\label{chap:methodology}
+
+\section{Phương pháp thủ công (Manual)}
+\label{sec:manual-method}
+
+Người đánh giá dùng terminal để thu thập bằng chứng cho một cụm theo hai nhóm lệnh gốc. Với Google Cloud, lệnh \texttt{gcloud container clusters describe} đọc cấu hình cụm và xác định subnet. Truy vấn \texttt{compute networks subnets describe} đọc trạng thái Flow Logs của subnet. Trong dự án chứa image, lệnh \texttt{services list -{}-enabled} đọc các API đã bật và \texttt{artifacts repositories describe} đọc cấu hình quét của kho Docker liên quan.
+
+Với Kubernetes, dùng \texttt{kubectl get} để đọc các tài nguyên. Dữ liệu thu được gồm Namespace, Pod, mẫu workload, ServiceAccount và NetworkPolicy. Để đối chiếu RBAC, đọc thêm Role, ClusterRole, RoleBinding và ClusterRoleBinding. Mục \ref{subsec:ch3-manual-prep} trình bày cú pháp và cách giới hạn phạm vi.
+
+\begin{center}
+  \captionsetup{hypcap=false}
+  \input{figures/manual-workflow}
+  \captionof{figure}{Quy trình đánh giá an ninh thủ công trên terminal}
+  \label{fig:manual-workflow}
+\end{center}
+
+Các bước thực hiện dự kiến gồm
+\begin{enumerate}[leftmargin=1.0cm,itemsep=1pt,parsep=0pt]
+  \item Xác thực bằng danh tính có quyền đọc. Đối chiếu dự án, vị trí, cụm và kube context trước khi truy vấn.
+  \item Thu thập JSON theo phạm vi. Ghi giá trị quan sát, định danh tài nguyên, thời điểm và lỗi đọc. Loại thông tin xác thực và dữ liệu nhạy cảm khỏi bằng chứng.
+  \item Chọn benchmark theo chế độ của cụm và đối chiếu \emph{Audit Procedure}. Với khuyến nghị Manual và các trường hợp cần ngoại lệ, xác nhận ngữ cảnh với người phụ trách workload.
+  \item Ghi kết luận và bằng chứng trong biên bản. Ghi rõ phần tài nguyên chưa đánh giá được. Các phép thử chủ động thuộc phiên lab được cấp quyền riêng.
+\end{enumerate}
+
+Biên bản Manual là căn cứ đối chiếu dự kiến cho cùng cụm, phạm vi và cấu hình khi kiểm chứng Local và Remote.
+
+\clearpage
+\section{Phương pháp tự động (Automated)}
+\label{sec:automated-method}
+
+Kho mã nguồn hiện có CLI khung \texttt{cis-gke-audit}. Hình \ref{fig:automated-workflow} mô tả chu trình dự kiến khi hoàn thiện hai bộ thu thập \texttt{GcpCollector} và \texttt{K8sCollector}, bộ đánh giá và bộ xuất báo cáo.
+
+\begin{center}
+  \captionsetup{hypcap=false}
+  \input{figures/automated-workflow}
+  \captionof{figure}{Chu trình đánh giá dự kiến của công cụ Python CLI}
+  \label{fig:automated-workflow}
+\end{center}
+
+\begin{enumerate}[leftmargin=1.0cm,itemsep=0.5pt,parsep=0pt]
+  \item \textbf{Xác minh cụm và chế độ.} Xác định chế độ từ \texttt{autopilot.enabled}, đối chiếu kube context và nạp Rule Registry tương ứng với benchmark.
+  \item \textbf{Thu thập.} Đọc cấu hình cùng phạm vi với quy trình Manual qua Google Cloud API và Kubernetes API.
+  \item \textbf{Chuẩn hóa bằng chứng.} Lưu trường đã lọc cùng nguồn và thời điểm. Ghi lỗi đọc và tài nguyên ngoài phạm vi.
+  \item \textbf{Áp dụng quy tắc.} Đánh giá theo bằng chứng. Chuyển trường hợp thiếu ngữ cảnh hoặc cần xác minh ngoại lệ sang thẩm định.
+  \item \textbf{Xuất báo cáo.} Tổng hợp từ kết quả theo từng đối tượng, kèm lỗi và độ phủ. Hai định dạng dự kiến là JSON và HTML.
+\end{enumerate}
+
+Năm trạng thái đánh giá được quy ước như sau.
+\begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \textbf{PASS} & Bằng chứng đủ và đáp ứng các điều kiện áp dụng. \\
+    \textbf{FAIL} & Có bằng chứng vi phạm một điều kiện cụ thể. \\
+    \textbf{REVIEW} & Cần xác minh ngữ cảnh hoặc ngoại lệ trước khi kết luận. \\
+    \textbf{N/A} & Đã xác nhận khuyến nghị không áp dụng cho chế độ hoặc đối tượng. \\
+    \textbf{ERROR} & Thiếu bằng chứng bắt buộc do lỗi quyền, kết nối, API hoặc dữ liệu. \\
+  \end{tabularx}
+\end{center}
+
+Nhóm sẽ đối chiếu kết luận với biên bản Manual và đo thời gian thực thi sau khi có môi trường GKE.
+
+\clearpage
+\section{Phương pháp tự động từ xa (Remote Automated)}
+\label{sec:remote-method}
+
+Thiết kế Remote dùng cùng Python CLI trên GitHub Actions, chạy theo yêu cầu qua \texttt{workflow\_dispatch}. Hình \ref{fig:remote-workflow} mô tả luồng dự kiến. Workflow audit GKE là phần cần hoàn thiện bên cạnh CI kiểm tra mã hiện có.
+
+\begin{center}
+  \captionsetup{hypcap=false}
+  \input{figures/remote-workflow}
+  \captionof{figure}{Quy trình đánh giá từ xa dự kiến qua GitHub Actions}
+  \label{fig:remote-workflow}
+\end{center}
+
+\begin{enumerate}[leftmargin=1.0cm,itemsep=1pt,parsep=0pt]
+  \item \textbf{Danh tính runner.} Dùng OIDC và Workload Identity Federation (WIF) để nhận thông tin xác thực ngắn hạn. Ràng buộc quyền theo repository và ref hoặc môi trường được duyệt.
+  \item \textbf{Quyền và đường mạng.} IAM cho phép đọc cấu hình cụm, subnet, trạng thái dịch vụ và kho image liên quan. Kubernetes RBAC giới hạn \texttt{get}/\texttt{list} theo phạm vi. Với endpoint nội bộ hoặc có Authorized Networks, dùng runner có đường mạng đã duyệt và giữ nguyên allowlist trong phiên audit.
+  \item \textbf{Ma trận cụm cần kiểm tra.} Mỗi job xác minh cụm và chạy cùng một phiên bản CLI. Báo cáo và trạng thái được ghi riêng cho từng cụm.
+  \item \textbf{Tổng hợp.} Job tổng hợp đối chiếu báo cáo lưu trên GitHub Actions với danh sách cụm và trạng thái các job, kể cả khi có lỗi hoặc thiếu báo cáo. Báo cáo trình bày kết luận CIS cùng độ phủ đánh giá.
+\end{enumerate}
+
+Mục tiêu của thiết kế Remote là lặp lại quy trình đánh giá trên nhiều cụm với cùng phiên bản công cụ và quy tắc thu thập bằng chứng.

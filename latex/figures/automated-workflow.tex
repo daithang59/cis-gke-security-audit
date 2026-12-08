@@ -1,0 +1,27 @@
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=4mm and 6mm,
+  every node/.style={font=\scriptsize,align=center},
+  box/.style={draw=reportblue,rounded corners=4pt,fill=reportlight,text width=2.8cm,minimum height=13mm},
+  subbox/.style={draw=reportblue!80,rounded corners=3pt,fill=white,text width=2.8cm,minimum height=11mm},
+  arrow/.style={-{Latex[length=1.8mm]},thick,draw=reportblue}
+]
+  \node[box] (target) {1. Nhận diện Target\\\& Chế độ GKE\\(Standard/Autopilot)};
+  
+  \node[subbox,right=of target,yshift=8mm] (k8s) {K8sCollector\\Workload, Namespace,\\SA, RBAC, Policy};
+  \node[subbox,right=of target,yshift=-8mm] (gcp) {GcpCollector\\Cụm, subnet,\\dịch vụ, kho image};
+  
+  \node[box,right=of target,xshift=3.4cm] (norm) {2. Chuẩn hóa\\bằng chứng\\(Evidence Schema)};
+  
+  \node[box,right=of norm] (eval) {3. Áp dụng rule\\và xác định\\trạng thái};
+  
+  \node[box,right=of eval] (report) {4. Xuất báo cáo\\Đa định dạng\\(JSON / HTML)};
+
+  \draw[arrow] (target.east) -- ++(0.2,0) |- (k8s.west);
+  \draw[arrow] (target.east) -- ++(0.2,0) |- (gcp.west);
+  \draw[arrow] (k8s.east) -| ++(0.2,-0.4) -- (norm.west);
+  \draw[arrow] (gcp.east) -| ++(0.2,0.4) -- (norm.west);
+  \draw[arrow] (norm) -- (eval);
+  \draw[arrow] (eval) -- (report);
+\end{tikzpicture}%
+}

@@ -1,0 +1,24 @@
+\begin{longtable}{C{1.2cm} L{5.2cm} L{3.6cm} L{3.6cm}}
+\caption{Chín chủ đề đánh giá theo chế độ GKE}
+\label{tab:project-scope}\\
+\toprule
+\tablehead Ưu tiên & \tablehead Nội dung kiểm tra & \tablehead GKE Standard & \tablehead GKE Autopilot \\
+\midrule
+\endfirsthead
+\caption[]{Chín chủ đề đánh giá theo chế độ GKE (tiếp theo)}\\
+\toprule
+\tablehead Ưu tiên & \tablehead Nội dung kiểm tra & \tablehead GKE Standard & \tablehead GKE Autopilot \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+P0 & Workload tránh dùng ServiceAccount mặc định. & 4.1.4, L1 Automated \sourcepage{cis-gke-standard-v2}{40} & 4.1.4, L1 Automated \sourcepage{cis-gke-autopilot-v2}{26} \\
+P0 & Chỉ gắn token khi Pod cần Kubernetes API. & 4.1.5, L1 Manual \sourcepage{cis-gke-standard-v2}{43} & 4.1.5, L1 Manual \sourcepage{cis-gke-autopilot-v2}{29} \\
+P0 & Xác minh cơ chế thực thi NetworkPolicy. & 4.3.1, L1 Manual \sourcepage{cis-gke-standard-v2}{64} & 4.3.1, L2 Manual \sourcepage{cis-gke-autopilot-v2}{46} \\
+P0 & Chính sách default-deny ở namespace workload. & 4.3.2, L2 Automated \sourcepage{cis-gke-standard-v2}{67} & \notapplicable \\
+P0 & Tăng cường \texttt{securityContext} cho Pod và container. & 4.6.3, L2 Manual \sourcepage{cis-gke-standard-v2}{89} & 4.6.3, L2 Manual \sourcepage{cis-gke-autopilot-v2}{63} \\
+P0 & Bật quét lỗ hổng image trong Artifact Registry. & 5.1.1, L2 Automated \sourcepage{cis-gke-standard-v2}{95} & 5.1.1, L2 Automated \sourcepage{cis-gke-autopilot-v2}{70} \\
+P0 & Bật VPC Flow Logs và Intranode Visibility. & 5.6.1, L2 Automated \sourcepage{cis-gke-standard-v2}{145} & 5.4.1, L1 Automated \sourcepage{cis-gke-autopilot-v2}{88} \\
+P1 & Thực thi Pod Security Standards ở namespace workload. & 4.2.1, L1 Manual \sourcepage{cis-gke-standard-v2}{60} & \notapplicable \\
+P1 & Kiểm tra Authorized Networks cho IP endpoint của control plane. & 5.6.3, L2 Automated \sourcepage{cis-gke-standard-v2}{151} & 5.4.2, L2 Automated \sourcepage{cis-gke-autopilot-v2}{91} \\
+\end{longtable}
