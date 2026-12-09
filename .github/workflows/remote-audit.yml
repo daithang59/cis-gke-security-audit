@@ -151,6 +151,8 @@ jobs:
             cat "$OUT_DIR/diagnostics/get-credentials.txt"
             exit 1
           fi
+          # Thành công: bỏ log thông thường của gcloud để Job Summary không hiện nhầm mục chẩn đoán.
+          rm -f "$OUT_DIR/diagnostics/get-credentials.txt"
           kubectl config current-context
 
       - name: Inject fault (no-kube-credentials)
@@ -176,6 +178,8 @@ jobs:
             local expected="$1"; shift
             local actual
             actual="$(kubectl auth can-i "$@" 2>/dev/null || true)"
+            # GKE trả "no - requires one of [...]" khi từ chối, chỉ lấy từ đầu tiên.
+            actual="${actual%%[[:space:]]*}"
             [[ -z "$actual" ]] && actual="error"
             printf '%s\t%s\t%s\n' "$*" "$expected" "$actual" >> "$OUT"
             [[ "$actual" == "$expected" ]] || BAD=1
