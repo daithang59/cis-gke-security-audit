@@ -1,0 +1,38 @@
+# Quyền cấp cụm cho sa-cis-auditor (GitHub Actions Remote Audit qua OIDC/WIF).
+# Theo bảng "Quyền Kubernetes cho runner" trong docs/dev/contracts.md.
+# Chỉ get/list. Không có quyền đọc Secret và không có verb ghi.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cis-auditor-cluster-read
+  labels:
+    app.kubernetes.io/part-of: cis-gke-audit
+rules:
+- apiGroups: [""]
+  resources: ["namespaces"]
+  resourceNames: ["vleague"]
+  verbs: ["get"]
+- apiGroups: ["rbac.authorization.k8s.io"]
+  resources: ["clusterroles", "clusterrolebindings"]
+  verbs: ["list"]
+- apiGroups: [""]
+  resources: ["persistentvolumes"]
+  verbs: ["get"]
+- apiGroups: ["storage.k8s.io"]
+  resources: ["storageclasses"]
+  verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cis-auditor-cluster-read
+  labels:
+    app.kubernetes.io/part-of: cis-gke-audit
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cis-auditor-cluster-read
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: sa-cis-auditor@cis-gke-vleague-lab.iam.gserviceaccount.com
