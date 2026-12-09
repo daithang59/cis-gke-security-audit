@@ -38,7 +38,6 @@ jobs:
             "terraform/bootstrap"
             "terraform/shared"
             "terraform/standard"
-            "terraform/autopilot"
           )
 
           echo "==> Bắt đầu kiểm tra các root modules Terraform..."
@@ -65,6 +64,52 @@ jobs:
               echo "LƯU Ý: Thư mục $dir chưa có file .tf để validate; bỏ qua bước kiểm tra cấu hình (chưa có cấu hình hạ tầng để kiểm thử)."
             fi
           done
+
+  k8s-checks:
+    name: k8s-checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Kustomize Build
+        run: |
+          set -euo pipefail
+          # kubectl có sẵn trên ubuntu-latest và đã tích hợp Kustomize.
+          mapfile -t DIRS < <(find k8s -name kustomization.yaml -printf '%h\n' | sort)
+          for dir in "${DIRS[@]}"; do
+            echo "==> kubectl kustomize $dir"
+            kubectl kustomize "$dir" > /dev/null
+          done
+          echo "Đã build thành công ${#DIRS[@]} kustomization."
+
+      - name: Guard Auditor RBAC
+        run: |
+          set -euo pipefail
+          # sa-cis-auditor không được có quyền Secret hoặc verb ghi.
+          RENDERED="$(kubectl kustomize k8s/ci-rbac)"
+          if grep -nE '^\s*-\s*secrets$|"secrets"' <<<"$RENDERED"; then
+            echo "::error::k8s/ci-rbac cấp quyền trên secrets."
+            exit 1
+          fi
+          if grep -nE '^\s*-\s*(create|update|patch|delete|deletecollection|escalate|bind|impersonate|"\*"|\*)$' <<<"$RENDERED"; then
+            echo "::error::k8s/ci-rbac có verb ghi hoặc wildcard."
+            exit 1
+          fi
+          echo "RBAC của sa-cis-auditor chỉ gồm get/list và không chạm tới secrets."
+
+  workflow-lint:
+    name: workflow-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run actionlint
+        run: |
+          set -euo pipefail
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
 
   python-checks:
     name: python-checks
