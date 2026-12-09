@@ -11,6 +11,8 @@ metadata:
     cis-control: "5.9.1"
 spec:
   instances: 1
+  # Cụm lab 1 instance không có standby replica; tắt PDB để GKE drain/scale về 0 không bị kẹt
+  enablePDB: false
   imageName: ghcr.io/cloudnative-pg/postgresql:16.4
 
   bootstrap:

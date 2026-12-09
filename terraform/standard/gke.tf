@@ -59,6 +59,13 @@ resource "google_container_cluster" "vleague" {
     master_ipv4_cidr_block  = var.master_ipv4_cidr_block
   }
 
+  # Cho phép GitHub Actions runner gọi Kubernetes API qua GKE DNS-based endpoint (IAM + RBAC, không mở 0.0.0.0/0)
+  control_plane_endpoints_config {
+    dns_endpoint_config {
+      allow_external_traffic = true
+    }
+  }
+
   # Giới hạn nghiêm ngặt nguồn truy cập K8s API (tự động gộp IP nội bộ của Runner nếu bật)
   master_authorized_networks_config {
     dynamic "cidr_blocks" {
