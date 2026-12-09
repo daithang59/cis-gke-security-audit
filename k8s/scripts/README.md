@@ -8,6 +8,7 @@ Chạy từ thư mục gốc repository. Chọn đúng kubeconfig context trư�
 | `verify-vleague.ps1` | Kiểm thử Web/API, ESO, CNPG, CMEK và cấu hình hardening ở từng giai đoạn. |
 | `collect-evidence.ps1` | Thu bằng chứng Before/After vào `evidence/thang/`. |
 | `teardown-lab.ps1` | Dọn tài nguyên theo các giai đoạn Kustomize, sau đó gỡ Helm và chạy Terraform destroy theo các tùy chọn và bước xác nhận hiện có. |
+| `scale-gke.ps1` | Tạm dừng (`pause`: scale `vleague-pool` về `0` node) hoặc bật lại (`resume`: scale lên `2` node) để tiết kiệm chi phí compute mà vẫn giữ nguyên PV `pd-cmek` và IP Traefik. |
 
 ## Render
 
@@ -33,4 +34,12 @@ Script xuất YAML vào `reports/rendered-k8s/` theo mặc định. Dùng `-Outp
 .\k8s\scripts\verify-vleague.ps1 -Stage wave2
 .\k8s\scripts\verify-vleague.ps1 -Stage wave3 -ProjectId 'cis-gke-vleague-lab'
 .\k8s\scripts\collect-evidence.ps1 -ProjectId 'cis-gke-vleague-lab' -Phase after
+```
+
+## Tạm dừng và bật lại Node Pool tiết kiệm chi phí
+
+```powershell
+.\k8s\scripts\scale-gke.ps1 -Action status
+.\k8s\scripts\scale-gke.ps1 -Action pause
+.\k8s\scripts\scale-gke.ps1 -Action resume
 ```

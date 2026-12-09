@@ -16,7 +16,7 @@ const colCallers = grid(
   { cols: 1, gap: 16, pad: 14, stroke: "#1B3139" },
   [
     icon("id_gh_build", "github", "GitHub Actions\nbuild-push-vleague.yml (SHA 94a2bb7)"),
-    icon("id_gh_audit", "github", "GitHub Actions\nremote-audit.yml (Read-Only Audit)"),
+    icon("id_gh_audit", "github", "GitHub Actions (ubuntu-latest)\nremote-audit.yml (Read-Only Audit)"),
     icon("id_eso_ksa", "kubernetes", "K8s SA: vleague-eso-sa\nns: vleague (GKE Workload Identity)"),
     icon("id_nodes", "gcp_google_kubernetes_engine", "GKE Worker Nodes\nvleague-pool (GKE_METADATA)"),
     icon("id_csi", "kubernetes", "GKE PD CSI Driver\nStorageClass pd-cmek (CIS 5.9.1)"),
@@ -30,7 +30,7 @@ const colSAs = grid(
   { cols: 1, gap: 16, pad: 14, stroke: "#248814" },
   [
     icon("sa_builder", "gcp_workload_identity_pool", "sa-ci-builder\nChỉ roles/artifactregistry.writer"),
-    icon("sa_auditor", "gcp_workload_identity_pool", "sa-cis-auditor\n5 Viewer Roles (No Write/Secret)"),
+    icon("sa_auditor", "gcp_workload_identity_pool", "sa-cis-auditor\n5 Viewer + SM Viewer (4 secrets)"),
     icon("sa_eso", "gcp_identity_platform", "sa-eso-vleague\nsecretAccessor (đúng 4 secrets)"),
     icon("sa_nodes", "gcp_identity_platform", "sa-gke-nodes\nAR Reader + 4 Log/Metric Roles"),
     icon("sa_compute_agent", "gcp_identity_platform", "Compute Engine Service Agent\ncloudkms.cryptoKeyEncrypterDecrypter"),
@@ -44,7 +44,7 @@ const colTargets = grid(
   { cols: 1, gap: 16, pad: 14, stroke: "#545B64" },
   [
     icon("tgt_ar", "gcp_artifact_registry", "Artifact Registry\nvleague-images (CIS 5.1.1)"),
-    icon("tgt_gke", "gcp_google_kubernetes_engine", "GKE API + GCP Metadata\nK8s RBAC Read-Only"),
+    icon("tgt_gke", "gcp_google_kubernetes_engine", "GKE DNS Endpoint + GCP Metadata\nK8s RBAC Read-Only (k8s/ci-rbac)"),
     icon("tgt_sm", "gcp_secret_manager", "GCP Secret Manager\n4 Lab Secrets (CIS 4.4.2)"),
     icon("tgt_obs", "gcp_artifact_registry", "Artifact Registry (Pull)\n& Cloud Logging / Monitoring"),
     icon("tgt_kms", "gcp_key_management_service", "Cloud KMS: vleague-pd-cmek\nMã hóa PV PostgreSQL (CIS 5.9.1)"),
@@ -59,15 +59,15 @@ const guardBand = grid(
   "Hàng rào bảo vệ đường vào Kubernetes API (Luồng 4 — Thắng ↔ Thái)",
   { cols: 3, gap: 28, pad: 12, stroke: "#DD344C" },
   [
-    icon("auth_net", "gcp_cloud_firewall_rules", "Master Authorized Networks\nTerraform validation cấm 0.0.0.0/0"),
-    icon("iap_runner", "gcp_identity_aware_proxy", "Optional Self-hosted Runner VM\nIAP SSH · --internal-ip trong VPC"),
-    icon("oidc_cond", "shield", "OIDC Attribute Condition\nKhóa chặt theo repo & branch"),
+    icon("auth_net", "gcp_cloud_firewall_rules", "Master Authorized Networks\nChỉ IP quản trị · cấm 0.0.0.0/0"),
+    icon("dns_ep", "gcp_cloud_dns", "GKE DNS-based Endpoint\n*.gke.goog · IAM + K8s RBAC"),
+    icon("oidc_cond", "shield", "OIDC Attribute Condition\nKhóa chặt repo & refs/heads/main"),
   ],
 );
 
 const footer = box(
   "iam_note",
-  "Separation of Duties: 0 JSON Key tĩnh · Tách WIF GitHub khỏi GKE WIF của ESO · sa-gke-nodes chỉ pull image + gửi telemetry (không quyền KMS) · Compute Engine Service Agent riêng xử lý CMEK.",
+  "Separation of Duties: 0 JSON Key tĩnh · Remote Audit qua GKE DNS-based Endpoint (IAM + k8s/ci-rbac, không mở 0.0.0.0/0) · sa-cis-auditor chỉ đọc metadata (có secretmanager.viewer trên 4 secret, 0 quyền đọc giá trị/ghi) · Compute Engine Service Agent riêng xử lý CMEK.",
   { w: 1080, h: 46 },
 );
 
