@@ -1,0 +1,176 @@
+name: Build and Push VLeague
+
+# Build image FE/BE của VLeague từ một commit cố định của SE104_VLEAGUE,
+# đẩy lên Artifact Registry bằng sa-ci-builder qua GitHub OIDC/WIF (không dùng JSON key)
+# và xuất 2 image reference theo digest cho Thắng (manifest) và Hoàng (CIS 5.1.1).
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_commit:
+        description: "Commit SHA đầy đủ (40 ký tự) của daithang-organization/SE104_VLEAGUE"
+        required: true
+        default: "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52"
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: build-push-vleague
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: cis-gke-vleague-lab
+  REGION: asia-southeast1
+  REGISTRY: asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images
+  WIF_PROVIDER: projects/263107396048/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc-provider
+  CI_BUILDER_SA: sa-ci-builder@cis-gke-vleague-lab.iam.gserviceaccount.com
+  APP_REPOSITORY: daithang-organization/SE104_VLEAGUE
+
+jobs:
+  build-push:
+    name: build-push
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate inputs
+        id: meta
+        env:
+          APP_COMMIT: ${{ inputs.app_commit }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$APP_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::app_commit phải là commit SHA đầy đủ gồm 40 ký tự hex thường."
+            exit 1
+          fi
+          {
+            echo "app_commit=$APP_COMMIT"
+            echo "short_sha=${APP_COMMIT:0:7}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Checkout SE104_VLEAGUE
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.APP_REPOSITORY }}
+          ref: ${{ steps.meta.outputs.app_commit }}
+          path: app
+          persist-credentials: false
+
+      - name: Verify checked out commit
+        working-directory: app
+        env:
+          APP_COMMIT: ${{ steps.meta.outputs.app_commit }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(git rev-parse HEAD)"
+          if [[ "$HEAD_SHA" != "$APP_COMMIT" ]]; then
+            echo "::error::Checkout ra $HEAD_SHA, khác commit yêu cầu $APP_COMMIT."
+            exit 1
+          fi
+          test -f apps/web/Dockerfile
+          test -f apps/api/Dockerfile
+
+      - name: Authenticate to Google Cloud (OIDC/WIF)
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.CI_BUILDER_SA }}
+          token_format: access_token
+          create_credentials_file: false
+
+      - name: Login to Artifact Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGION }}-docker.pkg.dev
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # provenance/sbom tắt để mỗi image chỉ có 1 manifest và 1 digest,
+      # khớp với digest mà Deployment tham chiếu và CIS 5.1.1 tra cứu.
+      - name: Build and push web
+        id: web
+        uses: docker/build-push-action@v7
+        with:
+          context: app
+          file: app/apps/web/Dockerfile
+          push: true
+          provenance: false
+          sbom: false
+          tags: |
+            ${{ env.REGISTRY }}/web:sha-${{ steps.meta.outputs.short_sha }}
+            ${{ env.REGISTRY }}/web:ci-${{ github.run_id }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ env.APP_REPOSITORY }}
+            org.opencontainers.image.revision=${{ steps.meta.outputs.app_commit }}
+
+      - name: Build and push api
+        id: api
+        uses: docker/build-push-action@v7
+        with:
+          context: app
+          file: app/apps/api/Dockerfile
+          push: true
+          provenance: false
+          sbom: false
+          tags: |
+            ${{ env.REGISTRY }}/api:sha-${{ steps.meta.outputs.short_sha }}
+            ${{ env.REGISTRY }}/api:ci-${{ github.run_id }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ env.APP_REPOSITORY }}
+            org.opencontainers.image.revision=${{ steps.meta.outputs.app_commit }}
+
+      - name: Write digest handoff
+        env:
+          APP_COMMIT: ${{ steps.meta.outputs.app_commit }}
+          WEB_DIGEST: ${{ steps.web.outputs.digest }}
+          API_DIGEST: ${{ steps.api.outputs.digest }}
+        run: |
+          set -euo pipefail
+          for d in "$WEB_DIGEST" "$API_DIGEST"; do
+            if [[ ! "$d" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::Digest không hợp lệ: '$d'"
+              exit 1
+            fi
+          done
+          mkdir -p out
+          WEB_REF="$REGISTRY/web@$WEB_DIGEST"
+          API_REF="$REGISTRY/api@$API_DIGEST"
+          jq -n \
+            --arg app_repository "$APP_REPOSITORY" \
+            --arg app_commit "$APP_COMMIT" \
+            --arg web "$WEB_REF" \
+            --arg api "$API_REF" \
+            --arg run_url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arg built_at "$(date --iso-8601=seconds)" \
+            --arg identity "$CI_BUILDER_SA" \
+            '{app_repository: $app_repository, app_commit: $app_commit,
+              images: {web: $web, api: $api},
+              built_by: $identity, run_url: $run_url, built_at: $built_at}' \
+            > out/image-digests.json
+          cat out/image-digests.json
+          {
+            echo "## VLeague images"
+            echo
+            echo "| Thành phần | Giá trị |"
+            echo "| --- | --- |"
+            echo "| App commit | \`$APP_REPOSITORY@$APP_COMMIT\` |"
+            echo "| Danh tính push | \`$CI_BUILDER_SA\` (OIDC/WIF) |"
+            echo "| Web | \`$WEB_REF\` |"
+            echo "| API | \`$API_REF\` |"
+            echo
+            echo "Dùng 2 reference trên cho \`render-manifests.ps1 -WebImageDigest/-ApiImageDigest\` và \`policy-context.yaml\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload digest artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: vleague-image-digests-${{ steps.meta.outputs.short_sha }}
+          path: out/image-digests.json
+          if-no-files-found: error
+          retention-days: 90
