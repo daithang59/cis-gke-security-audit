@@ -1,0 +1,69 @@
+# Quyền kiểm kê dùng chung cho namespace đích (vleague) và default.
+# ClusterRole chỉ là khuôn quyền; phạm vi thực tế giới hạn bằng 2 RoleBinding bên dưới.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cis-auditor-inventory-read
+  labels:
+    app.kubernetes.io/part-of: cis-gke-audit
+rules:
+- apiGroups: [""]
+  resources:
+  - pods
+  - replicationcontrollers
+  - services
+  - configmaps
+  - persistentvolumeclaims
+  - serviceaccounts
+  - resourcequotas
+  verbs: ["list"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+  verbs: ["list"]
+- apiGroups: ["batch"]
+  resources: ["jobs", "cronjobs"]
+  verbs: ["list"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["ingresses", "networkpolicies"]
+  verbs: ["list"]
+- apiGroups: ["rbac.authorization.k8s.io"]
+  resources: ["rolebindings"]
+  verbs: ["list"]
+- apiGroups: ["traefik.io"]
+  resources: ["ingressroutes"]
+  verbs: ["list"]
+- apiGroups: ["postgresql.cnpg.io"]
+  resources: ["clusters"]
+  verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cis-auditor-inventory-read
+  namespace: vleague
+  labels:
+    app.kubernetes.io/part-of: cis-gke-audit
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cis-auditor-inventory-read
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: sa-cis-auditor@cis-gke-vleague-lab.iam.gserviceaccount.com
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cis-auditor-inventory-read
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: cis-gke-audit
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cis-auditor-inventory-read
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: sa-cis-auditor@cis-gke-vleague-lab.iam.gserviceaccount.com

@@ -1,0 +1,32 @@
+# Quyền chỉ cần trong namespace đích vleague: Role và tài nguyên ESO.
+# SecretStore/ExternalSecret chỉ chứa tham chiếu (tên secret, provider), không chứa giá trị.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cis-auditor-target-read
+  namespace: vleague
+  labels:
+    app.kubernetes.io/part-of: cis-gke-audit
+rules:
+- apiGroups: ["rbac.authorization.k8s.io"]
+  resources: ["roles"]
+  verbs: ["list"]
+- apiGroups: ["external-secrets.io"]
+  resources: ["secretstores", "externalsecrets"]
+  verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cis-auditor-target-read
+  namespace: vleague
+  labels:
+    app.kubernetes.io/part-of: cis-gke-audit
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cis-auditor-target-read
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: sa-cis-auditor@cis-gke-vleague-lab.iam.gserviceaccount.com
