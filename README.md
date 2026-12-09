@@ -39,7 +39,7 @@ Danh mục gồm **4 tiêu chí Automated** và **8 tiêu chí Manual** theo nh�
 
 - **Hạ tầng và ứng dụng.** Terraform quản lý VPC, GKE Standard và các dịch vụ Google Cloud. Kustomize tổ chức manifest theo tầng `cluster`, `platform` và `workloads`. Helm quản lý Traefik, External Secrets Operator và CloudNativePG.
 - **Luồng phục vụ.** Cloudflare chuyển lưu lượng HTTPS qua Load Balancer đến Traefik. Traefik định tuyến tới frontend hoặc backend. Backend kết nối PostgreSQL qua Service do CloudNativePG quản lý.
-- **Luồng đánh giá.** CLI Python chạy ngoài cụm, đọc Kubernetes API qua kubeconfig, chuẩn hóa dữ liệu, áp dụng rule CIS và xuất HTML/JSON. Luồng từ xa theo kế hoạch tái sử dụng CLI trên GitHub Actions, với OIDC/WIF cho xác thực Google Cloud.
+- **Luồng đánh giá.** CLI Python chạy ngoài cụm, đọc Kubernetes API qua kubeconfig, chuẩn hóa dữ liệu, áp dụng rule CIS và xuất HTML/JSON. Luồng từ xa tái sử dụng CLI trên GitHub Actions, xác thực Google Cloud bằng OIDC/WIF và gọi Kubernetes API qua GKE DNS-based endpoint. [CI/CD và Remote Audit](docs/dev/remote-audit.md)
 
 [Sơ đồ kiến trúc](docs/architecture/README.md) · [Hướng dẫn triển khai GKE](k8s/README.md)
 

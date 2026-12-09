@@ -1,0 +1,364 @@
+name: Remote CIS Audit
+
+# Chạy cis-gke-audit từ GitHub-hosted runner vào GKE Standard qua DNS-based endpoint.
+# Xác thực: GitHub OIDC -> WIF -> sa-cis-auditor (chỉ đọc). Quyền vào cụm do IAM + RBAC
+# quyết định (k8s/ci-rbac), không mở thêm IP trong master_authorized_networks.
+# Hợp đồng đầu ra: docs/dev/contracts.md và docs/dev/phase4-comparison.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "Mốc đo"
+        required: true
+        default: adhoc
+        type: choice
+        options:
+          - adhoc
+          - before
+          - after
+      context_file:
+        description: "Đường dẫn policy-context.yaml trong repo (Hoàng và Thắng đã xác nhận)"
+        required: true
+        default: k8s/handoff/policy-context.yaml
+        type: string
+      manifest_revision:
+        description: "Revision bộ manifest đang chạy trên cụm (ghi vào metadata đối chiếu)"
+        required: false
+        default: ""
+        type: string
+      app_commit:
+        description: "Commit SE104_VLEAGUE của image đang chạy"
+        required: false
+        default: "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52"
+        type: string
+      fault_injection:
+        description: "Ca lỗi có kiểm soát để chứng minh trạng thái ERROR"
+        required: true
+        default: none
+        type: choice
+        options:
+          - none
+          - wrong-cluster
+          - no-kube-credentials
+  # Chỉ bật sau khi chạy tay ổn định (docs/target/02_PhanCong_CongViec.md §3.4).
+  # schedule:
+  #   - cron: "0 1 * * 1"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: remote-audit
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: cis-gke-vleague-lab
+  CLUSTER_NAME: vleague-gke-standard
+  LOCATION: asia-southeast1-a
+  NAMESPACE: vleague
+  WIF_PROVIDER: projects/263107396048/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc-provider
+  CIS_AUDITOR_SA: sa-cis-auditor@cis-gke-vleague-lab.iam.gserviceaccount.com
+  OUT_DIR: out
+  NO_COLOR: "1"
+  # Input rỗng khi chạy theo schedule, nên lấy giá trị mặc định tại đây.
+  PHASE: ${{ inputs.phase || 'scheduled' }}
+  CONTEXT_FILE: ${{ inputs.context_file || 'k8s/handoff/policy-context.yaml' }}
+  MANIFEST_REVISION: ${{ inputs.manifest_revision }}
+  APP_COMMIT: ${{ inputs.app_commit || '94a2bb7a41d6d5fcb160f9ef14d2aa267184af52' }}
+  FAULT: ${{ inputs.fault_injection || 'none' }}
+
+jobs:
+  remote-audit:
+    name: remote-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Validate inputs
+        id: inputs
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT_DIR/report" "$OUT_DIR/diagnostics"
+          fail() { echo "::error::$1"; echo "$1" > "$OUT_DIR/diagnostics/inputs.txt"; exit 1; }
+          [[ "$CONTEXT_FILE" =~ ^[A-Za-z0-9._/-]+\.ya?ml$ && "$CONTEXT_FILE" != *..* && "$CONTEXT_FILE" != /* ]] \
+            || fail "context_file phải là đường dẫn tương đối tới tệp .yaml trong repo."
+          [[ -f "$CONTEXT_FILE" ]] \
+            || fail "Không tìm thấy $CONTEXT_FILE. Commit policy-context.yaml đã xác nhận trước khi chạy remote audit."
+          [[ -z "$MANIFEST_REVISION" || "$MANIFEST_REVISION" =~ ^[A-Za-z0-9._/@:-]{1,100}$ ]] \
+            || fail "manifest_revision chứa ký tự không hợp lệ."
+          [[ -z "$APP_COMMIT" || "$APP_COMMIT" =~ ^[0-9a-f]{40}$ ]] \
+            || fail "app_commit phải là commit SHA đầy đủ 40 ký tự."
+          CLUSTER="$CLUSTER_NAME"
+          [[ "$FAULT" == "wrong-cluster" ]] && CLUSTER="${CLUSTER_NAME}-missing"
+          cp "$CONTEXT_FILE" "$OUT_DIR/policy-context.yaml"
+          {
+            echo "cluster=$CLUSTER"
+            echo "policy_sha256=$(sha256sum "$CONTEXT_FILE" | cut -d' ' -f1)"
+            echo "measured_at=$(TZ=Asia/Ho_Chi_Minh date --iso-8601=seconds)"
+          } >> "$GITHUB_OUTPUT"
+          echo "phase=$PHASE fault=$FAULT cluster=$CLUSTER context=$CONTEXT_FILE"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: cis/pyproject.toml
+
+      - name: Install cis-gke-audit
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ./cis
+          cis-gke-audit --help > /dev/null
+
+      - name: Authenticate to Google Cloud (OIDC/WIF)
+        id: auth
+        continue-on-error: true
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.CIS_AUDITOR_SA }}
+          # Tạo ADC cho GcpCollector. Tệp credentials nằm ngoài OUT_DIR nên không bị upload.
+          create_credentials_file: true
+          export_environment_variables: true
+
+      - name: Set up gcloud
+        id: gcloud
+        if: steps.auth.outcome == 'success'
+        continue-on-error: true
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: gke-gcloud-auth-plugin
+
+      - name: Get GKE credentials (DNS-based endpoint)
+        id: creds
+        if: steps.gcloud.outcome == 'success'
+        continue-on-error: true
+        env:
+          CLUSTER: ${{ steps.inputs.outputs.cluster }}
+        run: |
+          set -euo pipefail
+          if ! gcloud container clusters get-credentials "$CLUSTER" \
+              --location "$LOCATION" --project "$PROJECT_ID" --dns-endpoint \
+              2> "$OUT_DIR/diagnostics/get-credentials.txt"; then
+            echo "::error::Không lấy được credentials cho cụm $CLUSTER. Xem diagnostics/get-credentials.txt."
+            cat "$OUT_DIR/diagnostics/get-credentials.txt"
+            exit 1
+          fi
+          kubectl config current-context
+
+      - name: Inject fault (no-kube-credentials)
+        if: steps.creds.outcome == 'success' && env.FAULT == 'no-kube-credentials'
+        run: |
+          set -euo pipefail
+          # Xóa exec plugin của user trong kubeconfig: yêu cầu tới Kubernetes API thành ẩn danh
+          # và bị từ chối, còn Google Cloud API vẫn dùng ADC. CLI phải trả ERROR, không phải FAIL.
+          USER_NAME="$(kubectl config view --minify -o jsonpath='{.contexts[0].context.user}')"
+          kubectl config unset "users.${USER_NAME}.exec"
+          echo "Đã gỡ credentials Kubernetes của user $USER_NAME (ca lỗi có kiểm soát)."
+
+      - name: Preflight RBAC check
+        id: preflight
+        if: steps.creds.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          OUT="$OUT_DIR/diagnostics/rbac-check.tsv"
+          printf 'check\texpected\tactual\n' > "$OUT"
+          BAD=0
+          check() {
+            local expected="$1"; shift
+            local actual
+            actual="$(kubectl auth can-i "$@" 2>/dev/null || true)"
+            [[ -z "$actual" ]] && actual="error"
+            printf '%s\t%s\t%s\n' "$*" "$expected" "$actual" >> "$OUT"
+            [[ "$actual" == "$expected" ]] || BAD=1
+          }
+          check yes list pods -n "$NAMESPACE"
+          check yes list clusterrolebindings.rbac.authorization.k8s.io
+          check yes list externalsecrets.external-secrets.io -n "$NAMESPACE"
+          check yes list clusters.postgresql.cnpg.io -n "$NAMESPACE"
+          check no get secrets -n "$NAMESPACE"
+          check no list secrets -n "$NAMESPACE"
+          check no delete pods -n "$NAMESPACE"
+          check no create deployments.apps -n "$NAMESPACE"
+          column -t -s $'\t' "$OUT"
+          if [[ "$BAD" -ne 0 ]]; then
+            echo "::warning::Quyền thực tế của sa-cis-auditor khác kỳ vọng. Xem diagnostics/rbac-check.tsv."
+            exit 1
+          fi
+
+      - name: Run cis-gke-audit
+        id: audit
+        if: steps.creds.outcome == 'success'
+        env:
+          CLUSTER: ${{ steps.inputs.outputs.cluster }}
+        run: |
+          set +e
+          cis-gke-audit audit \
+            --project "$PROJECT_ID" \
+            --cluster "$CLUSTER" \
+            --location "$LOCATION" \
+            --namespace "$NAMESPACE" \
+            --context-file "$OUT_DIR/policy-context.yaml" \
+            --out-dir "$OUT_DIR/report" \
+            --execution remote \
+            > "$OUT_DIR/diagnostics/cli.log" 2>&1
+          CODE=$?
+          set -e
+          cat "$OUT_DIR/diagnostics/cli.log"
+          echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "CLI exit code: $CODE"
+
+      - name: Write measurement metadata
+        if: always()
+        env:
+          MEASURED_AT: ${{ steps.inputs.outputs.measured_at }}
+          POLICY_SHA256: ${{ steps.inputs.outputs.policy_sha256 }}
+          CREDS_OUTCOME: ${{ steps.creds.outcome }}
+        run: |
+          set -uo pipefail
+          WEB_DIGEST=""; API_DIGEST=""
+          # Chỉ đọc digest khi kubeconfig còn credentials hợp lệ (dùng list, khớp RBAC).
+          if [[ "$CREDS_OUTCOME" == "success" && "$FAULT" == "none" ]]; then
+            DEPLOYS="$(kubectl -n "$NAMESPACE" get deployments -o json 2>/dev/null || echo '{"items":[]}')"
+            image_of() {
+              jq -r --arg n "$1" '.items[] | select(.metadata.name == $n)
+                | .spec.template.spec.containers[0].image // empty' <<<"$DEPLOYS"
+            }
+            WEB_DIGEST="$(image_of vleague-web | grep -oE 'sha256:[0-9a-f]{64}' || true)"
+            API_DIGEST="$(image_of vleague-api | grep -oE 'sha256:[0-9a-f]{64}' || true)"
+          fi
+          # Khối measurement theo docs/dev/phase4-comparison.md, dán vào comparison.yaml
+          # dưới before.remote hoặc after.remote.
+          jq -n \
+            --arg phase "$PHASE" \
+            --arg fault "$FAULT" \
+            --arg run_url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arg identity "$CIS_AUDITOR_SA" \
+            --arg measured_at "$MEASURED_AT" \
+            --arg confirmed_by "$GITHUB_ACTOR (GitHub Actions run $GITHUB_RUN_ID)" \
+            --arg cli_commit "$GITHUB_SHA" \
+            --arg manifest_revision "$MANIFEST_REVISION" \
+            --arg app_commit "$APP_COMMIT" \
+            --arg web_digest "$WEB_DIGEST" \
+            --arg api_digest "$API_DIGEST" \
+            --arg policy_sha256 "$POLICY_SHA256" \
+            '{phase: $phase, fault_injection: $fault, run_url: $run_url, identity: $identity,
+              endpoint: "dns",
+              remote: {path: "report.json", measurement: {
+                measured_at: $measured_at, confirmed_by: $confirmed_by, cli_commit: $cli_commit,
+                manifest_revision: $manifest_revision, app_commit: $app_commit,
+                web_digest: $web_digest, api_digest: $api_digest, policy_sha256: $policy_sha256}}}' \
+            > "$OUT_DIR/run-metadata.json"
+          cat "$OUT_DIR/run-metadata.json"
+
+      - name: Write job summary
+        if: always()
+        env:
+          CLUSTER: ${{ steps.inputs.outputs.cluster }}
+          S_INPUTS: ${{ steps.inputs.outcome }}
+          S_AUTH: ${{ steps.auth.outcome }}
+          S_GCLOUD: ${{ steps.gcloud.outcome }}
+          S_CREDS: ${{ steps.creds.outcome }}
+          S_PREFLIGHT: ${{ steps.preflight.outcome }}
+          S_AUDIT: ${{ steps.audit.outcome }}
+          CLI_EXIT: ${{ steps.audit.outputs.exit_code }}
+        run: |
+          set -uo pipefail
+          REPORT="$OUT_DIR/report/report.json"
+          {
+            echo "## Remote CIS Audit — \`${PHASE}\`"
+            echo
+            echo "| Mục | Giá trị |"
+            echo "| --- | --- |"
+            echo "| Cụm | \`$PROJECT_ID / $LOCATION / ${CLUSTER:-$CLUSTER_NAME}\` (DNS-based endpoint) |"
+            echo "| Danh tính | \`$CIS_AUDITOR_SA\` (GitHub OIDC/WIF) |"
+            echo "| CLI commit | \`$GITHUB_SHA\` |"
+            echo "| Ca lỗi có kiểm soát | \`$FAULT\` |"
+            echo "| Mã thoát CLI | \`${CLI_EXIT:-không chạy}\` |"
+            echo
+            echo "### Các bước"
+            echo
+            echo "| Bước | Kết quả |"
+            echo "| --- | --- |"
+            echo "| Kiểm tra đầu vào và policy | ${S_INPUTS:-skipped} |"
+            echo "| OIDC/WIF | ${S_AUTH:-skipped} |"
+            echo "| gcloud | ${S_GCLOUD:-skipped} |"
+            echo "| GKE credentials | ${S_CREDS:-skipped} |"
+            echo "| Preflight RBAC | ${S_PREFLIGHT:-skipped} |"
+            echo "| cis-gke-audit | ${S_AUDIT:-skipped} |"
+            echo
+            if [[ -f "$REPORT" ]]; then
+              echo "### Tổng hợp"
+              echo
+              jq -r '.summary as $s | "| PASS | FAIL | REVIEW | N/A | ERROR |\n| --- | --- | --- | --- | --- |\n| \($s.PASS) | \($s.FAIL) | \($s.REVIEW) | \($s["N/A"]) | \($s.ERROR) |"' "$REPORT"
+              echo
+              echo "| CIS ID | Tiêu chí | Trạng thái |"
+              echo "| --- | --- | --- |"
+              jq -r '.findings[] | "| \(.cis_id) | \(.title) | **\(.status)**\(if .evidence.lab_default_deny then " · lab default-deny: \(.evidence.lab_default_deny.status)" else "" end) |"' "$REPORT"
+            else
+              echo "> **Không có \`report.json\`.** Lỗi xảy ra trước khi CLI xuất báo cáo. Xem artifact \`diagnostics/\`."
+            fi
+            if [[ -s "$OUT_DIR/diagnostics/rbac-check.tsv" ]]; then
+              echo
+              echo "### Kiểm tra quyền sa-cis-auditor"
+              echo
+              echo "| Phép thử | Kỳ vọng | Thực tế |"
+              echo "| --- | --- | --- |"
+              tail -n +2 "$OUT_DIR/diagnostics/rbac-check.tsv" | awk -F'\t' '{printf "| `%s` | %s | %s |\n", $1, $2, $3}'
+            fi
+            for f in inputs.txt get-credentials.txt; do
+              if [[ -s "$OUT_DIR/diagnostics/$f" ]]; then
+                echo
+                echo "### Chẩn đoán: \`$f\`"
+                echo
+                echo '```text'
+                head -n 30 "$OUT_DIR/diagnostics/$f"
+                echo '```'
+              fi
+            done
+            if [[ -s "$OUT_DIR/diagnostics/cli.log" && "${CLI_EXIT:-0}" != "0" ]]; then
+              echo
+              echo "### Lỗi thu thập của CLI"
+              echo
+              echo '```text'
+              grep -v '^CIS ' "$OUT_DIR/diagnostics/cli.log" | head -n 40
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: remote-audit-${{ env.PHASE }}-${{ env.FAULT }}-${{ github.run_id }}
+          path: ${{ env.OUT_DIR }}/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Final status
+        if: always()
+        env:
+          S_INPUTS: ${{ steps.inputs.outcome }}
+          S_AUTH: ${{ steps.auth.outcome }}
+          S_CREDS: ${{ steps.creds.outcome }}
+          CLI_EXIT: ${{ steps.audit.outputs.exit_code }}
+        run: |
+          set -uo pipefail
+          # FAIL tuân thủ không làm hỏng job (mã thoát 0). Chỉ lỗi vận hành mới làm job đỏ.
+          if [[ "$S_INPUTS" != "success" ]]; then echo "::error::Đầu vào hoặc policy context không hợp lệ."; exit 1; fi
+          if [[ "$S_AUTH" != "success" ]]; then echo "::error::Xác thực OIDC/WIF thất bại."; exit 1; fi
+          if [[ "$S_CREDS" != "success" ]]; then echo "::error::Không kết nối được Kubernetes API qua DNS endpoint."; exit 1; fi
+          case "${CLI_EXIT:-}" in
+            0) echo "Audit hoàn thành. Xem report.json để đọc kết luận tuân thủ." ;;
+            1) echo "::error::CLI trả mã 1: có finding ERROR do lỗi kết nối hoặc thu thập."; exit 1 ;;
+            2) echo "::error::CLI trả mã 2: tham số hoặc policy context không hợp lệ."; exit 1 ;;
+            *) echo "::error::CLI không chạy hoặc trả mã không xác định (${CLI_EXIT:-trống})."; exit 1 ;;
+          esac
