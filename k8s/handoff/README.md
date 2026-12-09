@@ -1,5 +1,17 @@
 # Tài Liệu Bàn Giao Luồng 3 (Thắng $\longrightarrow$ Hoàng)
 
+## Policy dùng chung cho Local và Remote
+
+Dùng [policy-context.yaml](policy-context.yaml) với `--context-file k8s/handoff/policy-context.yaml`. Workflow Remote CIS Audit đã dùng đường dẫn này theo mặc định. Lượt đầu dùng `phase=adhoc` và `fault_injection=none`. Dùng cùng commit và so sánh SHA-256 của tệp policy giữa Local và artifact Remote.
+
+```powershell
+(Get-FileHash -Algorithm SHA256 k8s/handoff/policy-context.yaml).Hash.ToLowerInvariant()
+```
+
+Policy hiện khai báo phạm vi lab và các thông số cần cho collector. Các xác nhận RBAC, quyền API của CNPG, ngoại lệ security context, ESO và kiểm kê Secret/namespace cần bằng chứng đã được duyệt. Bổ sung dry-run PSS và kiểm thử lưu lượng khi có kết quả khớp với manifest thực tế. Ghi commit ứng dụng và hai digest quan sát được vào metadata lần đo. Chỉ gắn nhãn **Before** hoặc **After** sau khi xác nhận revision triển khai. [Hợp đồng policy](../../docs/dev/contracts.md) · [Runbook đối chiếu](../../docs/dev/phase4-comparison.md)
+
+## Bản nháp hạ tầng
+
 File [policy-context.draft.yaml](policy-context.draft.yaml) chứa bản nháp đầy đủ thông số hạ tầng cố định và các ngoại lệ hợp lệ của workload VLeague/Addons để **Hoàng** đối chiếu và nạp vào `policy-context.yaml` của `cis-gke-audit`.
 
 ## Checklist hoàn tất bàn giao với Hoàng
