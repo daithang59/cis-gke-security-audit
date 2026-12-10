@@ -33,13 +33,13 @@ Toàn bộ hạ tầng thực nghiệm được khởi tạo lặp lại bằng 
 \bottomrule
 \endfoot
 Chế độ cụm & GKE Standard Zonal (\texttt{asia-southeast1-a}), tên cụm \texttt{vleague-gke-standard}, 2 worker nodes \texttt{e2-standard-2} (Private Nodes, Shielded Nodes, \texttt{GKE\_METADATA}). \\
-Mạng và bảo mật cụm & Custom VPC \texttt{vleague-vpc} (Cloud NAT cho outbound), Dataplane V2 (\texttt{ADVANCED\_DATAPATH} -- CIS 4.3.1/4.3.2), Workload Identity Federation (\texttt{<PROJECT\_ID>.svc.id.goog} -- CIS 4.4.2), \texttt{master\_authorized\_networks\_config} cấm \texttt{0.0.0.0/0}. \\
+Mạng và bảo mật cụm & Custom VPC \texttt{vleague-vpc} (Cloud NAT cho outbound), Dataplane V2 (\texttt{ADVANCED\_DATAPATH} -- CIS 4.3.1/4.3.2), Workload Identity Federation (\texttt{cis-gke-vleague-lab.svc.id.goog} -- CIS 4.4.2), \texttt{master\_authorized\_networks\_config} chỉ cho phép IP quản trị (cấm \texttt{0.0.0.0/0}), kết hợp GKE DNS-based endpoint (\texttt{allow\_external\_traffic = true}, kiểm soát qua IAM + RBAC cho Remote Audit). \\
 Lưu trữ và mã hóa & Cloud KMS KeyRing \texttt{vleague-cmek-ring} / CryptoKey \texttt{vleague-pd-cmek}, \texttt{StorageClass pd-cmek} (\texttt{pd.csi.storage.gke.io}, \texttt{WaitForFirstConsumer} -- CIS 5.9.1). \\
 Quản lý ảnh container & Artifact Registry \texttt{vleague-images} tại \texttt{asia-southeast1} bật \texttt{containerscanning.googleapis.com} (\texttt{SCANNING\_ACTIVE} -- CIS 5.1.1). \\
 Quản lý bí mật & Google Cloud Secret Manager đồng bộ vào namespace \texttt{vleague} thông qua \texttt{sa-eso-vleague} và External Secrets Operator (CIS 4.4.2). \\
-Danh tính CI/CD (OIDC) & Tách biệt hai danh tính không khóa tĩnh: \texttt{sa-ci-builder} (chỉ ghi repo \texttt{vleague-images}) và \texttt{sa-cis-auditor} (5 vai trò đọc metadata GCP, không đọc Secret, không ghi). \\
+Danh tính CI/CD (OIDC) & Tách biệt hai danh tính không khóa tĩnh (khóa OIDC vào \texttt{refs/heads/main}): \texttt{sa-ci-builder} (chỉ ghi repo \texttt{vleague-images}) và \texttt{sa-cis-auditor} (5 vai trò đọc metadata GCP, \texttt{roles/secretmanager.viewer} trên đúng 4 secret VLeague và Kubernetes RBAC chỉ đọc tại \texttt{k8s/ci-rbac/}; không đọc giá trị Secret, không ghi). \\
 Tên miền và TLS & \texttt{https://tnvhoang.id.vn} cấu hình Cloudflare SSL/TLS \textbf{Full (Strict)} kết cuối tại Traefik bằng Cloudflare Origin Certificate. \\
-Mã nguồn và Image Digest & Nhánh \texttt{feat/gke-prod-dockerfiles}, commit \texttt{94a2bb7a41d6d5fcb160f9ef14d2aa267184af52}; FE/BE digest: \emph{[Chờ bổ sung sau khi chạy \texttt{build-push-vleague.yml}]}. \\
+Mã nguồn và Image Digest & Nhánh \texttt{feat/gke-prod-dockerfiles}, commit \texttt{94a2bb7a41d6d5fcb160f9ef14d2aa267184af52} (build qua \texttt{build-push-vleague.yml}, run \texttt{48339149531}); \texttt{web@sha256:b0f52a62...3757dd} và \texttt{api@sha256:3775366a...70f36475}. \\
 \end{longtable}
 
 \section{Triển khai ứng dụng VLeague theo kiến trúc 4 tầng}
@@ -129,10 +129,10 @@ Mọi luồng khác & Mọi Pod trong \texttt{vleague} & \textbf{DENY ALL} & B�
 \endhead
 \bottomrule
 \endfoot
-Truy cập FE qua \texttt{https://tnvhoang.id.vn} (TLS Full Strict) & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
-Healthcheck \texttt{/api/health/ready} (kết nối PostgreSQL) & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
-Đăng nhập tài khoản thử nghiệm và gọi \texttt{/api} đọc/ghi DB & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
-Job Prisma migration hoàn tất và CNPG ở trạng thái Healthy & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
+Truy cập FE qua \texttt{https://tnvhoang.id.vn} (TLS Full Strict) & Đạt (\texttt{HTTP 200}) & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
+Healthcheck \texttt{/api/health/ready} (kết nối PostgreSQL) & Đạt (\texttt{db: up}) & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
+Đăng nhập tài khoản thử nghiệm và gọi \texttt{/api} đọc/ghi DB & Đạt & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
+Job Prisma migration hoàn tất và CNPG ở trạng thái Healthy & Đạt (\texttt{1/1}) & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
 Chặn Pod \texttt{netpol-probe} ngoài phạm vi allow (cổng 5432) & \emph{N/A} & \emph{N/A} & \emph{N/A} & \emph{Chờ đo} \\
 \end{longtable}
 

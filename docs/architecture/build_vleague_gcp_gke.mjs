@@ -8,14 +8,14 @@ const d = new Diagram("network");
 const GBLUE = "#4285F4";
 
 // 1. External Edge & CI/CD row
-const edgeRow = phantom("edge_row", "", { dir: "row", gap: 36, align: "center" }, [
+const edgeRow = phantom("edge_row", "", { dir: "row", gap: 240, align: "center" }, [
   grid("clients_edge", null, "Truy cập người dùng & Edge TLS", { cols: 2, gap: 24, pad: 12, stroke: "#1B3139" }, [
     icon("users", "users", "Trình duyệt\n(HTTPS)"),
     icon("cf", "cloudflare", "Cloudflare Edge\ntnvhoang.id.vn · Full Strict"),
   ]),
   grid("cicd_edge", null, "CI/CD & Kiểm toán từ xa (OIDC — Không khóa tĩnh)", { cols: 2, gap: 24, pad: 12, stroke: "#545B64" }, [
     icon("gh_build", "github", "GitHub Actions\nbuild-push-vleague.yml"),
-    icon("gh_audit", "github", "GitHub Actions\nremote-audit.yml"),
+    icon("gh_audit", "github", "GitHub Actions (ubuntu-latest)\nremote-audit.yml · --dns-endpoint"),
   ]),
 ]);
 
@@ -54,21 +54,17 @@ const gkeCluster = frame(
 );
 
 // 3. GCP Network Hierarchy (100% textbook accurate):
-//    - Subnet vleague-subnet holds GKE Standard + Optional Runner VM
-//    - Cloud Router & Cloud NAT sit at Region level (OUTSIDE Subnet, inside Region asia-southeast1)
+//    - Subnet vleague-subnet holds GKE Standard Private Nodes
+//    - Control Plane DNS-based Endpoint (IAM + RBAC) + Cloud Router/NAT sit outside Subnet
 const subnetBox = frame(
   "subnet",
   "Subnet: vleague-subnet (10.10.0.0/20 · Pods 10.20.0.0/16 · Svcs 10.30.0.0/20 · Private Google Access ON)",
   { dir: "row", gap: 22, stroke: "#B0C7EE" },
-  [
-    gkeCluster,
-    grid("runner_box", null, "Optional CI Runner", { cols: 1, gap: 14, pad: 12, stroke: "#7A869A" }, [
-      icon("runner", "gcp_compute_engine", "Runner VM (Optional)\nIAP SSH · --internal-ip"),
-    ]),
-  ],
+  [gkeCluster],
 );
 
-const regEgress = grid("reg_egress", null, "Regional Egress (asia-southeast1)", { cols: 1, gap: 22, pad: 12, stroke: "#5A6B7B" }, [
+const cpAndEgress = grid("reg_egress", null, "Control Plane Access & Regional Egress", { cols: 1, gap: 20, pad: 12, stroke: "#5A6B7B" }, [
+  icon("dns_ep", "gcp_cloud_dns", "GKE DNS Endpoint\n*.gke.goog · IAM + RBAC"),
   icon("router", "gcp_cloud_router", "Cloud Router\nvleague-vpc-router"),
   icon("nat", "gcp_cloud_nat", "Cloud NAT\nPrivate Nodes Egress"),
 ]);
@@ -77,7 +73,7 @@ const vpc = frame(
   "vpc",
   "VPC (Global): vleague-vpc · Region: asia-southeast1",
   { dir: "row", gap: 22, stroke: GBLUE, cornerIcon: "gcp_virtual_private_cloud" },
-  [subnetBox, regEgress],
+  [subnetBox, cpAndEgress],
 );
 
 // 4. Managed GCP services outside VPC — ordered to align vertically with GKE consumers:
@@ -96,7 +92,7 @@ const managed = grid(
   ],
 );
 
-const project = frame("proj", "GCP Project — CIS GKE Security Audit (Terraform: bootstrap / shared / standard)", { dir: "col", gap: 28, stroke: "#333333", cornerIcon: "gcp_project" }, [
+const project = frame("proj", "GCP Project: cis-gke-vleague-lab (Terraform: bootstrap / shared / standard)", { dir: "col", gap: 28, stroke: "#333333", cornerIcon: "gcp_project" }, [
   vpc,
   managed,
 ]);
@@ -107,7 +103,7 @@ d.title("Kiến trúc Tổng thể Hạ tầng GCP & Ứng dụng VLeague 4 Tầ
 
 // Primary data flows (crisp SOLID lines)
 d.link("users", "cf", "HTTPS");
-d.link("cf", "traefik", "Origin TLS :443", { route: { es: "B", en: "T" } });
+d.link("cf", "traefik", "Origin TLS :443", { dir: "TB" });
 d.link("traefik", "app_pods", "/ & /api :8080");
 d.link("api", "pg", "SQL :5432");
 d.link("mig", "pg", "Migrate");
@@ -117,8 +113,9 @@ d.link("eso", "sm", "ESO GKE WIF", { dash: true });
 d.link("pg", "kms", "CMEK pd-cmek", { dash: true });
 d.link("gke", "ar", "Pull @sha256", { dash: true });
 d.link("cicd_edge", "wif", "OIDC Token", { dash: true });
+d.link("gh_audit", "dns_ep", "IAM + RBAC", { dash: true });
 d.link("wif", "ar", "Push digest", { dash: true });
-d.link("subnet", "reg_egress", "Egress NAT", { dash: true });
+d.link("subnet", "nat", "Egress NAT", { dash: true });
 
 const res = d.validate();
 console.log("VALIDATE:", JSON.stringify({ ok: res.ok, errors: res.errors, warnings: res.warnings, advice: res.audit.advice }));

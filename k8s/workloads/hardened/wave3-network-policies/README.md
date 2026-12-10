@@ -6,7 +6,7 @@ Tài liệu này là hợp đồng bàn giao giữa Thắng và Hoàng trước 
 
 | File Policy | Nguồn (Source) | Đích (Destination) | Giao thức / Cổng | Lý do nghiệp vụ |
 |---|---|---|---|---|
-| `allow-dns-egress.yaml` | Mọi Pod trong `vleague` | `kube-system` (`k8s-app=kube-dns`) | UDP/TCP `53` | Phân giải DNS nội bộ (`vleague-postgres-rw`, services) |
+| `allow-dns-egress.yaml` | Mọi Pod trong `vleague` | `kube-system` (`k8s-app in (kube-dns, node-local-dns)`) | UDP/TCP `53` | Phân giải DNS nội bộ (`vleague-postgres-rw`, services) |
 | `allow-traefik-ingress.yaml` | Namespace `traefik` | `vleague-web`, `vleague-api` | TCP `8080` | Traefik chuyển tiếp lưu lượng HTTPS đã giải mã từ Cloudflare |
 | `allow-api-to-postgres.yaml` | `vleague-api`, `vleague-migration` | `cnpg.io/cluster=vleague-postgres` | TCP `5432` | Backend & Migration Job đọc/ghi PostgreSQL nội bộ |
 | `allow-cnpg-operator-and-api.yaml` | Namespace `cnpg-system` | `cnpg.io/cluster=vleague-postgres` | TCP `8000`, `5432` | CNPG Operator giám sát và quản trị instance manager |
