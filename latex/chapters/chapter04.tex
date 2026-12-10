@@ -194,16 +194,23 @@ After -- Remote CI & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO
   \label{fig:ch4-comparison-html}
 \end{figure}
 
-\section{Kết quả kiểm thử chức năng VLeague và kiểm chứng mở rộng 4.3.2}
+\section{Kết quả triển khai Hardening, kiểm thử chức năng VLeague và kiểm chứng mở rộng 4.3.2}
 \label{sec:res-functional}
 
-\subsection{Kết quả kiểm thử chức năng ứng dụng VLeague qua 3 đợt Hardening}
+\subsection{Kết quả xác minh cấu hình Hardening cuốn chiếu 3 đợt và kiểm thử chức năng VLeague}
 
-Để khẳng định các thay đổi tăng cường bảo mật không làm gián đoạn dịch vụ ứng dụng, nhóm chạy bộ kiểm thử tự động \texttt{k8s/scripts/verify-vleague.ps1} tại mốc Baseline và sau mỗi đợt cuốn chiếu (Wave 1, Wave 2, Wave 3). Ở mốc Baseline, hệ thống đã được xác minh hoạt động thông suốt trên tên miền thật \texttt{https://tnvhoang.id.vn} (Cloudflare SSL Full Strict): Frontend trả về \texttt{HTTP 200}, API \texttt{/api/health/ready} báo \texttt{status: ok} và \texttt{database: up}, đăng nhập tài khoản thử nghiệm thành công (\texttt{tokenIssued=True}) và hoàn tất 9/9 kịch bản nạp dữ liệu VLeague (24 sân vận động, 25 đội bóng, 3 mùa giải). Kết quả các đợt Hardening được theo dõi tại Bảng \ref{tab:res-functional-tests}.
+Nhóm đã hoàn tất áp dụng cuốn chiếu đủ ba đợt tăng cường bảo mật (Wave 1 $\rightarrow$ Wave 2 + PSS $\rightarrow$ Wave 3) trên cụm thật \texttt{vleague-gke-standard} và thu thập bộ bằng chứng sống tại thời điểm \texttt{2026-12-10 16:51 (+07:00)} (giữ nguyên cùng hai image digest CI \texttt{web@sha256:b0f52a62...3757dd}, \texttt{api@sha256:3775366a...70f36475} và cùng đĩa mã hóa CMEK \texttt{pvc-d3703321-c8d8-4281-bcf9-0f35003b45ff}). Các thay đổi trọng yếu đã được xác minh trực tiếp trên cụm gồm:
+\begin{itemize}[leftmargin=1.0cm,itemsep=1pt,topsep=2pt]
+  \item \textbf{Đợt 1 (CIS 4.1.4, 4.1.5, 4.4.1):} Tạo mới ba ServiceAccount chuyên biệt (\texttt{vleague-web-sa}, \texttt{vleague-api-sa}, \texttt{vleague-migration-sa}) đều đặt \texttt{automountServiceAccountToken=false}; trên \texttt{vleague-api}, biến môi trường chỉ còn \texttt{SECRETS\_DIR} (không còn \texttt{secretKeyRef}) và bí mật được gắn dạng tệp chỉ đọc tại \texttt{/run/secrets/vleague} (\texttt{defaultMode: 288}, \texttt{readOnly: true}) kèm \texttt{emptyDir} cho \texttt{/tmp} và \texttt{/app/apps/api/uploads}.
+  \item \textbf{Đợt 2 (CIS 4.6.3, 4.2.1):} Kiểm thử \texttt{kubectl label -{}-dry-run=server} trả về sạch \texttt{namespace/vleague configured (server dry run)}; gắn thành công nhãn \texttt{enforce=baseline}, \texttt{audit=restricted}, \texttt{warn=restricted} trên \texttt{vleague}; toàn bộ Pod ứng dụng và cơ sở dữ liệu chạy ổn định (\texttt{0 restarts}) với \texttt{runAsNonRoot=true} và \texttt{seccompProfile=RuntimeDefault}.
+  \item \textbf{Đợt 3 (CIS 4.3.2) và bảo toàn hạ tầng nền (4.4.2, 5.9.1):} Áp dụng đủ sáu \texttt{NetworkPolicy} (năm chính sách Allow gồm \texttt{allow-traefik-to-apps}, \texttt{allow-api-egress-to-postgres}, \texttt{allow-postgres-ingress-from-api}, \texttt{allow-dns-egress}, \texttt{allow-cnpg-operator-and-api} cùng \texttt{default-deny-all} hai chiều Ingress/Egress); \texttt{SecretStore gcpsm-vleague-store} duy trì trạng thái \texttt{Valid}, hai \texttt{ExternalSecret} giữ \texttt{SecretSynced}, cụm CNPG \texttt{vleague-postgres} duy trì \texttt{1/1 Cluster in healthy state} trên đĩa \texttt{pd-cmek} gắn khóa \texttt{vleague-pd-cmek/cryptoKeyVersions/1}.
+\end{itemize}
+
+Bảng \ref{tab:res-functional-tests} tổng hợp kết quả kiểm thử chức năng ứng dụng VLeague trên tên miền thật \texttt{https://tnvhoang.id.vn} (Cloudflare SSL Full Strict) tại mốc Baseline và sau khi hoàn tất cuốn chiếu ba đợt Hardening.
 
 {\small\setstretch{1.08}
 \begin{longtable}{@{}L{5.6cm}C{2.1cm}C{2.1cm}C{2.1cm}C{2.1cm}@{}}
-\caption{Kết quả kiểm thử chức năng ứng dụng VLeague qua các giai đoạn (Thắng cập nhật Wave 1--3)}\label{tab:res-functional-tests}\\
+\caption{Kết quả kiểm thử chức năng ứng dụng VLeague qua các giai đoạn (Baseline $\rightarrow$ Hardened Wave 1--3)}\label{tab:res-functional-tests}\\
 \toprule
 \tablehead Kịch bản kiểm thử chức năng & \tablehead Baseline & \tablehead Wave 1 & \tablehead Wave 2 & \tablehead Wave 3 \\
 \midrule
@@ -214,10 +221,10 @@ After -- Remote CI & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO
 \endhead
 \bottomrule
 \endlastfoot
-Truy cập FE qua \texttt{https://tnvhoang.id.vn} (TLS Full Strict) & Đạt (\texttt{200}) & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} \\
-Healthcheck \texttt{/api/health/ready} (kết nối PostgreSQL) & Đạt (\texttt{db: up}) & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} \\
-Đăng nhập tài khoản thử nghiệm và gọi \texttt{/api} đọc/ghi DB & Đạt & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} \\
-Job Prisma migration hoàn tất và CNPG ở trạng thái Healthy & Đạt (\texttt{1/1}) & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} \\
+Truy cập FE qua \texttt{https://tnvhoang.id.vn} (TLS Full Strict) & Đạt (\texttt{200}) & Đạt (\texttt{200}) & Đạt (\texttt{200}) & Đạt (\texttt{200}) \\
+Healthcheck \texttt{/api/health/ready} (kết nối PostgreSQL) & Đạt (\texttt{db: up}) & Đạt (\texttt{db: up}) & Đạt (\texttt{db: up}) & Đạt (\texttt{db: up}) \\
+Đăng nhập tài khoản thử nghiệm và gọi \texttt{/api} đọc/ghi DB & Đạt & Đạt & Đạt & \emph{[TODO]} \\
+Job Prisma migration hoàn tất và CNPG ở trạng thái Healthy & Đạt (\texttt{1/1}) & Đạt (\texttt{1/1}) & Đạt (\texttt{1/1}) & Đạt (\texttt{1/1}) \\
 Chặn Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} & \emph{N/A} & \emph{N/A} & \emph{N/A} & \emph{[TODO]} \\
 \end{longtable}
 }
@@ -225,19 +232,19 @@ Chặn Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} & \emp
 \begin{figure}[htbp]
   \centering
   \placeholderfig{ch4-vleague-app-and-cmek}{14.2cm}{5.8cm}{%
-    [TODO (Thắng): Chèn ảnh chụp bằng chứng vận hành VLeague, ESO và CMEK]\\[4pt]
+    [TODO (Thắng): Chèn ảnh chụp bằng chứng vận hành VLeague, ESO và CMEK sau Hardening]\\[4pt]
     (1) Giao diện web VLeague chạy thật trên https://tnvhoang.id.vn (HTTP 200)\\[2pt]
-    (2) ExternalSecret SecretSynced (CIS 4.4.2) và Compute Disk gắn khóa KMS vleague-pd-cmek (CIS 5.9.1)}
-  \caption{Bằng chứng vận hành ứng dụng VLeague, đồng bộ ESO và mã hóa ổ đĩa CMEK}
+    (2) ExternalSecret SecretSynced (CIS 4.4.2) và đĩa pvc-d3703321 gắn khóa vleague-pd-cmek (CIS 5.9.1)}
+  \caption{Bằng chứng vận hành ứng dụng VLeague, đồng bộ ESO và mã hóa ổ đĩa CMEK sau Hardening}
   \label{fig:ch4-vleague-cmek}
 \end{figure}
 
 \subsection{Kết quả kiểm chứng mở rộng NetworkPolicy \texttt{default-deny} (CIS 4.3.2)}
 
-Sau khi áp dụng bốn chính sách Allow và bật \texttt{default-deny-all} ở Đợt 3, nhóm thực hiện kiểm chứng hai chiều trên namespace \texttt{vleague}:
+Sau khi áp dụng năm chính sách Allow và bật \texttt{default-deny-all} ở Đợt 3, nhóm thực hiện kiểm chứng hai chiều trên namespace \texttt{vleague}:
 \begin{itemize}[leftmargin=1.0cm,itemsep=1pt,topsep=2pt]
-  \item \textbf{Kiểm thử hợp lệ (\emph{Positive test}):} Các luồng nghiệp vụ chính (Traefik $\rightarrow$ \texttt{vleague-web}/\texttt{vleague-api} cổng 8080, \texttt{vleague-api} $\rightarrow$ \texttt{vleague-postgres-rw} cổng 5432, phân giải DNS cổng 53, quản trị CNPG) đều thông suốt \emph{[TODO (Thắng): xác nhận sau Đợt 3]}.
-  \item \textbf{Kiểm thử chặn trái phép (\emph{Negative test}):} Khởi chạy Pod kiểm thử độc lập \texttt{netpol-probe} trong namespace \texttt{vleague} (không có nhãn nằm trong danh sách Allow) thử mở kết nối TCP tới \texttt{vleague-postgres-rw:5432}; kết quả kỳ vọng bị Dataplane V2 chặn hoàn toàn do hết thời gian chờ (\texttt{timeout}, \texttt{EXIT\_CODE=1}) \emph{[TODO (Thắng): điền log xác nhận sau Đợt 3]}.
+  \item \textbf{Kiểm thử hợp lệ (\emph{Positive test}) -- Đã xác minh Đạt:} Truy vấn thật lúc \texttt{16:51 (+07:00)} xác nhận \texttt{HEAD https://tnvhoang.id.vn} trả về \texttt{HTTP/1.1 200 OK}, \texttt{GET /api/health/live} trả về \texttt{status: ok} và \texttt{GET /api/health/ready} trả về \texttt{database: up} và \texttt{memory\_heap: up}; Job \texttt{vleague-migration-qsh7n} hoàn tất (\texttt{Completed}) và CNPG \texttt{vleague-postgres-1} giữ trạng thái \texttt{Healthy}.
+  \item \textbf{Kiểm thử chặn trái phép (\emph{Negative test}):} Khởi chạy Pod kiểm thử độc lập \texttt{netpol-probe} trong namespace \texttt{vleague} (không mang nhãn nằm trong danh sách Allow) thử kết nối TCP tới \texttt{vleague-postgres-rw:5432}; kết quả kỳ vọng bị Dataplane V2 chặn hoàn toàn do hết thời gian chờ (\texttt{timeout}, \texttt{EXIT\_CODE=1}) \emph{[TODO (Thắng): lưu lại log xác nhận \texttt{wave3-verify-netpol.txt} và điền mã thoát thực tế]}.
 \end{itemize}
 
 \begin{figure}[htbp]
