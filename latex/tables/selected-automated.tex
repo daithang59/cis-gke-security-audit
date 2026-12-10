@@ -2,19 +2,18 @@
 \begin{minipage}{\linewidth}
   \centering
   \captionsetup{hypcap=false}
-  \captionof{table}{Các khuyến nghị Automated thuộc phạm vi đề tài}
+  \captionof{table}{Bốn khuyến nghị Automated thuộc phạm vi đề tài (CIS GKE Standard v2.0.0)}
   \label{tab:selected-automated}
   \small
-  \setstretch{1.1}
-  \begin{tabularx}{\linewidth}{@{}L{2.55cm} >{\raggedright\arraybackslash}X L{2.35cm} L{2.35cm}@{}}
+  \setstretch{1.08}
+  \begin{tabularx}{\linewidth}{@{}L{1.45cm} >{\raggedright\arraybackslash}X C{1.6cm} C{1.8cm}@{}}
     \toprule
-    \tablehead CIS ID (S/A) & \tablehead Khuyến nghị & \tablehead Standard & \tablehead Autopilot \\
+    \tablehead CIS ID & \tablehead Khuyến nghị và nội dung kiểm tra & \tablehead Profile & \tablehead Nguồn \\
     \midrule
-    4.1.4 & \emph{Ensure that default service accounts are not actively used}\newline Rà ServiceAccount mặc định, RBAC và tự động gắn token. & L1~\mbox{\sourcepage{cis-gke-standard-v2}{40}} & L1~\mbox{\sourcepage{cis-gke-autopilot-v2}{26}} \\
-    4.3.2 & \emph{Define default deny NetworkPolicies for each workload namespace}\newline Audit kiểm tra enforcement. Đề tài kiểm tra thêm độ phủ default-deny. & L2~\mbox{\sourcepage{cis-gke-standard-v2}{67}} & Không có mục \\
-    5.1.1 & \emph{Enable Artifact Analysis scanning for Artifact Registry container images}\newline Kiểm tra API và trạng thái quét của kho Docker liên quan. & L2~\mbox{\sourcepage{cis-gke-standard-v2}{95}} & L2~\mbox{\sourcepage{cis-gke-autopilot-v2}{70}} \\
-    5.6.1 / 5.4.1 & \emph{Enable VPC Flow Logs and Intranode Visibility}\newline Kiểm tra Flow Logs của subnet và Intranode Visibility của cụm. & L2~\mbox{\sourcepage{cis-gke-standard-v2}{145}} & L1~\mbox{\sourcepage{cis-gke-autopilot-v2}{88}} \\
-    5.6.3 / 5.4.2 & \emph{Restrict GKE control plane access with authorized networks}\newline Đối chiếu thiết lập mạng được phép với nguồn truy cập đã duyệt. & L2~\mbox{\sourcepage{cis-gke-standard-v2}{151}} & L2~\mbox{\sourcepage{cis-gke-autopilot-v2}{91}} \\
+    4.1.4 & \emph{Ensure that default service accounts are not actively used}\newline Kiểm tra workload dùng ServiceAccount riêng (\texttt{vleague-*-sa}), không gắn quyền và tắt automount trên \texttt{default}. & L1 & \sourcepage{cis-gke-standard-v2}{40} \\
+    4.3.2 & \emph{Define default deny NetworkPolicies for each workload namespace}\newline Audit CIS kiểm tra cơ chế thực thi; đề tài kiểm tra mở rộng độ phủ \texttt{default-deny-all} hai chiều trong \texttt{vleague}. & L2 & \sourcepage{cis-gke-standard-v2}{67} \\
+    4.4.1 & \emph{Prefer using secrets as files over secrets as environment variables}\newline Kiểm tra workload không nạp Secret qua biến môi trường (\texttt{secretKeyRef}), chuyển sang mount tệp chỉ đọc tại \texttt{/run/secrets/vleague}. & L2 & \sourcepage{cis-gke-standard-v2}{72} \\
+    5.1.1 & \emph{Enable Artifact Analysis scanning for Artifact Registry container images}\newline Kiểm tra bật API quét lỗ hổng, trạng thái \texttt{SCANNING\_ACTIVE} của kho \texttt{vleague-images} và ghim image theo digest \texttt{@sha256}. & L2 & \sourcepage{cis-gke-standard-v2}{95} \\
     \bottomrule
   \end{tabularx}
 \end{minipage}

@@ -60,6 +60,8 @@ Thumbs.db
 # Reference CIS Documents & Benchmark PDFs
 *.pdf
 !/report/figures/ch3-*.pdf
+!/latex/figures/ch3-*.pdf
+!/latex/figures/vleague-*.pdf
 
 # XeLaTeX report build artifacts
 latex/build/

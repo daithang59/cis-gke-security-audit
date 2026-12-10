@@ -1,22 +1,25 @@
-\begin{longtable}{@{}L{2.35cm} L{4.9cm} L{7.2cm}@{}}
-\caption{Nguồn dữ liệu và vai trò của công cụ theo khuyến nghị}\label{tab:ch3-rule-map}\\
+\begin{longtable}{@{}L{1.45cm} L{5.1cm} L{7.9cm}@{}}
+\caption{Ánh xạ nguồn dữ liệu và quy tắc xử lý của công cụ \texttt{cis-gke-audit} cho 12 tiêu chí CIS}\label{tab:ch3-rule-map}\\
 \toprule
-\tablehead CIS ID (S/A) & \tablehead Dữ liệu cần đọc & \tablehead Cách xử lý dự kiến \\
+\tablehead CIS ID & \tablehead Dữ liệu cần đọc & \tablehead Quy tắc đánh giá trong công cụ \\
 \midrule
 \endfirsthead
 \toprule
-\tablehead CIS ID (S/A) & \tablehead Dữ liệu cần đọc & \tablehead Cách xử lý dự kiến \\
+\tablehead CIS ID & \tablehead Dữ liệu cần đọc & \tablehead Quy tắc đánh giá trong công cụ \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-4.1.4 / 4.1.4 & Pod, mẫu workload, ServiceAccount và RBAC. & Đối chiếu danh tính, quyền và automount. Chuyển thẩm định khi cần xác nhận nhu cầu API hoặc ngoại lệ. \\
-4.1.5 / 4.1.5 & Pod, ServiceAccount và thông tin gắn volume. & Tính automount hiệu lực và chuyển thẩm định nhu cầu API, quyền và các mount liên quan. \\
-4.2.1 / N/A & Nhãn enforce của namespace và danh sách workload. & Chỉ nạp trên Standard. Cung cấp nhãn và phạm vi để người đánh giá xác nhận. \\
-4.3.1 / 4.3.1 & Datapath và cấu hình NetworkPolicy của cụm. & Trích cấu hình theo từng mode để người đánh giá xác nhận cơ chế thực thi. \\
-4.3.2 / N/A & Cấu hình cụm và NetworkPolicy theo namespace. & Chỉ nạp trên Standard. Ghi riêng kết quả Audit về thực thi và kết quả kiểm tra mở rộng về default-deny. \\
-4.6.3 / 4.6.3 & Cấu hình bảo mật ở mẫu workload, Pod và từng container. & Xác định cấu hình hiệu lực theo mode, rồi chuyển thẩm định ngoại lệ và đặc quyền cần thiết. \\
-5.1.1 / 5.1.1 & Service Usage và cấu hình quét của kho Docker liên quan. & Kiểm tra đồng thời API cấp project và trạng thái quét của từng kho. \\
-5.6.1 / 5.4.1 & Cấu hình cụm GKE và cấu hình subnet. & Đối chiếu hai trường bắt buộc. Xác minh thêm nếu Flow Logs dùng nguồn ngoài Compute API. \\
-5.6.3 / 5.4.2 & Loại endpoint, cấu hình mạng được phép và danh sách CIDR đã duyệt. & Đánh giá điều kiện IP endpoint. Chuyển xác minh với DNS-only hoặc ngoại lệ chưa rõ. \\
+4.1.2 & \texttt{Role}, \texttt{ClusterRole}, \texttt{RoleBinding}, \texttt{ClusterRoleBinding}. & Liệt kê mọi grant đọc/ghi \texttt{secrets}, tách quyền hệ thống khỏi ứng dụng và đối chiếu \texttt{approved\_grants} trong \texttt{policy-context.yaml}. \\
+4.1.4 & \texttt{Pod}, mẫu workload, \texttt{ServiceAccount} và RBAC. & Kiểm tra ứng dụng dùng SA riêng (\texttt{vleague-*-sa}), không gắn quyền lên \texttt{default} và tắt \texttt{automountServiceAccountToken}. \\
+4.1.5 & \texttt{Pod}, \texttt{ServiceAccount} và \texttt{projected} volume. & Tính giá trị automount hiệu lực; yêu cầu tắt với Web/API/Migration và đối chiếu \texttt{approved\_api\_access} với CNPG. \\
+4.2.1 & Nhãn của \texttt{Namespace vleague} và danh sách workload. & Kiểm tra nhãn \texttt{pod-security.kubernetes.io/enforce} đạt \texttt{baseline} hoặc \texttt{restricted}, kèm kiểm chứng \texttt{dry-run}. \\
+4.3.1 & Cấu hình cụm GKE (\texttt{datapathProvider}, add-on). & Xác nhận \texttt{ADVANCED\_DATAPATH} (Dataplane V2) hoặc nhánh Calico hợp lệ. \\
+4.3.2 & Cấu hình cụm GKE và \texttt{NetworkPolicy} trong \texttt{vleague}. & Ghi tách bạch kết quả Audit CIS về thực thi và kiểm tra mở rộng \texttt{default-deny-all} hai chiều (Ingress \& Egress). \\
+4.4.1 & \texttt{env}/\texttt{envFrom} và \texttt{volumes} của Pod/workload. & Phát hiện \texttt{secretKeyRef} hoặc \texttt{secretRef} trong biến môi trường (\texttt{FAIL}); xác nhận mount tệp chỉ đọc tại \texttt{/run/secrets/vleague}. \\
+4.4.2 & \texttt{SecretStore}, \texttt{ExternalSecret}, KSA annotation, metadata Secret Manager. & Xác minh chuỗi WIF (\texttt{sa-eso-vleague}) $\rightarrow$ ESO \texttt{SecretSynced} $\rightarrow$ 4 secret VLeague trên Secret Manager và chữ ký xác nhận. \\
+4.6.3 & \texttt{securityContext} cấp Pod và container (thường, init, ephemeral). & Kiểm tra \texttt{runAsNonRoot}, \texttt{allowPrivilegeEscalation=false}, \texttt{capabilities.drop: [ALL]}, \texttt{seccompProfile: RuntimeDefault} và \texttt{readOnlyRootFilesystem}. \\
+4.6.4 & Tài nguyên trong namespace \texttt{default} và \texttt{vleague}. & Xác nhận namespace \texttt{default} không chứa workload VLeague và đối chiếu xác nhận quản trị namespace. \\
+5.1.1 & Service Usage API, Artifact Registry \texttt{vleague-images}, image Pod. & Kiểm tra bật \texttt{containerscanning.googleapis.com}, trạng thái \texttt{SCANNING\_ACTIVE} và ghim digest \texttt{@sha256} cho image VLeague. \\
+5.9.1 & \texttt{CNPG Cluster}, \texttt{PVC}, \texttt{PV}, \texttt{StorageClass pd-cmek}, Compute Disk. & Truy vết chuỗi \texttt{PVC} $\rightarrow$ \texttt{pd-cmek} $\rightarrow$ \texttt{kmsKeyName} khớp khóa Cloud KMS \texttt{vleague-pd-cmek}. \\
 \end{longtable}

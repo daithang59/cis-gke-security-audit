@@ -1,19 +1,22 @@
-\resizebox{0.98\textwidth}{!}{%
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  node distance=4mm and 5mm,
   every node/.style={font=\scriptsize,align=center},
-  box/.style={draw=reportblue,rounded corners=4pt,fill=reportlight,text width=2.8cm,minimum height=13mm},
+  box/.style={draw=reportblue,rounded corners=4pt,fill=reportlight,text width=3.2cm,minimum height=28mm,inner sep=4pt},
   arrow/.style={-{Latex[length=1.8mm]},thick,draw=reportblue}
 ]
-  \node[box] (trigger) {1. Chọn mục tiêu\\và kích hoạt\\workflow audit};
-  \node[box,right=of trigger] (auth) {2. Xác thực WIF/OIDC\\(Keyless, đổi lấy\\STS token tạm)};
-  \node[box,right=of auth] (api) {3. Kết nối API\\Quyền chỉ đọc\\(GCP \& K8s)};
-  \node[box,right=of api] (engine) {4. Chạy kịch bản\\Python CIS Engine\\(Matrix nhiều cụm)};
-  \node[box,right=of engine] (output) {5. Tổng hợp\\artifacts và lỗi\\vào Job Summary};
+  \node[box] (trigger) {\textbf{1. Kích hoạt Workflow}\\[2pt]\texttt{GitHub Actions} (\texttt{remote-audit.yml}); chọn mục tiêu, mốc đo \& \texttt{policy-context.yaml}};
 
-  \draw[arrow] (trigger) -- (auth);
-  \draw[arrow] (auth) -- (api);
-  \draw[arrow] (api) -- (engine);
-  \draw[arrow] (engine) -- (output);
+  \node[box,anchor=west] (auth) at ([xshift=4.5mm]trigger.east) {\textbf{2. Xác thực Keyless}\\[2pt]\texttt{GitHub OIDC} $\rightarrow$ \texttt{GCP WIF}; mạo danh \texttt{sa-cis-auditor} khóa chặt vào \texttt{refs/heads/main}};
+
+  \node[box,anchor=west] (api) at ([xshift=4.5mm]auth.east) {\textbf{3. Kết nối chỉ đọc}\\[2pt]5 vai trò đọc GCP, \texttt{secretmanager.viewer} \& \texttt{k8s/ci-rbac} qua GKE DNS endpoint};
+
+  \node[box,anchor=west] (engine) at ([xshift=4.5mm]api.east) {\textbf{4. Chạy Audit theo Matrix}\\[2pt]\texttt{cis-gke-audit} (\texttt{fail-fast: false}); xác minh RBAC rồi chạy đủ 12 rule CIS};
+
+  \node[box,anchor=west] (output) at ([xshift=4.5mm]engine.east) {\textbf{5. Tổng hợp kết quả}\\[2pt]\texttt{Aggregate Job} gom \texttt{report.json}/\texttt{html}, kiểm tra lỗi \& xuất \texttt{Job Summary}};
+
+  \draw[arrow] (trigger.east) -- (auth.west);
+  \draw[arrow] (auth.east) -- (api.west);
+  \draw[arrow] (api.east) -- (engine.west);
+  \draw[arrow] (engine.east) -- (output.west);
 \end{tikzpicture}%
 }
