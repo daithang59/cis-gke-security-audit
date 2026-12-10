@@ -1,0 +1,24 @@
+============================================================
+ KIỂM THỬ VẬN HÀNH & BẢO MẬT VLEAGUE — GIAI ĐOẠN: WAVE3
+============================================================
+[PASS] HTTPS Frontend (https://tnvhoang.id.vn) — HTTP 200
+[PASS] API Liveness (/api/health/live) — HTTP 200
+[PASS] API Readiness + DB (/api/health/ready) — HTTP 200
+[PASS] Deployment/vleague-web — readyReplicas=1
+[PASS] Deployment/vleague-api — readyReplicas=1
+[PASS] ExternalSecrets Sync (CIS 4.4.2) — vleague-api-secrets-sync=SecretSynced vleague-pg-app-secret-sync=SecretSynced
+[PASS] CNPG Cluster vleague-postgres — Cluster in healthy state
+[PASS] PostgreSQL Service Isolation — type=ClusterIP, không có External IP
+[PASS] CMEK Compute Disk (CIS 5.9.1) — pvc-d3703321-c8d8-4281-bcf9-0f35003b45ff -> projects/cis-gke-vleague-lab/locations/asia-southeast1/keyRings/vleague-cmek-ring/cryptoKeys/vleague-pd-cmek/cryptoKeyVersions/1
+[PASS] Dedicated ServiceAccounts (CIS 4.1.4) — web=vleague-web-sa, api=vleague-api-sa
+[PASS] No Mounted SA Token (vleague-web - CIS 4.1.5) — /var/run/secrets/kubernetes.io/serviceaccount không tồn tại
+[PASS] No Mounted SA Token (vleague-api - CIS 4.1.5) — /var/run/secrets/kubernetes.io/serviceaccount không tồn tại
+[PASS] File-Mounted Secrets Only (CIS 4.4.1) — env sạch secret và /run/secrets/vleague/DATABASE_URL đọc được
+[PASS] Pod Security Admission Label (CIS 4.2.1) — enforce=baseline
+[PASS] Hardened SecurityContext (vleague-web - CIS 4.6.3) — runAsNonRoot=true, allowPrivilegeEscalation=false, drop=ALL
+[PASS] Hardened SecurityContext (vleague-api - CIS 4.6.3) — runAsNonRoot=true, allowPrivilegeEscalation=false, drop=ALL
+[PASS] NetworkPolicy default-deny-all (CIS 4.3.2) — policyTypes=Ingress Egress
+==> Đang chạy Negative Traffic Test (netpol-probe -> vleague-postgres-rw:5432)...
+[PASS] Negative NetworkPolicy Probe (CIS 4.3.2) — Pod ngoài chính sách bị chặn chạm PostgreSQL 5432 (EXIT_CODE=1)
+
+=== TỔNG KẾT: PASS=18 | FAIL=0 | WARN=0 ===

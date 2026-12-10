@@ -1,0 +1,37 @@
+=== StorageClass pd-cmek ===
+allowVolumeExpansion: true
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"allowVolumeExpansion":true,"apiVersion":"storage.k8s.io/v1","kind":"StorageClass","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"vleague","cis-control":"5.9.1"},"name":"pd-cmek"},"parameters":{"disk-encryption-kms-key":"projects/cis-gke-vleague-lab/locations/asia-southeast1/keyRings/vleague-cmek-ring/cryptoKeys/vleague-pd-cmek","type":"pd-balanced"},"provisioner":"pd.csi.storage.gke.io","reclaimPolicy":"Delete","volumeBindingMode":"WaitForFirstConsumer"}
+  creationTimestamp: "2026-12-08T01:23:55Z"
+  labels:
+    app.kubernetes.io/part-of: vleague
+    cis-control: 5.9.1
+  name: pd-cmek
+  resourceVersion: "1796693035602207020"
+  uid: b6c33a13-4741-4db0-88c8-83025c3af9f4
+parameters:
+  disk-encryption-kms-key: projects/cis-gke-vleague-lab/locations/asia-southeast1/keyRings/vleague-cmek-ring/cryptoKeys/vleague-pd-cmek
+  type: pd-balanced
+provisioner: pd.csi.storage.gke.io
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+
+=== PVC & PV (vleague) ===
+NAME                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE    VOLUMEMODE
+vleague-postgres-1   Bound    pvc-d3703321-c8d8-4281-bcf9-0f35003b45ff   10Gi       RWO            pd-cmek        <unset>                 2d8h   Filesystem
+
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                        STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE    VOLUMEMODE
+pvc-d3703321-c8d8-4281-bcf9-0f35003b45ff   10Gi       RWO            Delete           Bound    vleague/vleague-postgres-1   pd-cmek        <unset>                          2d8h   Filesystem
+
+=== GCE Persistent Disk KMS Key ===
+diskEncryptionKey:
+  kmsKeyName: projects/cis-gke-vleague-lab/locations/asia-southeast1/keyRings/vleague-cmek-ring/cryptoKeys/vleague-pd-cmek/cryptoKeyVersions/1
+name: pvc-d3703321-c8d8-4281-bcf9-0f35003b45ff
+sizeGb: '10'
+status: READY
+type: https://www.googleapis.com/compute/v1/projects/cis-gke-vleague-lab/zones/asia-southeast1-a/diskTypes/pd-balanced
+zone: https://www.googleapis.com/compute/v1/projects/cis-gke-vleague-lab/zones/asia-southeast1-a

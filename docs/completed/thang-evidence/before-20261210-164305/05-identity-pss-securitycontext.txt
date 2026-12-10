@@ -1,0 +1,66 @@
+=== Namespace Labels ===
+NAME      STATUS   AGE    LABELS
+vleague   Active   2d8h   app.kubernetes.io/part-of=vleague,cis-control=4.6.4,kubernetes.io/metadata.name=vleague
+
+=== ServiceAccounts ===
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: ServiceAccount
+  metadata:
+    creationTimestamp: "2026-12-08T01:28:06Z"
+    name: default
+    namespace: vleague
+    resourceVersion: "1796693286214143016"
+    uid: cd43df07-e747-4f8e-ac3c-6f55d9051a1f
+- apiVersion: v1
+  automountServiceAccountToken: false
+  kind: ServiceAccount
+  metadata:
+    annotations:
+      iam.gke.io/gcp-service-account: sa-eso-vleague@cis-gke-vleague-lab.iam.gserviceaccount.com
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","automountServiceAccountToken":false,"kind":"ServiceAccount","metadata":{"annotations":{"iam.gke.io/gcp-service-account":"sa-eso-vleague@cis-gke-vleague-lab.iam.gserviceaccount.com"},"labels":{"app.kubernetes.io/component":"secrets-sync","app.kubernetes.io/part-of":"vleague"},"name":"vleague-eso-sa","namespace":"vleague"}}
+    creationTimestamp: "2026-12-08T01:28:06Z"
+    labels:
+      app.kubernetes.io/component: secrets-sync
+      app.kubernetes.io/part-of: vleague
+    name: vleague-eso-sa
+    namespace: vleague
+    resourceVersion: "1796693286737839002"
+    uid: ed0060b6-d8d7-4bc6-8158-cafb0a268fc9
+- apiVersion: v1
+  kind: ServiceAccount
+  metadata:
+    annotations:
+      cnpg.io/managedSecrets: '[]'
+      cnpg.io/operatorVersion: 1.30.2
+    creationTimestamp: "2026-12-08T01:28:16Z"
+    labels:
+      app.kubernetes.io/managed-by: cloudnative-pg
+      cnpg.io/cluster: vleague-postgres
+    name: vleague-postgres
+    namespace: vleague
+    ownerReferences:
+    - apiVersion: postgresql.cnpg.io/v1
+      controller: true
+      kind: Cluster
+      name: vleague-postgres
+      uid: 341df3f8-d636-4ded-b954-0a405b44d5f7
+    resourceVersion: "1796693296608527002"
+    uid: 35aff00e-82d0-42c5-a019-ce5cd81ec5d6
+kind: List
+metadata:
+  resourceVersion: ""
+
+=== Pods Overview ===
+NAME                           READY   STATUS    RESTARTS   AGE     IP           NODE                                                  NOMINATED NODE   READINESS GATES
+vleague-api-66cfc9494f-wr6bk   1/1     Running   0          16h     10.20.0.3    gke-vleague-gke-standard-vleague-pool-7e1fc3ab-zhdn   <none>           <none>
+vleague-postgres-1             1/1     Running   0          3h12m   10.20.1.4    gke-vleague-gke-standard-vleague-pool-7e1fc3ab-12cn   <none>           <none>
+vleague-web-76fcb8666c-qfjdj   1/1     Running   0          16h     10.20.0.12   gke-vleague-gke-standard-vleague-pool-7e1fc3ab-zhdn   <none>           <none>
+
+=== Effective Pod Security & ServiceAccount Fields ===
+NAME                           SA                 AUTOMOUNT   POD_NONROOT   POD_SECCOMP
+vleague-api-66cfc9494f-wr6bk   default            <none>      <none>        <none>
+vleague-postgres-1             vleague-postgres   <none>      true          RuntimeDefault
+vleague-web-76fcb8666c-qfjdj   default            <none>      <none>        <none>

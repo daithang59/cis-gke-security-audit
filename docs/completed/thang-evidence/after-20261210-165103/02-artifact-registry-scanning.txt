@@ -1,0 +1,16 @@
+=== Enabled Container Scanning API ===
+NAME                              TITLE
+containerscanning.googleapis.com  Container Scanning API
+
+=== Artifact Registry Images (vleague-images) ===
+Listing items under project cis-gke-vleague-lab, location asia-southeast1, repository vleague-images.
+
+IMAGE                                                                  DIGEST                                                                   TAGS                        CREATE_TIME          UPDATE_TIME          SIZE
+asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/api  sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475  ci-48339149531,sha-94a2bb7  2026-12-09T22:42:39  2026-12-09T22:42:42  254660220
+asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/api  sha256:64fda981511e4416b2b0f69372b267330436b7dbd12d4dff085d5b7cae403223                              2026-12-08T08:54:19  2026-12-09T22:42:39  None
+asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/api  sha256:b5abfe11f2dd19754de8b0b4ebe194aa6a9adc79419d8c1872d441c1899a8d9b                              2026-12-08T08:54:19  2026-12-08T08:54:19  1775
+asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/api  sha256:bbc209e16bb2d147a0406842828b73504ad636005ee4bed383f1c8282f9ed73e                              2026-12-08T08:54:19  2026-12-08T08:54:19  254687898
+asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/web  sha256:6153c5106d8d365b9d1f19229f2e2406481bff3f3f22188c095ec9cdd018a219                              2026-12-08T08:52:29  2026-12-09T22:41:01  None
+asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/web  sha256:b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd  ci-48339149531,sha-94a2bb7  2026-12-09T22:41:01  2026-12-09T22:41:04  27270722
+asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/web  sha256:da0b4824c138dc5d3b52a0e33b1ee273bfd13374f2858fed3820b29e7d11cbed                              2026-12-08T08:52:29  2026-12-08T08:52:29  1946
+asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/web  sha256:e9373f08056e78971859b5f7f20e71f8088849e13fa5d11b30b111fdfb87548a                              2026-12-08T08:52:29  2026-12-08T08:52:29  27270071
