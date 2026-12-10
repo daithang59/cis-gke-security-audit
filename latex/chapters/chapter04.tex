@@ -1,165 +1,203 @@
 % ==========================================================================
-% Chương 4 — Thực nghiệm và kết quả
-% Phạm vi chốt: GKE Standard + ứng dụng fullstack VLeague (tnvhoang.id.vn)
-% đối chiếu 12 tiêu chí CIS GKE Standard Benchmark v2.0.0 theo 3 phương pháp
-% (Manual, Local Python CLI, Remote GitHub Actions OIDC/WIF).
-%
-% LƯU Ý TÍNH TRUNG THỰC:
-% - Các bảng và hình dưới đây hiện là khung cấu trúc kỹ thuật đã khóa thiết kế.
-% - Mọi số liệu, trạng thái PASS/FAIL/REVIEW/ERROR, image digest và ảnh chụp
-%   thực tế CHỈ được điền sau khi chạy trên cụm GKE lab thật (Ngày 4–6).
-% - Báo cáo tách bạch 3 nhóm kết quả: (1) Tuân thủ CIS chuẩn, (2) Kiểm chứng
-%   mở rộng 4.3.2, và (3) Kiểm thử chức năng vận hành ứng dụng VLeague.
+% Chương 4 — Kết quả
+% Đúng khung giảng viên:
+% 4.1 Bảng tổng hợp toàn bộ 53 tiêu chí CIS GKE Standard Benchmark v2.0.0
+%     (Mục || Phân loại Manual/Auto || Kết quả || Ghi chú)
+% 4.2 Kết quả đối chiếu 12 tiêu chí trong phạm vi: Before -> After
+% 4.3 Kết quả kiểm thử chức năng VLeague & kiểm chứng mở rộng 4.3.2
+% 4.4 Kết quả Remote Audit (GitHub Actions OIDC/WIF) & ca kiểm thử ERROR
 % ==========================================================================
-\chapter{Thực nghiệm và kết quả}
-\label{chap:experiments}
+\chapter{Kết quả}
+\label{chap:results}
 
-\section{Môi trường thực nghiệm và hạ tầng triển khai}
-\label{sec:exp-environment}
+\section{Tổng hợp toàn bộ tiêu chí CIS GKE Standard Benchmark v2.0.0}
+\label{sec:res-all-controls}
 
-Toàn bộ hạ tầng thực nghiệm được khởi tạo lặp lại bằng Terraform theo ba root modules tách biệt (\texttt{terraform/bootstrap}, \texttt{terraform/shared}, \texttt{terraform/standard}) trên Google Cloud Platform, kết hợp ứng dụng fullstack VLeague từ kho nguồn \texttt{daithang-organization/SE104\_VLEAGUE}. Để giữ tính công bằng khi đối chiếu trước và sau tăng cường bảo mật (\emph{Before} $\rightarrow$ \emph{After}), nhóm ghim cố định mã commit nguồn, hai image digest bất biến và bộ dữ liệu lab tổng hợp xuyên suốt phiên đo.
+CIS GKE Standard Benchmark v2.0.0 có tổng cộng \textbf{53 khuyến nghị} thuộc ba nhóm do người vận hành kiểm soát (Mục 3: Worker Nodes -- 4 mục; Mục 4: Policies -- 19 mục; Mục 5: Managed Services -- 30 mục; Mục 1 và 2 về Control Plane do Google quản lý nên không có mục kiểm tra người dùng)~\mbox{\sourcepage{cis-gke-standard-v2}{2--4}}. Bảng \ref{tab:res-all-cis} thống kê toàn bộ 53 tiêu chí, phân rõ khuyến nghị \emph{Manual} hay \emph{Automated}, khả năng thực hiện trong phạm vi đồ án, trạng thái thực nghiệm đã đo ở cả hai mốc \emph{Before} (Baseline) và \emph{After} (Hardened) cùng ghi chú chi tiết.
 
-\begin{longtable}{@{}L{4.4cm}L{10.6cm}@{}}
-\caption{Thông số cố định của môi trường thực nghiệm GKE Standard và VLeague}
-\label{tab:exp-environment}\\
+{\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}L{4.8cm} C{1.95cm} L{2.85cm} L{4.8cm}@{}}
+\caption{Tổng hợp toàn bộ 53 tiêu chí của CIS GKE Standard Benchmark v2.0.0}\label{tab:res-all-cis}\\
 \toprule
-\tablehead Thành phần & \tablehead Cấu hình triển khai \\
+\tablehead Mục (CIS ID \& Nội dung) & \tablehead Loại CIS & \tablehead Kết quả & \tablehead Ghi chú \\
 \midrule
 \endfirsthead
 \toprule
-\tablehead Thành phần & \tablehead Cấu hình triển khai \\
+\tablehead Mục (CIS ID \& Nội dung) & \tablehead Loại CIS & \tablehead Kết quả & \tablehead Ghi chú \\
 \midrule
 \endhead
 \bottomrule
-\endfoot
-Chế độ cụm & GKE Standard Zonal (\texttt{asia-southeast1-a}), tên cụm \texttt{vleague-gke-standard}, 2 worker nodes \texttt{e2-standard-2} (Private Nodes, Shielded Nodes, \texttt{GKE\_METADATA}). \\
-Mạng và bảo mật cụm & Custom VPC \texttt{vleague-vpc} (Cloud NAT cho outbound), Dataplane V2 (\texttt{ADVANCED\_DATAPATH} -- CIS 4.3.1/4.3.2), Workload Identity Federation (\texttt{cis-gke-vleague-lab.svc.id.goog} -- CIS 4.4.2), \texttt{master\_authorized\_networks\_config} chỉ cho phép IP quản trị (cấm \texttt{0.0.0.0/0}), kết hợp GKE DNS-based endpoint (\texttt{allow\_external\_traffic = true}, kiểm soát qua IAM + RBAC cho Remote Audit). \\
-Lưu trữ và mã hóa & Cloud KMS KeyRing \texttt{vleague-cmek-ring} / CryptoKey \texttt{vleague-pd-cmek}, \texttt{StorageClass pd-cmek} (\texttt{pd.csi.storage.gke.io}, \texttt{WaitForFirstConsumer} -- CIS 5.9.1). \\
-Quản lý ảnh container & Artifact Registry \texttt{vleague-images} tại \texttt{asia-southeast1} bật \texttt{containerscanning.googleapis.com} (\texttt{SCANNING\_ACTIVE} -- CIS 5.1.1). \\
-Quản lý bí mật & Google Cloud Secret Manager đồng bộ vào namespace \texttt{vleague} thông qua \texttt{sa-eso-vleague} và External Secrets Operator (CIS 4.4.2). \\
-Danh tính CI/CD (OIDC) & Tách biệt hai danh tính không khóa tĩnh (khóa OIDC vào \texttt{refs/heads/main}): \texttt{sa-ci-builder} (chỉ ghi repo \texttt{vleague-images}) và \texttt{sa-cis-auditor} (5 vai trò đọc metadata GCP, \texttt{roles/secretmanager.viewer} trên đúng 4 secret VLeague và Kubernetes RBAC chỉ đọc tại \texttt{k8s/ci-rbac/}; không đọc giá trị Secret, không ghi). \\
-Tên miền và TLS & \texttt{https://tnvhoang.id.vn} cấu hình Cloudflare SSL/TLS \textbf{Full (Strict)} kết cuối tại Traefik bằng Cloudflare Origin Certificate. \\
-Mã nguồn và Image Digest & Nhánh \texttt{feat/gke-prod-dockerfiles}, commit \texttt{94a2bb7a41d6d5fcb160f9ef14d2aa267184af52} (build qua \texttt{build-push-vleague.yml}, run \texttt{48339149531}); \texttt{web@sha256:b0f52a62...3757dd} và \texttt{api@sha256:3775366a...70f36475}. \\
+\endlastfoot
+\multicolumn{4}{@{}l@{}}{\textbf{Mục 3 -- Worker Nodes (4 tiêu chí)}} \\
+\midrule
+3.1.1 Quyền tệp kubeconfig ($\le$ 644) & Automated & Không thực hiện & Cần SSH/truy cập hệ điều hành node; không đọc qua API từ xa. \\
+3.1.2 Chủ sở hữu kubelet kubeconfig & Automated & Không thực hiện & Cần kiểm tra trực tiếp trên OS của node. \\
+3.1.3 Quyền tệp cấu hình kubelet ($\le$ 644) & Automated & Không thực hiện & Cần kiểm tra trực tiếp trên OS của node. \\
+3.1.4 Chủ sở hữu cấu hình kubelet & Automated & Không thực hiện & Cần kiểm tra trực tiếp trên OS của node. \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{Mục 4 -- Policies (19 tiêu chí)}} \\
+\midrule
+4.1.1 Hạn chế dùng \texttt{cluster-admin} & Manual & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+\textbf{4.1.2 Giới hạn quyền đọc Secret} & \textbf{Manual} & \textbf{Before: REVIEW}\newline \textbf{After: REVIEW} & \textbf{Trong phạm vi (12 mục).} 0 grant cho app VLeague; 21 grant hệ thống/addon chờ sign-off. \\
+4.1.3 Giảm dùng wildcard trong RBAC & Manual & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+\textbf{4.1.4 Không dùng SA \texttt{default}} & \textbf{Automated} & \textbf{Before: FAIL}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đợt 1 gán SA riêng (\texttt{vleague-web/api/migration-sa}). \\
+\textbf{4.1.5 Chỉ gắn SA token khi cần API} & \textbf{Manual} & \textbf{Before: FAIL}\newline \textbf{After: REVIEW} & \textbf{Trong phạm vi (12 mục).} Web/API/Job đã tắt automount; chỉ còn ngoại lệ CNPG chờ phê duyệt. \\
+4.1.6 Tránh \texttt{system:masters} & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+4.1.7 Hạn chế Bind/Impersonate/Escalate & Manual & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+4.1.8 Tránh gán RBAC \texttt{unauthenticated} & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+4.1.9 Tránh gán RBAC \texttt{authenticated} & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+\textbf{4.2.1 Thực thi Pod Security Standards} & \textbf{Manual} & \textbf{Before: FAIL}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đợt 2 bật \texttt{enforce=baseline}, \texttt{warn/audit=restricted}. \\
+\textbf{4.3.1 Cơ chế thực thi NetworkPolicy} & \textbf{Manual} & \textbf{Before: PASS}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Cụm bật Dataplane V2 (\texttt{ADVANCED\_DATAPATH}). \\
+\textbf{4.3.2 Chính sách \texttt{default-deny}} & \textbf{Automated} & \textbf{CIS: PASS}\newline Lab: \textbf{FAIL $\rightarrow$ REVIEW} & \textbf{Trong phạm vi (12 mục).} Đợt 3 bật \texttt{default-deny-all} (0 vi phạm; \texttt{netpol-probe} bị chặn \texttt{5432}). \\
+\textbf{4.4.1 Secret dạng tệp thay biến môi trường} & \textbf{Automated} & \textbf{Before: FAIL}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đợt 1 gỡ \texttt{secretKeyRef}, mount \texttt{/run/secrets/vleague:ro}. \\
+\textbf{4.4.2 Quản lý bí mật bằng Secret Manager} & \textbf{Manual} & \textbf{Before: REVIEW}\newline \textbf{After: REVIEW} & \textbf{Trong phạm vi (12 mục).} Chuỗi WIF + ESO + 4 secret xanh (0 vi phạm); chờ sign-off. \\
+4.5.1 Binary Authorization cho image & Manual & Không thực hiện & Yêu cầu dịch vụ Binary Authorization ngoài phạm vi chi phí lab. \\
+4.6.1 Tách miền quản trị bằng namespace & Manual & Ngoài phạm vi chính & Hạ tầng đã tách \texttt{vleague}, \texttt{traefik}, \texttt{external-secrets}, \texttt{cnpg-system}. \\
+4.6.2 Yêu cầu seccomp \texttt{RuntimeDefault} & Manual & Gộp trong 4.6.3 & Kiểm tra trực tiếp trong bộ điều kiện \texttt{securityContext} của mục 4.6.3. \\
+\textbf{4.6.3 Tăng cường \texttt{securityContext}} & \textbf{Manual} & \textbf{Before: REVIEW}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đợt 2 siết \texttt{runAsNonRoot}, \texttt{drop: [ALL]}, \texttt{RuntimeDefault}, \texttt{readOnlyRootFS}. \\
+\textbf{4.6.4 Tránh dùng namespace \texttt{default}} & \textbf{Manual} & \textbf{Before: REVIEW}\newline \textbf{After: REVIEW} & \textbf{Trong phạm vi (12 mục).} \texttt{default} sạch 0 workload VLeague; chờ xác nhận quản trị. \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{Mục 5 -- Managed Services (30 tiêu chí)}} \\
+\midrule
+\textbf{5.1.1 Quét lỗ hổng Artifact Analysis} & \textbf{Automated} & \textbf{Before: PASS}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} \texttt{vleague-images} \texttt{SCANNING\_ACTIVE} + 2 digest CI \texttt{@sha256}. \\
+5.1.2 Quyền tối thiểu Artifact Registry & Manual & Ngoài phạm vi chính & Đã tách quyền \texttt{sa-ci-builder} và \texttt{sa-gke-nodes} qua Terraform. \\
+5.1.3 Binary Authorization cho triển khai & Automated & Không thực hiện & Yêu cầu dịch vụ Binary Authorization ngoài phạm vi lab. \\
+5.2.1 Custom SA tối thiểu cho node pool & Automated & Ngoài phạm vi chính & Đã bật sẵn bằng Terraform (\texttt{sa-gke-nodes}). \\
+5.2.2 Dùng KSA với Workload Identity & Manual & Ngoài phạm vi chính & Đã bật WIF \texttt{cis-gke-vleague-lab.svc.id.goog} cho ESO (4.4.2). \\
+5.3.1 Mã hóa Secret tầng ứng dụng KMS & Automated & Không thực hiện & Không triển khai etcd KMS application-layer trong phạm vi lab. \\
+5.4.1 Bật GKE Metadata Server & Automated & Ngoài phạm vi chính & Đã bật sẵn \texttt{GKE\_METADATA} qua Terraform. \\
+5.5.1 Dùng ảnh node \texttt{COS\_CONTAINERD} & Automated & Ngoài phạm vi chính & Đã cấu hình sẵn trên \texttt{vleague-pool}. \\
+5.5.2 Bật node auto-repair & Automated & Ngoài phạm vi chính & Đã bật mặc định theo kênh phát hành GKE. \\
+5.5.3 Bật node auto-upgrade & Automated & Ngoài phạm vi chính & Đã bật mặc định theo kênh phát hành GKE. \\
+5.5.4 Tham gia Release Channel & Automated & Ngoài phạm vi chính & Cụm đăng ký kênh phát hành GKE qua Terraform. \\
+5.5.5 Bật Shielded GKE Nodes & Automated & Ngoài phạm vi chính & Đã bật sẵn trên cụm \texttt{vleague-gke-standard}. \\
+5.5.6 Bật Shielded Integrity Monitoring & Automated & Ngoài phạm vi chính & Đã bật sẵn trên node pool. \\
+5.5.7 Bật Secure Boot cho Shielded Nodes & Automated & Ngoài phạm vi chính & Không đưa vào 12 mục kiểm tra tự động chính. \\
+5.6.1 Bật VPC Flow Logs \& Intranode Vis. & Automated & Ngoài phạm vi chính & Tạm không bật để tối ưu chi phí lưu log trong phạm vi lab. \\
+5.6.2 Cụm VPC-native (alias IP) & Automated & Ngoài phạm vi chính & Đã bật sẵn qua Terraform (\texttt{vleague-vpc}). \\
+5.6.3 Giới hạn control plane Authorized Net. & Automated & Ngoài phạm vi chính & Đã bật sẵn, chỉ cho phép IP quản trị (cấm \texttt{0.0.0.0/0}). \\
+5.6.4 Dùng DNS endpoint / private endpoint & Automated & Ngoài phạm vi chính & Đã bật GKE DNS-based endpoint (\texttt{*.gke.goog}) cho Remote Audit. \\
+5.6.5 Private Nodes không có External IP & Automated & Ngoài phạm vi chính & Đã bật sẵn qua Terraform (dùng Cloud NAT cho outbound). \\
+5.6.6 Tường lửa tối thiểu cho worker nodes & Manual & Ngoài phạm vi chính & Không nằm trong 12 mục kiểm tra tự động chính. \\
+5.6.7 Google-managed SSL cho GKE Ingress & Manual & Không áp dụng & Hệ thống dùng Traefik + Cloudflare SSL Full Strict (\texttt{tnvhoang.id.vn}). \\
+5.7.1 Bật Cloud Logging \& Monitoring & Automated & Ngoài phạm vi chính & Đã bật sẵn trên cụm GKE. \\
+5.7.2 Bật Linux \texttt{auditd} trên node COS & Manual & Không thực hiện & Yêu cầu cấu hình daemon cấp OS trên node ngoài phạm vi API. \\
+5.8.1 Tắt legacy client certificate auth & Automated & Ngoài phạm vi chính & Tắt mặc định trên GKE v1.36. \\
+5.8.2 Dùng Google Groups cho K8s RBAC & Manual & Không thực hiện & Cần tài khoản Google Workspace tổ chức (không có trên lab cá nhân). \\
+5.8.3 Tắt Legacy Authorization (ABAC) & Automated & Ngoài phạm vi chính & Tắt mặc định trên GKE v1.36. \\
+\textbf{5.9.1 StorageClass bảo vệ bằng CMEK} & \textbf{Manual} & \textbf{Before: PASS}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đĩa \texttt{vleague-postgres-1} dùng KMS \texttt{vleague-pd-cmek}. \\
+5.9.2 Mã hóa boot disk node bằng CMEK & Automated & Ngoài phạm vi chính & Tập trung mã hóa đĩa dữ liệu PostgreSQL ở mục 5.9.1. \\
+5.10.1 Không dùng Alpha cluster & Automated & Ngoài phạm vi chính & Cụm sử dụng bản GKE Standard ổn định (không phải Alpha). \\
+5.10.2 Dùng GKE Sandbox (gVisor) & Automated & Không thực hiện & Không áp dụng cho ứng dụng web VLeague tiêu chuẩn. \\
+5.10.3 Bật Security Posture Dashboard & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục đánh giá của công cụ tự phát triển. \\
 \end{longtable}
+}
 
-\section{Triển khai ứng dụng VLeague theo kiến trúc 4 tầng}
-\label{sec:exp-vleague-deploy}
+\section{Kết quả đánh giá 12 tiêu chí CIS: Before và After}
+\label{sec:res-before-after}
 
-Ứng dụng VLeague (Frontend ReactJS/Vite đóng gói trên \texttt{nginxinc/nginx-unprivileged} UID 101 cổng 8080, Backend NestJS/Prisma 7 chạy non-root UID 10001 cổng 8080, và cơ sở dữ liệu PostgreSQL 16 quản lý qua CloudNativePG) được tổ chức thành 4 tầng manifest độc lập trong thư mục \texttt{k8s/}:
+Bảng \ref{tab:res-before-after} tổng hợp trạng thái thực tế của 12 tiêu chí trong phạm vi trên cụm \texttt{vleague-gke-standard} (giữ cố định cùng commit nguồn \texttt{94a2bb7}, hai image digest CI từ run \texttt{48339149531} và cùng tệp \texttt{policy-context.yaml} SHA-256 \texttt{06dd0f14...}). Ở mốc \emph{Before} (\texttt{baseline@6bae343}, đo qua Remote Audit run \texttt{48351388743}), hệ thống ghi nhận \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR} (phần lab 4.3.2 \texttt{FAIL}). Sau khi triển khai trọn vẹn 3 đợt tăng cường bảo mật (\texttt{hardened@2e2fff8}, đo Manual và Local CLI ngày 10/12/2026), kết quả chuyển sang \textbf{8 PASS / 0 FAIL / 4 REVIEW / 0 ERROR}: toàn bộ 4/4 lỗi \texttt{FAIL} ở mốc Baseline đều được xử lý dứt điểm, mục \texttt{4.6.3} tăng từ \texttt{REVIEW} lên \texttt{PASS}, và phần kiểm chứng mở rộng \texttt{4.3.2} không còn vi phạm nào. Kết quả Manual và Local CLI khớp tuyệt đối 12/12 tiêu chí.
 
-\begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Tầng 1 (\texttt{k8s/cluster/}):} Khai báo \texttt{StorageClass pd-cmek} gắn trực tiếp khóa Cloud KMS từ lúc khởi tạo cụm.
-  \item \textbf{Tầng 2 (\texttt{k8s/addons/}):} Cài đặt Helm cho Traefik (namespace \texttt{traefik}), External Secrets Operator (namespace \texttt{external-secrets}) và CloudNativePG Operator (namespace \texttt{cnpg-system}) trước khi áp dụng các Custom Resource; mỗi addon sử dụng namespace và ServiceAccount tách biệt (CIS 4.1.2).
-  \item \textbf{Tầng 3 (\texttt{k8s/platform/}):} Khởi tạo namespace chuyên biệt \texttt{vleague} (CIS 4.6.4), \texttt{SecretStore} phạm vi namespace, hai \texttt{ExternalSecret} đồng bộ bí mật API và DB, cùng cụm CloudNativePG \texttt{vleague-postgres} (1 instance, dùng \texttt{pd-cmek}, chỉ mở dịch vụ \texttt{ClusterIP} nội bộ \texttt{vleague-postgres-rw:5432}).
-  \item \textbf{Tầng 4 (\texttt{k8s/workloads/}):} Duy trì song song hai trạng thái \texttt{baseline/} và \texttt{hardened/} cùng Traefik \texttt{IngressRoute} định tuyến \texttt{/api} và \texttt{/uploads} tới \texttt{vleague-api-svc:8080}, đường dẫn gốc \texttt{/} tới \texttt{vleague-web-svc:80}. Backend tích hợp bộ nạp \texttt{load-secrets.cjs} cho phép cùng một image digest đọc biến môi trường ở Baseline và tự động chuyển sang đọc file mount \texttt{/run/secrets/vleague} ở Hardened.
-\end{enumerate}
-
-\section{Quy trình Hardening cuốn chiếu 3 đợt và kiểm chứng vận hành}
-\label{sec:exp-hardening-waves}
-
-Để tránh gián đoạn dây chuyền và khoanh vùng lỗi chính xác khi tăng cường bảo mật trên hệ thống đang chạy, nhóm không áp dụng đồng loạt mọi thay đổi mà triển khai cuốn chiếu theo 3 đợt từ \texttt{k8s/workloads/hardened/}, kèm kiểm thử tự động (\texttt{k8s/scripts/verify-vleague.ps1}) sau mỗi đợt trong khi giữ nguyên volume CMEK của PostgreSQL.
-
-\begin{longtable}{@{}L{2.2cm}L{2.5cm}L{5.6cm}L{4.5cm}@{}}
-\caption{Lộ trình tăng cường bảo mật cuốn chiếu 3 đợt trên namespace \texttt{vleague}}
-\label{tab:exp-hardening-waves}\\
+{\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}L{1.05cm} C{1.2cm} C{1.85cm} C{1.85cm} C{1.85cm} L{6.2cm}@{}}
+\caption{Đối chiếu 12 tiêu chí CIS GKE Standard giữa mốc Before (Baseline) và After (Hardened)}\label{tab:res-before-after}\\
 \toprule
-\tablehead Đợt & \tablehead CIS liên quan & \tablehead Thay đổi cấu hình chính & \tablehead Tiêu chí xác minh sau đợt \\
+\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\(Remote)} & \tablehead\shortstack[c]{After\\(Manual)} & \tablehead\shortstack[c]{After\\(Local CLI)} & \tablehead Ghi nhận bằng chứng chuyển đổi chính \\
 \midrule
 \endfirsthead
 \toprule
-\tablehead Đợt & \tablehead CIS liên quan & \tablehead Thay đổi cấu hình chính & \tablehead Tiêu chí xác minh sau đợt \\
+\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\(Remote)} & \tablehead\shortstack[c]{After\\(Manual)} & \tablehead\shortstack[c]{After\\(Local CLI)} & \tablehead Ghi nhận bằng chứng chuyển đổi chính \\
 \midrule
 \endhead
 \bottomrule
-\endfoot
-Đợt 1 (\texttt{wave1}) & 4.1.4, 4.1.5, 4.4.1 & Tạo 3 SA riêng (\texttt{vleague-web-sa}, \texttt{vleague-api-sa}, \texttt{vleague-migration-sa}), tắt \texttt{automountServiceAccountToken: false}, bỏ toàn bộ \texttt{secretKeyRef} và mount bí mật dạng file chỉ đọc tại \texttt{/run/secrets/vleague} (\texttt{fsGroup: 10001}). & Không còn thư mục SA token trong container FE/BE; \texttt{env} sạch bí mật; web/API/DB hoạt động bình thường. \\
-Đợt 2 (\texttt{wave2}) & 4.6.3, 4.2.1 & Siết \texttt{securityContext} đầy đủ (\texttt{runAsNonRoot: true}, \texttt{allowPrivilegeEscalation: false}, \texttt{capabilities.drop: [ALL]}, \texttt{seccompProfile: RuntimeDefault}, \texttt{readOnlyRootFilesystem: true} kèm \texttt{emptyDir}); kiểm thử \texttt{kubectl label --dry-run=server} trước khi gắn nhãn PSS \texttt{enforce}. & Không có cảnh báo chặn Pod hợp lệ khi rollout restart; kiểm tra thực tế Pod PostgreSQL của CNPG; web/API/DB hoạt động bình thường. \\
-Đợt 3 (\texttt{wave3}) & 4.3.2 & Áp dụng 4 chính sách Allow theo ma trận luồng mạng trước, sau đó bật \texttt{default-deny-all} chặn mặc định hai chiều (Ingress và Egress). & Luồng hợp lệ thông suốt (\emph{Positive test}); Pod kiểm thử \texttt{netpol-probe} bị chặn khi chạm \texttt{vleague-postgres-rw:5432} (\emph{Negative test}). \\
+\endlastfoot
+4.1.2 & Manual & REVIEW & REVIEW & REVIEW & 0 grant đọc Secret cho app VLeague; 21 grant hệ thống/addon chờ sign-off. \\
+4.1.4 & Auto & FAIL & \textbf{PASS} & \textbf{PASS} & Đợt 1 chuyển từ SA \texttt{default} sang \texttt{vleague-web/api/migration-sa}. \\
+4.1.5 & Manual & FAIL & \textbf{REVIEW} & \textbf{REVIEW} & Web/API/Migration đã tắt automount (0 vi phạm); còn 1 ngoại lệ CNPG chờ duyệt. \\
+4.2.1 & Manual & FAIL & \textbf{PASS} & \textbf{PASS} & Đợt 2 bật nhãn PSS \texttt{enforce=baseline, warn/audit=restricted} (\texttt{0 warnings}). \\
+4.3.1 & Manual & PASS & PASS & PASS & GKE Dataplane V2 (\texttt{ADVANCED\_DATAPATH}) duy trì ổn định ở cả hai mốc. \\
+4.3.2 & Auto & CIS: PASS\newline Lab: FAIL & CIS: PASS\newline Lab: REVIEW & CIS: PASS\newline Lab: REVIEW & Đợt 3 áp 5 rule Allow + \texttt{default-deny-all} (0 vi phạm); chờ đính kèm log probe. \\
+4.4.1 & Auto & FAIL & \textbf{PASS} & \textbf{PASS} & Đợt 1 gỡ toàn bộ \texttt{secretKeyRef}, mount \texttt{/run/secrets/vleague:ro} (mode \texttt{0440}). \\
+4.4.2 & Manual & REVIEW & REVIEW & REVIEW & WIF + ESO + 4 Secret Manager đồng bộ \texttt{SecretSynced} (0 vi phạm); chờ sign-off. \\
+4.6.3 & Manual & REVIEW & \textbf{PASS} & \textbf{PASS} & Đợt 2 siết đủ \texttt{runAsNonRoot}, \texttt{drop:[ALL]}, \texttt{RuntimeDefault}, \texttt{readOnlyRootFS}. \\
+4.6.4 & Manual & REVIEW & REVIEW & REVIEW & Namespace \texttt{default} sạch 0 workload VLeague; chờ xác nhận quản trị và Secret. \\
+5.1.1 & Auto & PASS & PASS & PASS & \texttt{vleague-images} \texttt{SCANNING\_ACTIVE} + 2 digest CI \texttt{@sha256} giữ nguyên. \\
+5.9.1 & Manual & PASS & PASS & PASS & Đĩa \texttt{vleague-postgres-1} giữ nguyên mã hóa Cloud KMS \texttt{vleague-pd-cmek}. \\
 \end{longtable}
-
-\subsection{Ma trận luồng mạng và kiểm chứng mở rộng cho CIS 4.3.2}
-\label{subsec:exp-netpol-matrix}
-
-Tách biệt khỏi tiêu chí bật cơ chế thực thi NetworkPolicy của PDF CIS Benchmark, nhóm thực hiện kiểm chứng mở rộng đối với chính sách chặn mặc định hai chiều theo ma trận nguồn -- đích -- cổng tại Bảng~\ref{tab:exp-netpol-matrix}.
-
-\begin{longtable}{@{}L{3.2cm}L{3.3cm}L{2.2cm}L{6.1cm}@{}}
-\caption{Ma trận luồng mạng được phép trước khi bật \texttt{default-deny-all} trong namespace \texttt{vleague}}
-\label{tab:exp-netpol-matrix}\\
-\toprule
-\tablehead Nguồn & \tablehead Đích & \tablehead Cổng & \tablehead Mục đích vận hành \\
-\midrule
-\endfirsthead
-\toprule
-\tablehead Nguồn & \tablehead Đích & \tablehead Cổng & \tablehead Mục đích vận hành \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-Mọi Pod trong \texttt{vleague} & \texttt{kube-system} (\texttt{kube-dns}) & UDP/TCP 53 & Phân giải tên miền nội bộ (\texttt{vleague-postgres-rw}, services). \\
-Namespace \texttt{traefik} & \texttt{vleague-web}, \texttt{vleague-api} & TCP 8080 & Chuyển tiếp lưu lượng HTTPS đã giải mã từ Traefik Ingress. \\
-\texttt{vleague-api}, \texttt{vleague-migration} & Pod CNPG (\texttt{vleague-postgres}) & TCP 5432 & Backend và Job Prisma migration đọc/ghi cơ sở dữ liệu. \\
-Namespace \texttt{cnpg-system} & Pod CNPG (\texttt{vleague-postgres}) & TCP 8000, 5432 & Operator giám sát và quản trị instance manager PostgreSQL. \\
-Pod CNPG (\texttt{vleague-postgres}) & Kubernetes API Endpoint (\texttt{/32}) & TCP 443 & Instance manager cập nhật trạng thái cụm tới K8s API Server. \\
-Mọi luồng khác & Mọi Pod trong \texttt{vleague} & \textbf{DENY ALL} & Bị chặn hai chiều Ingress và Egress bởi \texttt{default-deny-all}. \\
-\end{longtable}
+}
 
 \begin{figure}[htbp]
   \centering
-  \placeholderfig{ch4-networkpolicy-probe}{13.5cm}{6.5cm}{%
-    Bằng chứng kiểm chứng mở rộng CIS 4.3.2\\[4pt]
-    Positive: https://tnvhoang.id.vn và /api/health/ready trả về HTTP 200\\[2pt]
-    Negative: Pod netpol-probe chạm vleague-postgres-rw:5432 bị timeout (EXIT\_CODE=1)}
-  \caption{Bằng chứng kiểm thử luồng mạng hợp lệ và chặn luồng trái phép sau Đợt 3}
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-after-local-report.png}}
+  \caption{Báo cáo HTML mốc After thực tế (\texttt{after-current/report.html}) ghi nhận 8 PASS, 0 FAIL, 4 REVIEW, 0 ERROR}
+  \label{fig:ch4-after-report}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-report-comparison-html.png}}
+  \caption{Bảng đối chiếu tổng hợp 12 tiêu chí CIS giữa mốc Before (Remote) và After (Manual/Local CLI)}
+  \label{fig:ch4-report-html}
+\end{figure}
+
+\section{Kết quả kiểm thử chức năng VLeague và kiểm chứng mở rộng 4.3.2}
+\label{sec:res-functional}
+
+Bảng \ref{tab:res-functional-tests} theo dõi tính toàn vẹn chức năng của ứng dụng VLeague trên tên miền \texttt{https://tnvhoang.id.vn} xuyên suốt bốn giai đoạn triển khai (Baseline $\rightarrow$ Đợt 1 $\rightarrow$ Đợt 2 + PSS $\rightarrow$ Đợt 3 NetworkPolicy). Toàn bộ ba đợt tăng cường bảo mật đều hoàn tất không gián đoạn dịch vụ, đạt 12/12 kiểm tra ở Đợt 1, 16/16 ở Đợt 2 (\texttt{kubectl apply --dry-run=server} cho nhãn PSS \texttt{enforce=baseline, warn/audit=restricted} không phát sinh cảnh báo) và 18/18 ở Đợt 3, trong khi dữ liệu 9/9 kịch bản seed VLeague trên đĩa mã hóa CMEK \texttt{vleague-pd-cmek} được bảo toàn nguyên vẹn.
+
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{5.6cm}C{2.1cm}C{2.1cm}C{2.1cm}C{2.1cm}@{}}
+\caption{Kết quả kiểm thử chức năng ứng dụng VLeague qua các giai đoạn}\label{tab:res-functional-tests}\\
+\toprule
+\tablehead Kịch bản kiểm thử chức năng & \tablehead Baseline & \tablehead Wave 1 & \tablehead Wave 2 & \tablehead Wave 3 \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Kịch bản kiểm thử chức năng & \tablehead Baseline & \tablehead Wave 1 & \tablehead Wave 2 & \tablehead Wave 3 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Truy cập FE qua \texttt{https://tnvhoang.id.vn} (TLS Full Strict) & Đạt (\texttt{200}) & Đạt (\texttt{200}) & Đạt (\texttt{200}) & Đạt (\texttt{200}) \\
+Healthcheck \texttt{/api/health/ready} (kết nối PostgreSQL) & Đạt (\texttt{db: up}) & Đạt (\texttt{db: up}) & Đạt (\texttt{db: up}) & Đạt (\texttt{db: up}) \\
+Đăng nhập tài khoản thử nghiệm và gọi \texttt{/api} đọc/ghi DB & Đạt & Đạt & Đạt & Đạt (6/6 API) \\
+Job Prisma migration hoàn tất và CNPG ở trạng thái Healthy & Đạt (\texttt{1/1}) & Đạt (\texttt{1/1}) & Đạt (\texttt{1/1}) & Đạt (\texttt{1/1}) \\
+Chặn Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} & \emph{N/A} & \emph{N/A} & \emph{N/A} & Đạt (\texttt{exit 1}) \\
+\end{longtable}
+}
+
+\paragraph{Ghi nhận thực tế khi bật \texttt{default-deny-all} trên GKE Dataplane V2:}
+Sau khi áp dụng chính sách \texttt{default-deny-all} ở Đợt 3, kiểm thử đầu cuối phát hiện các kết nối cơ sở dữ liệu mới trên \texttt{/api/teams} gặp lỗi \texttt{getaddrinfo EAI\_AGAIN vleague-postgres-rw.vleague.svc.cluster.local}. Nguyên nhân là trên GKE Dataplane V2 có bật NodeLocal DNSCache, dịch vụ DNS nội bộ \texttt{10.30.0.10} định tuyến trực tiếp tới các Pod \texttt{node-local-dns} (nhãn \texttt{k8s-app=node-local-dns}) trong \texttt{kube-system}, trong khi chính sách \texttt{allow-dns-egress} ban đầu chỉ mở cho nhãn \texttt{k8s-app=kube-dns}. Sau khi mở rộng chính sách \texttt{allow-dns-egress} theo nguyên tắc tối thiểu (\texttt{k8s-app in (kube-dns, node-local-dns)} trong \texttt{kube-system}, chỉ cổng \texttt{53 UDP/TCP}), truy vấn DNS nội bộ phân giải tức thì về \texttt{10.30.11.37}, toàn bộ 6/6 API đầu cuối phản hồi \texttt{200 OK} trong 250--694\,ms và Pod kiểm thử ngoài chính sách \texttt{netpol-probe} vẫn bị chặn hoàn toàn khi kết nối tới \texttt{vleague-postgres-rw:5432} (\texttt{EXIT\_CODE=1}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{ch4-before-vs-after-diff.png}
+  \caption{Đối chiếu trực tiếp cấu hình Kubernetes giữa mốc Before (Baseline) và After (Hardened Wave 1--3)}
+  \label{fig:ch4-before-vs-after-diff}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{ch4-networkpolicy-probe.png}
+  \caption{Kết quả kiểm thử Đợt 3 đạt 18/18 PASS và bằng chứng Pod \texttt{netpol-probe} bị chặn cổng PostgreSQL 5432 (\texttt{EXIT\_CODE=1})}
   \label{fig:ch4-networkpolicy-probe}
 \end{figure}
 
-\subsection{Kết quả kiểm thử chức năng ứng dụng VLeague}
-\label{subsec:exp-functional-tests}
-
-\begin{longtable}{@{}L{5.6cm}C{2.1cm}C{2.1cm}C{2.1cm}C{2.1cm}@{}}
-\caption{Bảng theo dõi kiểm thử chức năng ứng dụng VLeague qua các giai đoạn (điền sau khi chạy thật)}
-\label{tab:exp-functional-tests}\\
-\toprule
-\tablehead Kịch bản kiểm thử chức năng & \tablehead Baseline & \tablehead Wave 1 & \tablehead Wave 2 & \tablehead Wave 3 \\
-\midrule
-\endfirsthead
-\toprule
-\tablehead Kịch bản kiểm thử chức năng & \tablehead Baseline & \tablehead Wave 1 & \tablehead Wave 2 & \tablehead Wave 3 \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-Truy cập FE qua \texttt{https://tnvhoang.id.vn} (TLS Full Strict) & Đạt (\texttt{HTTP 200}) & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
-Healthcheck \texttt{/api/health/ready} (kết nối PostgreSQL) & Đạt (\texttt{db: up}) & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
-Đăng nhập tài khoản thử nghiệm và gọi \texttt{/api} đọc/ghi DB & Đạt & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
-Job Prisma migration hoàn tất và CNPG ở trạng thái Healthy & Đạt (\texttt{1/1}) & \emph{Chờ đo} & \emph{Chờ đo} & \emph{Chờ đo} \\
-Chặn Pod \texttt{netpol-probe} ngoài phạm vi allow (cổng 5432) & \emph{N/A} & \emph{N/A} & \emph{N/A} & \emph{Chờ đo} \\
-\end{longtable}
+\begin{figure}[htbp]
+  \centering
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-vleague-https-live.png}}
+  \caption{Ứng dụng VLeague vận hành ổn định qua HTTPS (\texttt{https://tnvhoang.id.vn}, Cloudflare Full Strict) sau khi hoàn tất Hardening}
+  \label{fig:ch4-vleague-https-live}
+\end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \placeholderfig{ch4-vleague-app-and-cmek}{13.5cm}{6.5cm}{%
-    Bằng chứng triển khai ứng dụng và hạ tầng bảo mật nền\\[4pt]
-    Giao diện VLeague trên https://tnvhoang.id.vn, ESO SecretSynced\\[2pt]
-    và chuỗi đối chiếu CMEK StorageClass pd-cmek -> Compute Disk kmsKeyName}
-  \caption{Bằng chứng vận hành VLeague, đồng bộ ESO và mã hóa ổ đĩa CMEK}
-  \label{fig:ch4-vleague-app-and-cmek}
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-gcp-cmek-disk.png}}
+  \caption{Bằng chứng ổ đĩa Persistent Disk của cụm PostgreSQL (\texttt{vleague-postgres-1}) được mã hóa bằng Cloud KMS \texttt{vleague-pd-cmek} (CIS 5.9.1)}
+  \label{fig:ch4-gcp-cmek-disk}
 \end{figure}
 
-% ==========================================================================
-% Phần dưới dành cho Hoàng (Audit Engine & Manual) và Thái (Remote CI/CD)
-% cập nhật sau khi hoàn tất phiên đo Baseline (Ngày 4) và Hardened (Ngày 5-6).
-% ==========================================================================
-\section{Kết quả đánh giá 12 tiêu chí CIS Benchmark: Before và After}
-\label{sec:exp-cis-before-after}
-
-% TODO (Hoàng): Bổ sung bảng đối chiếu 12 controls CIS (PASS/FAIL/REVIEW/N/A/ERROR)
-% giữa Baseline (Before) và Hardened (After), kèm đối chiếu Manual <-> Local CLI
-% và giải trình các mục REVIEW có xác nhận ngữ cảnh từ policy-context.yaml.
-
 \section{Kết quả Remote Audit qua GitHub Actions và kiểm thử ca lỗi ERROR}
-\label{sec:exp-remote-audit}
+\label{sec:res-remote-audit}
 
-% TODO (Thái): Bổ sung kết quả chạy workflow remote-audit.yml bằng OIDC/WIF
-% (không khóa tĩnh), đối chiếu Local <-> Remote trên 4 trường nghiệp vụ,
-% Artifacts/Job Summary và bằng chứng ca kiểm thử lỗi trả về trạng thái ERROR.
+Lượt chạy chính thức \texttt{remote-audit.yml} cho mốc \emph{Before} (GitHub Actions run \texttt{48351388743}, \texttt{manifest\_revision = baseline@6bae343}, mã nguồn CLI commit \texttt{eeb2671}, policy SHA-256 \texttt{06dd0f14...}) đã hoàn tất thành công qua xác thực OIDC/WIF không khóa tĩnh và GKE DNS endpoint, đạt \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR}, đồng thời xác nhận \texttt{sa-cis-auditor} bị từ chối quyền đọc Secret và quyền ghi tài nguyên Kubernetes. Lượt chạy \texttt{remote-audit.yml} cho mốc \emph{After} (\texttt{hardened@2e2fff8}) để đối chiếu chi tiết bốn trường nghiệp vụ với kết quả Local CLI cùng bằng chứng ca kiểm thử lỗi trả về trạng thái \texttt{ERROR} sẽ được bổ sung hoàn thiện ngay sau khi chạy workflow trên cụm Hardened hiện hành.

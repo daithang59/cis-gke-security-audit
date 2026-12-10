@@ -4,34 +4,32 @@
 \section{Tóm tắt đề tài}
 \label{sec:summary}
 
-Google Kubernetes Engine (GKE) cung cấp hai chế độ vận hành, Standard và Autopilot. Theo mô hình chia sẻ trách nhiệm, Google quản lý mặt điều khiển ở cả hai chế độ và quản lý cả các nút chạy workload trong Autopilot. Với Standard, nhóm vận hành quản lý nhóm nút và cấu hình cụm. Ở cả hai chế độ, nhóm vận hành chịu trách nhiệm về workload, quyền truy cập và chính sách mạng thuộc phạm vi của mình~\mbox{\parencite{gke-shared-responsibility}}.
+Google Kubernetes Engine (GKE) vận hành theo mô hình chia sẻ trách nhiệm: Google quản lý control plane ở cả hai chế độ Standard và Autopilot, trong khi ở chế độ Standard nhóm vận hành kiểm soát node pool, cấu hình cụm, workload, danh tính, quản lý bí mật, chính sách mạng và lưu trữ~\mbox{\parencite{gke-shared-responsibility}}.
 
-Khi số cụm và tài nguyên tăng, người đánh giá phải lặp lại nhiều truy vấn và đối chiếu các cấu hình có thể thay đổi giữa các lượt kiểm tra. Tự động hóa được đề xuất để chuẩn hóa cách thu thập bằng chứng và làm rõ những trường hợp cần thẩm định.
+Khi ứng dụng nhiều tầng chạy trên GKE (như ứng dụng web fullstack gồm frontend, API, cơ sở dữ liệu và các add-on hệ thống), việc kiểm tra thủ công lặp đi lặp lại trên terminal dễ bỏ sót cấu hình hoặc khó đối chiếu nhất quán giữa các đợt thay đổi. Đề tài xây dựng hệ thống đánh giá và tăng cường bảo mật cho cụm \textbf{GKE Standard} theo \textbf{12 tiêu chí trọng tâm} trích từ \textbf{CIS Google Kubernetes Engine (GKE) Benchmark v2.0.0}, thực nghiệm trực tiếp trên cụm \texttt{vleague-gke-standard} (dự án \texttt{cis-gke-vleague-lab}) vận hành ứng dụng fullstack VLeague tại tên miền \texttt{https://tnvhoang.id.vn}.
 
-Đề tài thiết kế quy trình đánh giá và tăng cường bảo mật cho chín chủ đề thuộc CIS GKE Benchmark v2.0.0. Nhóm dự kiến kiểm tra thủ công trên terminal, chạy tự động bằng Python CLI trên máy trạm và chạy từ xa qua GitHub Actions. Tại thời điểm lập báo cáo, kho mã nguồn có CLI khung và CI kiểm tra mã. Quy trình này chưa được thực nghiệm trên GKE.
+Hệ thống tổ chức theo ba phương pháp đánh giá thống nhất trên cùng phạm vi: (1) kiểm tra thủ công trên terminal (\texttt{gcloud}, \texttt{kubectl}), (2) tự động hóa cục bộ trên máy trạm bằng Python CLI \texttt{cis-gke-audit} và (3) tự động hóa từ xa qua GitHub Actions sử dụng xác thực không khóa tĩnh OIDC/Workload Identity Federation (WIF). Sau khi chốt mốc đánh giá ban đầu (\emph{Before} -- Baseline), nhóm áp dụng lộ trình tăng cường bảo mật cuốn chiếu 3 đợt (\emph{Hardened}) và tái đánh giá (\emph{After}) để kiểm chứng đồng thời mức độ tuân thủ CIS và tính toàn vẹn chức năng ứng dụng.
 
 \section{Nội dung CIS Benchmark áp dụng}
 \label{sec:cis-overview}
 
-CIS công bố benchmark riêng cho GKE Standard và Autopilot. Trong các cấp bảo vệ (\emph{Profile Level}), Level 1 (L1) gồm những thiết lập bảo mật thực tiễn, hạn chế ảnh hưởng đến việc vận hành. Level 2 (L2) mở rộng Level 1 để tăng cường bảo vệ~\mbox{\parencites[tr.~13]{cis-gke-standard-v2}[tr.~13]{cis-gke-autopilot-v2}}.
+CIS GKE Standard Benchmark v2.0.0 bao gồm \textbf{53 khuyến nghị} thuộc ba phần mà người vận hành có thể kiểm tra và cấu hình (Mục 3: Worker Nodes, Mục 4: Policies, Mục 5: Managed Services; Mục 1 và 2 về Control Plane do Google quản lý). Mỗi khuyến nghị được phân loại theo \emph{Profile Level} --- Level 1 (L1) là các thiết lập bảo mật thực tiễn ít ảnh hưởng vận hành, Level 2 (L2) mở rộng bảo vệ theo chiều sâu --- và theo \emph{Assessment Status} gồm \emph{Manual} (cần xác minh ngữ cảnh/ngoại lệ) và \emph{Automated} (có thể kiểm tra tự động theo quy tắc)~\mbox{\sourcepage{cis-gke-standard-v2}{11--13}}.
 
-\emph{Assessment Status} phân biệt khuyến nghị có thể kiểm tra tự động với khuyến nghị cần người đánh giá. Cấp bảo vệ và trạng thái đánh giá do CIS quy định cho từng chế độ~\mbox{\parencites[tr.~11--13]{cis-gke-standard-v2}[tr.~10--13]{cis-gke-autopilot-v2}}. Đề tài dùng hệ ưu tiên riêng với bảy chủ đề cốt lõi (P0) và hai chủ đề mở rộng (P1).
+Trong 53 khuyến nghị của benchmark, đề tài chọn \textbf{12 tiêu chí cốt lõi} bao phủ đủ các lớp bảo mật trọng yếu của ứng dụng VLeague: RBAC và ServiceAccount (4.1.2, 4.1.4, 4.1.5), Pod Security và cách ly workload (4.2.1, 4.6.3, 4.6.4), NetworkPolicy (4.3.1, 4.3.2), quản lý bí mật (4.4.1, 4.4.2), quét lỗ hổng container image (5.1.1) và mã hóa ổ đĩa bằng khóa tự quản CMEK (5.9.1). Toàn bộ 53 khuyến nghị của benchmark được thống kê độ phủ và kết quả tại Chương \ref{chap:results}.
 
 \subsection{Các khuyến nghị Manual}
 \label{subsec:selected-manual}
 
-Bảng \ref{tab:selected-manual} trình bày bốn chủ đề Manual, trong đó mục 4.2.1 chỉ có trên Standard. Người đánh giá xác nhận ngữ cảnh, phạm vi và các ngoại lệ liên quan. Ví dụ, với mục 4.1.5, tắt automount giúp giảm nguy cơ lộ token được gắn tự động. Việc kết luận vẫn cần đối chiếu các mount khai báo riêng và nhu cầu gọi Kubernetes API của workload.
+Bảng \ref{tab:selected-manual} liệt kê tám khuyến nghị Manual trong phạm vi đề tài. Các mục này đòi hỏi xác nhận ngữ cảnh vận hành, phạm vi ngoại lệ và sự phê duyệt của nhóm phụ trách workload (ví dụ: xác nhận Pod nào cần gọi Kubernetes API ở mục 4.1.5, rà danh sách grant đọc Secret hợp lệ ở mục 4.1.2 hoặc xác nhận chuỗi đồng bộ Secret Manager qua ESO ở mục 4.4.2).
 
 \paragraph{Tự động hóa hỗ trợ.}
-Công cụ dự kiến chuẩn hóa cấu hình thu thập được và ghi \texttt{REVIEW} kèm bằng chứng cho trường hợp cần thẩm định. Kết luận sau thẩm định được lưu cùng căn cứ của người đánh giá.
+Công cụ \texttt{cis-gke-audit} thu thập và chuẩn hóa toàn bộ bằng chứng của các mục Manual, đối chiếu với tệp ngữ cảnh phê duyệt \texttt{policy-context.yaml} và đánh dấu \texttt{REVIEW} khi còn thiếu xác nhận thẩm định, giúp rút ngắn thời gian kiểm tra mà vẫn đảm bảo nguyên tắc thẩm định của CIS.
 
 \input{tables/selected-manual}
 
 \subsection{Các khuyến nghị Automated}
 \label{subsec:selected-automated}
 
-Bảng \ref{tab:selected-automated} trình bày năm chủ đề Automated. Công cụ dự kiến đối chiếu cấu hình với điều kiện của từng khuyến nghị. Kết luận phụ thuộc vào chất lượng bằng chứng và độ phủ đánh giá.
-
-Ở mục 4.3.2, Audit Procedure kiểm tra cơ chế thực thi NetworkPolicy. Đề tài kiểm tra thêm độ phủ default-deny ở hai chiều trên namespace workload Standard và ghi kết quả này riêng~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}.
+Bảng \ref{tab:selected-automated} liệt kê bốn khuyến nghị Automated trong phạm vi đề tài. Công cụ đối chiếu trực tiếp bằng chứng đã chuẩn hóa với điều kiện kỹ thuật để kết luận tự động kèm độ phủ đánh giá. Riêng mục 4.3.2, ngoài bước \emph{Audit Procedure} của CIS kiểm tra cơ chế thực thi NetworkPolicy, đề tài mở rộng kiểm tra độ phủ chính sách \texttt{default-deny} hai chiều trên namespace \texttt{vleague} và ghi tách bạch hai kết quả~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}.
 
 \input{tables/selected-automated}
