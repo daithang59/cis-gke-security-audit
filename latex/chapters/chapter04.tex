@@ -167,7 +167,14 @@ Chặn Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} & \emp
 }
 
 \paragraph{Ghi nhận thực tế khi bật \texttt{default-deny-all} trên GKE Dataplane V2:}
-Sau khi áp dụng chính sách \texttt{default-deny-all} ở Đợt 3, kiểm thử đầu cuối phát hiện các kết nối cơ sở dữ liệu mới trên \texttt{/api/teams} gặp lỗi \texttt{getaddrinfo EAI\_AGAIN vleague-postgres-rw.vleague.svc.cluster.local}. Nguyên nhân là trên GKE Dataplane V2 có bật NodeLocal DNSCache, dịch vụ DNS nội bộ \texttt{10.30.0.10} định tuyến trực tiếp tới các Pod \texttt{node-local-dns} (nhãn \texttt{k8s-app=node-local-dns}) trong \texttt{kube-system}, trong khi chính sách \texttt{allow-dns-egress} ban đầu chỉ mở cho nhãn \texttt{k8s-app=kube-dns}. Sau khi mở rộng chính sách \texttt{allow-dns-egress} theo nguyên tắc tối thiểu (\texttt{k8s-app in (kube-dns, node-local-dns)} trong \texttt{kube-system}, chỉ cổng \texttt{53 UDP/TCP}), truy vấn DNS nội bộ phân giải tức thì về \texttt{10.30.11.37}, toàn bộ 6/6 API đầu cuối phản hồi \texttt{200 OK} trong 250--694\,ms và Pod kiểm thử ngoài chính sách \texttt{netpol-probe} vẫn bị chặn hoàn toàn khi kết nối tới \texttt{vleague-postgres-rw:5432} (\texttt{EXIT\_CODE=1}).
+Sau khi áp dụng chính sách \texttt{default-deny-all} ở Đợt 3, kiểm thử đầu cuối phát hiện các kết nối cơ sở dữ liệu mới trên \texttt{/api/teams} gặp lỗi \texttt{getaddrinfo EAI\_AGAIN vleague-postgres-rw.vleague.svc.cluster.local}. Nguyên nhân là trên GKE Dataplane V2 có bật NodeLocal DNSCache, dịch vụ DNS nội bộ \texttt{10.30.0.10} định tuyến trực tiếp tới các Pod \texttt{node-local-dns} (nhãn \texttt{k8s-app=node-local-dns}) trong \texttt{kube-system}, trong khi chính sách \texttt{allow-dns-egress} ban đầu chỉ mở cho nhãn \texttt{k8s-app=kube-dns}. Sau khi mở rộng chính sách \texttt{allow-dns-egress} theo nguyên tắc tối thiểu (\texttt{k8s-app in (kube-dns, node-local-dns)} trong \texttt{kube-system}, chỉ cổng \texttt{53 UDP/TCP}), truy vấn DNS nội bộ phân giải tức thì về \texttt{10.30.11.37}, toàn bộ 6/6 API đầu cuối phản hồi \texttt{200 OK} trong 250--694\,ms và Pod kiểm thử ngoài chính sách \texttt{netpol-probe} vẫn bị chặn hoàn toàn khi kết nối tới \texttt{vleague-postgres-rw:5432} (\texttt{EXIT\_CODE=1}), như minh họa tại Hình~\ref{fig:ch4-wave3-dns-fix} và Hình~\ref{fig:ch4-networkpolicy-probe}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{ch4-wave3-dns-fix.png}
+  \caption{Chẩn đoán và khắc phục sự cố \texttt{node-local-dns} khi bật \texttt{default-deny-all} trên GKE Dataplane V2 (6/6 API đạt \texttt{200 OK})}
+  \label{fig:ch4-wave3-dns-fix}
+\end{figure}
 
 \begin{figure}[htbp]
   \centering
@@ -192,6 +199,20 @@ Sau khi áp dụng chính sách \texttt{default-deny-all} ở Đợt 3, kiểm t
 
 \begin{figure}[htbp]
   \centering
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-gcp-dataplane-wif.png}}
+  \caption{Cấu hình GKE Standard bật Dataplane V2, NodeLocal DNSCache, Private Nodes và Workload Identity Federation (CIS 4.3.1, 4.4.2)}
+  \label{fig:ch4-gcp-dataplane-wif}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-gcp-artifact-scan.png}}
+  \caption{Bằng chứng quét lỗ hổng Artifact Analysis đang hoạt động cho image \texttt{api} gắn thẻ \texttt{ci-48339149531} trên Artifact Registry (CIS 5.1.1)}
+  \label{fig:ch4-gcp-artifact-scan}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
   \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-gcp-cmek-disk.png}}
   \caption{Bằng chứng ổ đĩa Persistent Disk của cụm PostgreSQL (\texttt{vleague-postgres-1}) được mã hóa bằng Cloud KMS \texttt{vleague-pd-cmek} (CIS 5.9.1)}
   \label{fig:ch4-gcp-cmek-disk}
@@ -200,4 +221,11 @@ Sau khi áp dụng chính sách \texttt{default-deny-all} ở Đợt 3, kiểm t
 \section{Kết quả Remote Audit qua GitHub Actions và kiểm thử ca lỗi ERROR}
 \label{sec:res-remote-audit}
 
-Lượt chạy chính thức \texttt{remote-audit.yml} cho mốc \emph{Before} (GitHub Actions run \texttt{48351388743}, \texttt{manifest\_revision = baseline@6bae343}, mã nguồn CLI commit \texttt{eeb2671}, policy SHA-256 \texttt{06dd0f14...}) đã hoàn tất thành công qua xác thực OIDC/WIF không khóa tĩnh và GKE DNS endpoint, đạt \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR}, đồng thời xác nhận \texttt{sa-cis-auditor} bị từ chối quyền đọc Secret và quyền ghi tài nguyên Kubernetes. Lượt chạy \texttt{remote-audit.yml} cho mốc \emph{After} (\texttt{hardened@2e2fff8}) để đối chiếu chi tiết bốn trường nghiệp vụ với kết quả Local CLI cùng bằng chứng ca kiểm thử lỗi trả về trạng thái \texttt{ERROR} sẽ được bổ sung hoàn thiện ngay sau khi chạy workflow trên cụm Hardened hiện hành.
+Lượt chạy chính thức \texttt{remote-audit.yml} cho mốc \emph{Before} (GitHub Actions run \texttt{48351388743}, \texttt{manifest\_revision = baseline@6bae343}, mã nguồn CLI commit \texttt{eeb2671}, policy SHA-256 \texttt{06dd0f14...}) đã hoàn tất thành công qua xác thực OIDC/WIF không khóa tĩnh và GKE DNS endpoint, đạt \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR}, đồng thời xác nhận \texttt{sa-cis-auditor} bị từ chối quyền đọc Secret và quyền ghi tài nguyên Kubernetes (Hình~\ref{fig:ch4-github-actions-runs}). Lượt chạy \texttt{remote-audit.yml} cho mốc \emph{After} (\texttt{hardened@2e2fff8}) để đối chiếu chi tiết bốn trường nghiệp vụ với kết quả Local CLI cùng bằng chứng ca kiểm thử lỗi trả về trạng thái \texttt{ERROR} sẽ được bổ sung hoàn thiện ngay sau khi chạy workflow trên cụm Hardened hiện hành.
+
+\begin{figure}[htbp]
+  \centering
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-github-actions-runs.png}}
+  \caption{Các workflow CI/CD và Remote CIS Audit chạy thành công bằng OIDC/WIF trên GitHub Actions}
+  \label{fig:ch4-github-actions-runs}
+\end{figure}
