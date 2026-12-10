@@ -1,19 +1,33 @@
-\resizebox{0.98\textwidth}{!}{%
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  node distance=4mm,
   every node/.style={font=\scriptsize,align=center},
-  box/.style={draw=reportblue,rounded corners=4pt,fill=reportlight,text width=2.8cm,minimum height=13mm},
-  arrow/.style={-{Latex[length=2mm]},thick,draw=reportblue}
+  box/.style={draw=reportblue,rounded corners=4pt,fill=reportlight,text width=2.9cm,minimum height=24mm,inner sep=4pt},
+  subbox/.style={draw=reportblue!85,rounded corners=3pt,fill=white,text width=4.3cm,minimum height=11.5mm,inner sep=3.5pt},
+  arrow/.style={-{Latex[length=1.8mm]},thick,draw=reportblue},
+  line/.style={thick,draw=reportblue}
 ]
-  \node[box] (login) {1. Mở Terminal \&\\Xác thực CLI\\(\texttt{gcloud}, \texttt{kubectl})};
-  \node[box,right=of login] (root) {2. Đọc nguồn Cloud\\và Kubernetes\\theo phạm vi};
-  \node[box,right=of root] (filter) {3. Lọc trường JSON\\Tra cứu tài liệu\\CIS Benchmark PDF};
-  \node[box,right=of filter] (review) {4. Đối chiếu tiêu chí\\và xác minh\\ngữ cảnh};
-  \node[box,right=of review] (record) {5. Ghi kết luận,\\minh chứng\\và phạm vi};
+  \node[box] (login) {\textbf{1. Xác thực \& chốt phạm vi}\\[2pt]\texttt{gcloud auth}, \texttt{get-credentials}, \texttt{kubectl config}\\[1pt]{\tiny (Project, Cluster, Mode)}};
 
-  \draw[arrow] (login) -- (root);
-  \draw[arrow] (root) -- (filter);
-  \draw[arrow] (filter) -- (review);
-  \draw[arrow] (review) -- (record);
+  \coordinate (s1) at ([xshift=3.5mm]login.east);
+  \node[subbox,anchor=south west] (gcp) at ([xshift=7mm,yshift=2mm]login.east) {\textbf{2a. \texttt{gcloud} (Google Cloud)}\\[1pt]{\tiny \texttt{clusters}, \texttt{subnets}, \texttt{services}, \texttt{artifacts}}\\ {\tiny (CIS 4.3.1, 5.1.1, 5.6.1, 5.6.3)}};
+  \node[subbox,anchor=north west] (k8s) at ([xshift=7mm,yshift=-2mm]login.east) {\textbf{2b. \texttt{kubectl get} (Kubernetes)}\\[1pt]{\tiny \texttt{Namespace, Pod, Workload, SA, RBAC, NetPol}}\\ {\tiny (CIS 4.1.4, 4.1.5, 4.2.1, 4.3.2, 4.6.3)}};
+
+  \coordinate (m1) at ([xshift=3.5mm]gcp.east |- login.east);
+  \node[box,anchor=west] (filter) at ([xshift=7mm]gcp.east |- login.east) {\textbf{3. Lọc JSON \& đối chiếu CIS}\\[2pt]\texttt{--format=json}, \texttt{jsonpath}; loại secret/token; tra cứu \emph{Audit Procedure} v2.0.0};
+
+  \node[box,anchor=west] (review) at ([xshift=4.5mm]filter.east) {\textbf{4. Thẩm định ngữ cảnh}\\[2pt]Xác nhận mục Manual \& ngoại lệ {\tiny (4.1.5, 4.2.1, 4.6.3)} với nhóm workload};
+
+  \node[box,anchor=west] (record) at ([xshift=4.5mm]review.east) {\textbf{5. Ghi biên bản đối chiếu}\\[2pt]Ghi 5 trạng thái {\tiny (PASS, FAIL, REVIEW, N/A, ERROR)}, minh chứng \& độ phủ};
+
+  \draw[line] (login.east) -- (s1);
+  \draw[arrow] (s1) |- (gcp.west);
+  \draw[arrow] (s1) |- (k8s.west);
+
+  \draw[line] (gcp.east) -| (m1);
+  \draw[line] (k8s.east) -| (m1);
+  \draw[arrow] (m1) -- (filter.west);
+
+  \draw[arrow] (filter.east) -- (review.west);
+  \draw[arrow] (review.east) -- (record.west);
 \end{tikzpicture}%
 }

@@ -5,7 +5,7 @@
 \clubpenalty=10000
 \widowpenalty=10000
 
-Chương này trình bày mô hình triển khai, quy trình kiểm tra thủ công và thiết kế công cụ đánh giá cấu hình GKE theo CIS Benchmark v2.0.0. Tại thời điểm lập báo cáo, nhóm chưa khởi tạo được môi trường Google Cloud do hạn chế kinh phí. Các sơ đồ, câu lệnh và tiêu chí dưới đây mô tả phương án triển khai dự kiến. Kết quả trên GKE sẽ được bổ sung sau khi có hạ tầng thực nghiệm.
+Chương này trình bày mô hình hệ thống cùng các thành phần triển khai, quy trình thực hiện thủ công và phương án triển khai tự động hóa đánh giá cấu hình GKE theo CIS Benchmark v2.0.0. Tại thời điểm lập báo cáo, nhóm chưa khởi tạo được môi trường Google Cloud do hạn chế kinh phí. Các sơ đồ, câu lệnh và tiêu chí dưới đây mô tả phương án triển khai dự kiến. Kết quả trên GKE sẽ được bổ sung sau khi có hạ tầng thực nghiệm.
 
 \newcommand{\chapterthreefigure}[4][0.5\textheight]{%
   \par\smallskip\noindent
@@ -38,26 +38,24 @@ Chương này trình bày mô hình triển khai, quy trình kiểm tra thủ c�
   Với 4.3.2, ghi riêng kết quả Audit CIS và kiểm tra default-deny mở rộng.%
 }
 
-\section{Mô hình triển khai}
+\section{Mô hình hệ thống}
 \label{sec:system-architecture}
 
-\subsection{Mô hình kiến trúc tổng thể}
+\subsection{Kiến trúc tổng thể và các thành phần}
 
-Hình \ref{fig:ch3-system} phân biệt luồng đánh giá chỉ đọc và luồng thay đổi có phê duyệt. Kết quả đánh giá được lưu riêng để nhóm xem xét trước khi quyết định khắc phục.
+Hình \ref{fig:ch3-system} minh họa mô hình kiến trúc tổng thể của hệ thống, tách bạch luồng đánh giá chỉ đọc và luồng thay đổi cấu hình có phê duyệt. Toàn bộ kết quả đánh giá được lưu tách riêng để nhóm xem xét trước khi thực hiện bước khắc phục.
 
-\chapterthreefigure[0.45\textheight]{ch3-system-architecture.pdf}{Kiến trúc tổng thể hệ thống đánh giá bảo mật GKE dự kiến}{fig:ch3-system}
+\chapterthreefigure[0.45\textheight]{ch3-system-architecture.pdf}{Mô hình kiến trúc tổng thể hệ thống đánh giá bảo mật GKE}{fig:ch3-system}
 
-Các Hình \ref{fig:manual-workflow}--\ref{fig:remote-workflow} ở Chương 2 mô tả trình tự của từng phương pháp. Manual dùng \texttt{gcloud} và \texttt{kubectl}. Local và Remote dùng chung Python Audit Engine. Cả ba đọc cấu hình hạ tầng qua Google Cloud API và đối tượng Kubernetes qua endpoint riêng của cụm cần kiểm tra~\mbox{\parencite{project-overview}}.
+Trình tự thực thi chi tiết của ba phương pháp (Manual, Automated Local và Remote Automated) đã được xác định tại Chương 2 (Hình \ref{fig:manual-workflow}--\ref{fig:remote-workflow}). Trong mô hình triển khai này, phương pháp Manual dùng \texttt{gcloud} và \texttt{kubectl}, còn Local và Remote dùng chung Python Audit Engine; cả ba đều truy vấn cấu hình hạ tầng qua Google Cloud API và tài nguyên Kubernetes qua endpoint riêng của từng cụm~\mbox{\parencite{project-overview}}.
 
-GitHub Actions CI hiện kiểm tra mã Python và có bước kiểm tra Terraform khi có tệp cấu hình. Quy trình đánh giá dự kiến chạy từ máy trạm hoặc runner bên ngoài cụm với quyền đọc. Áp dụng kế hoạch Terraform và khắc phục cấu hình cần phê duyệt riêng. Sau thay đổi, nhóm kiểm tra lại chức năng và đối chiếu bằng chứng trước và sau.
+GitHub Actions CI hiện kiểm tra mã Python và có bước kiểm tra Terraform khi có tệp cấu hình. Luồng đánh giá chạy từ máy trạm hoặc runner ngoài cụm với quyền chỉ đọc; mọi thay đổi hạ tầng qua Terraform apply hoặc tăng cường bảo mật đều đi qua bước phê duyệt riêng rồi kiểm tra lại chức năng và đối chiếu trước/sau.
 
-\subsection{Các thành phần trong mô hình}
-
-Bảng \ref{tab:ch3-components} mô tả vai trò của các thành phần. Mỗi cụm cần đường truy cập và quyền đọc phù hợp với phạm vi đánh giá.
+Bảng \ref{tab:ch3-components} giải thích vai trò và giao tiếp của từng thành phần trong mô hình. Mỗi cụm cần đường truy cập và quyền đọc phù hợp với phạm vi đánh giá.
 
 {\small\setstretch{1.1}
 \begin{longtable}{@{}L{3.9cm} L{10.7cm}@{}}
-\caption{Thành phần và vai trò trong mô hình triển khai}\label{tab:ch3-components}\\
+\caption{Thành phần và vai trò trong mô hình hệ thống}\label{tab:ch3-components}\\
 \toprule
 \tablehead Thành phần & \tablehead Vai trò và giao tiếp \\
 \midrule
@@ -69,7 +67,7 @@ Bảng \ref{tab:ch3-components} mô tả vai trò của các thành phần. Mỗ
 \bottomrule
 \endlastfoot
 Máy trạm quản trị & Thực hiện Manual hoặc chạy Python CLI theo phương thức Local. \\
-GitHub repository và Actions & Quản lý phiên bản, kiểm tra mã và xét duyệt thay đổi. Workflow Remote dự kiến chạy và lưu báo cáo riêng theo từng cụm. \\
+GitHub repository và Actions & Quản lý phiên bản, kiểm tra mã và xét duyệt thay đổi. Workflow Remote chạy và lưu báo cáo riêng theo từng cụm. \\
 Terraform và Cloud Storage & Terraform quản lý hạ tầng qua Google Cloud API. Backend GCS giới hạn quyền truy cập và tách state theo lớp dùng chung, Standard và Autopilot. \\
 VPC, subnet và hai cụm GKE & Subnet cung cấp đường mạng cho node và Pod. GKE quản lý control plane của cả hai cụm và cả hạ tầng node của Autopilot. \\
 Artifact Registry và Artifact Analysis & Lưu image Docker của workload lab và cung cấp chức năng quét lỗ hổng. Dịch vụ và từng kho liên quan được kiểm tra riêng. \\
@@ -79,7 +77,7 @@ Python CLI và đầu ra & Thu thập và chuẩn hóa bằng chứng, áp dụn
 \end{longtable}
 }
 
-\subsection{Thiết kế môi trường triển khai}
+\subsection{Hạ tầng Google Cloud và thông số môi trường}
 
 Hình \ref{fig:ch3-infra} đặt control plane do Google quản lý và các dịch vụ cấp project ngoài các subnet của khách hàng. Hai subnet thuộc cùng VPC dự kiến. Mỗi subnet dành cho node và Pod của một cụm. Bảng \ref{tab:ch3-env} ghi các thông số đề xuất và những giá trị cần xác nhận sau provisioning. Hiện chưa có giá trị quan sát trên GKE.
 
@@ -347,11 +345,11 @@ Loại endpoint, trạng thái các trường, CIDR và căn cứ phê duyệt. 
 
 \section{Triển khai tự động hóa (Automation)}
 
-\subsection{Thiết kế công cụ tự động hóa}
+\subsection{Triển khai công cụ và ánh xạ quy tắc CIS}
 
-CLI \texttt{cis-gke-audit} hiện nhận tham số và hiển thị thông tin cụm. Các bộ thu thập, chuẩn hóa, đánh giá và xuất báo cáo đang ở dạng khung. Hình \ref{fig:ch3-engine} và Bảng \ref{tab:ch3-modules} mô tả thiết kế dự kiến~\mbox{\parencites{project-overview}{project-collaboration}}.
+Dựa trên phương pháp tự động hóa đã xác định ở Mục \ref{sec:automated-method}, công cụ CLI \texttt{cis-gke-audit} hiện đã có phần khung nhận tham số và hiển thị thông tin cụm; các thành phần thu thập, chuẩn hóa, đánh giá và xuất báo cáo được tổ chức theo cấu trúc ở Hình \ref{fig:ch3-engine} và Bảng \ref{tab:ch3-modules}~\mbox{\parencites{project-overview}{project-collaboration}}.
 
-\chapterthreefigure{ch3-audit-engine.pdf}{Kiến trúc thành phần của công cụ CIS GKE Audit}{fig:ch3-engine}
+\chapterthreefigure{ch3-audit-engine.pdf}{Cấu trúc thành phần triển khai của công cụ \texttt{cis-gke-audit}}{fig:ch3-engine}
 
 Mỗi phiên dùng một nguồn dữ liệu. Với GKE thật, công cụ xác nhận cụm và chế độ qua GKE API trước khi đọc cấu hình. Trong kiểm thử ngoại tuyến, công cụ lấy cụm và chế độ từ metadata của bộ dữ liệu mẫu (fixture). Cả hai nguồn đi qua cùng quy trình đánh giá, với chỉ dấu \texttt{data\_source} lần lượt là \texttt{live\_gke} hoặc \texttt{fixture}.
 
@@ -380,11 +378,11 @@ Reporter & Kết quả, cụm và nguồn dữ liệu. & JSON, HTML và tóm t�
 
 Một kết quả kiểm tra (finding) ghi mã CIS, phiên bản benchmark, chế độ và đối tượng. Kết quả nêu trạng thái, lý do và bằng chứng (evidence) đã lọc, kèm nguồn, trường quan sát và thời điểm thu. Nếu còn lỗi hoặc cần người đánh giá thẩm định, thông tin đó được ghi cùng kết quả.
 
-\subsection{Logic kiểm tra các khuyến nghị CIS}
+\subsection{Cài đặt logic đánh giá và ánh xạ các mục kiểm tra}
 
-Hình \ref{fig:ch3-eval} mô tả cách xác định trạng thái của một đối tượng. Nếu sai cụm hoặc chế độ, công cụ dừng phiên đánh giá và ghi lỗi. Khi kiểm tra Autopilot, Rule Registry bỏ hai ID chỉ có trên Standard. \texttt{N/A} dùng cho trường hợp đã xác nhận không áp dụng.
+Hình \ref{fig:ch3-eval} thể hiện cây quyết định áp dụng trong \texttt{Evaluator} để gán năm trạng thái đã quy ước ở Mục \ref{sec:automated-method} cho từng đối tượng. Nếu sai cụm hoặc sai chế độ, công cụ dừng phiên đánh giá và ghi lỗi. Khi kiểm tra Autopilot, \texttt{Rule Registry} tự động loại bỏ hai ID chỉ có trên Standard (4.2.1 và 4.3.2); trạng thái \texttt{N/A} dùng cho các trường hợp đã xác nhận không áp dụng.
 
-\chapterthreefigure{ch3-rule-evaluation.pdf}{Luồng đánh giá một khuyến nghị CIS}{fig:ch3-eval}
+\chapterthreefigure{ch3-rule-evaluation.pdf}{Cây quyết định gán trạng thái đánh giá một khuyến nghị CIS}{fig:ch3-eval}
 
 Theo đối tượng, ghi \texttt{FAIL} khi có bằng chứng vi phạm và giữ lỗi thu thập đi kèm. Nếu chưa xác nhận vi phạm nhưng lỗi truy vấn làm mất bằng chứng bắt buộc, ghi \texttt{ERROR}. Dùng \texttt{REVIEW} khi cần xác nhận ngữ cảnh hoặc ngoại lệ. Kết luận \texttt{PASS} cần đủ bằng chứng và thẩm định bắt buộc.
 
@@ -422,11 +420,11 @@ Bảng \ref{tab:ch3-rule-map} tóm tắt nguồn dữ liệu và công việc c�
 }
 \end{minipage}
 
-\subsection{Tự động hóa trên một máy (Local)}
+\subsection{Triển khai tự động hóa trên một máy (Local)}
 
-Hình \ref{fig:ch3-local} mô tả kiểm tra một cụm từ máy trạm. Máy trạm cần Python, Application Default Credentials (ADC) cho Google Cloud và kube context của cụm. Người chạy chỉ định project, vị trí, tên cụm và phạm vi namespace. Công cụ dự kiến xác minh cụm trước khi đọc và lưu báo cáo tại máy trạm.
+Hình \ref{fig:ch3-local} thể hiện cách triển khai đánh giá một cụm từ máy trạm. Máy trạm cần Python, Application Default Credentials (ADC) cho Google Cloud và kube context của cụm. Người chạy chỉ định project, vị trí, tên cụm và phạm vi namespace; công cụ xác minh cụm trước khi truy vấn chỉ đọc và lưu báo cáo trực tiếp tại máy trạm.
 
-\chapterthreefigure{ch3-local-automation.pdf}{Mô hình tự động đánh giá một cụm từ máy trạm}{fig:ch3-local}
+\chapterthreefigure{ch3-local-automation.pdf}{Triển khai tự động đánh giá một cụm từ máy trạm (Local)}{fig:ch3-local}
 
 Ví dụ dưới đây dùng các tham số hiện có trong CLI. Thu thập dữ liệu, tuỳ chọn phạm vi và tệp đầu ra JSON/HTML thuộc thiết kế cần hoàn thiện.
 
@@ -439,11 +437,11 @@ cis-gke-audit audit --project "$PROJECT_ID" \
 
 Khi nghiệm thu, đối chiếu thông tin cụm, phạm vi, thời điểm và bằng chứng của báo cáo Local với biên bản Manual. Kiểm tra cú pháp và bộ dữ liệu mẫu là bước chuẩn bị trước khi thử qua API thật.
 
-\subsection{Tự động hóa từ xa trên nhiều đối tượng (Remote)}
+\subsection{Triển khai tự động hóa từ xa trên nhiều đối tượng (Remote)}
 
-Hình \ref{fig:ch3-remote} mô tả workflow dự kiến chạy qua \texttt{workflow\_dispatch}. Mỗi cụm trong ma trận có một job riêng với cùng phiên bản CLI. Runner xác minh chế độ cụm rồi xuất tệp báo cáo (artifact) riêng. Tùy chọn \texttt{fail-fast: false} cho phép các job còn lại tiếp tục khi một job lỗi.
+Hình \ref{fig:ch3-remote} thể hiện cách triển khai workflow GitHub Actions theo phương pháp ở Mục \ref{sec:remote-method}, chạy qua \texttt{workflow\_dispatch}. Mỗi cụm trong ma trận có một job riêng dùng cùng phiên bản CLI, xác minh chế độ cụm rồi xuất tệp báo cáo (artifact) riêng. Tùy chọn \texttt{fail-fast: false} đảm bảo các job còn lại tiếp tục hoàn tất khi một job lỗi.
 
-\chapterthreefigure{ch3-remote-automation.pdf}{Mô hình đánh giá nhiều cụm từ xa qua GitHub Actions}{fig:ch3-remote}
+\chapterthreefigure{ch3-remote-automation.pdf}{Triển khai đánh giá nhiều cụm từ xa qua GitHub Actions (Remote)}{fig:ch3-remote}
 
 Runner nhận thông tin xác thực ngắn hạn qua OIDC và Workload Identity Federation (WIF). Quyền tin cậy giới hạn theo repository và ref hoặc môi trường đã duyệt. IAM và RBAC cấp quyền đọc theo phạm vi.
 
@@ -453,7 +451,7 @@ Job tổng hợp đối chiếu danh sách cụm trong ma trận với trạng t
 
 Nhóm diễn giải “một máy và nhiều máy” theo đối tượng quản trị. Local dùng một máy trạm để kiểm tra một cụm. Remote dùng các job runner để đánh giá nhiều cụm. Số cụm và số job không xác định số máy vật lý. Cách diễn giải này cần giảng viên xác nhận.
 
-\subsection{Thiết kế đầu ra và báo cáo kết quả}
+\subsection{Đầu ra báo cáo và bảng tổng hợp kết quả tự động hóa}
 
 Terminal dự kiến hiển thị tóm tắt phạm vi và lỗi. Báo cáo \texttt{report.json} lưu thông tin cụm, benchmark và nguồn dữ liệu. Kết quả theo đối tượng (\texttt{findings}) và theo khuyến nghị (\texttt{control\_summary}) đi cùng lỗi thu thập và độ phủ. \texttt{report.html} trình bày cùng nội dung. Hình \ref{fig:ch3-html} minh họa bố cục với các ô thống kê để trống.
 
