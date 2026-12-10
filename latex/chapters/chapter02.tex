@@ -4,7 +4,7 @@
 \section{Phương pháp thủ công (Manual)}
 \label{sec:manual-method}
 
-Phương pháp thủ công rút gọn việc kiểm tra trên terminal thành hai nhóm lệnh gốc chỉ đọc, áp dụng thống nhất cho chín chủ đề CIS. Với lớp Google Cloud, nhóm lệnh \texttt{gcloud} (\texttt{container clusters describe}, \texttt{compute networks subnets describe}, \texttt{services list -{}-enabled}, \texttt{artifacts repositories describe}) phục vụ các mục 4.3.1, 5.1.1, 5.6.1/5.4.1 và 5.6.3/5.4.2. Với lớp Kubernetes, nhóm lệnh \texttt{kubectl get} đọc \texttt{Namespace}, \texttt{Pod}, mẫu workload, \texttt{ServiceAccount}, RBAC và \texttt{NetworkPolicy} phục vụ các mục 4.1.4, 4.1.5, 4.2.1, 4.3.2 và 4.6.3 (cú pháp chi tiết tại Mục \ref{subsec:ch3-manual-prep}).
+Phương pháp thủ công rút gọn việc kiểm tra trên terminal thành hai nhóm lệnh gốc chỉ đọc, áp dụng thống nhất cho 12 tiêu chí CIS GKE Standard v2.0.0. Với lớp Google Cloud, nhóm lệnh \texttt{gcloud} (\texttt{container clusters describe}, \texttt{services list -{}-enabled}, \texttt{artifacts repositories describe}, \texttt{secrets describe}, \texttt{compute disks describe}) phục vụ các mục 4.3.1, 4.4.2, 5.1.1 và 5.9.1. Với lớp Kubernetes, nhóm lệnh \texttt{kubectl get} đọc \texttt{Namespace}, \texttt{Pod}, mẫu workload, \texttt{ServiceAccount}, RBAC, \texttt{NetworkPolicy}, \texttt{StorageClass}, \texttt{PVC/PV} và tài nguyên ESO phục vụ các mục 4.1.2, 4.1.4, 4.1.5, 4.2.1, 4.3.2, 4.4.1, 4.6.3 và 4.6.4 (cú pháp chi tiết tại Mục \ref{subsec:ch3-manual-prep}).
 
 \begin{center}
   \vspace{-2pt}
@@ -15,13 +15,13 @@ Phương pháp thủ công rút gọn việc kiểm tra trên terminal thành ha
   \vspace{-2pt}
 \end{center}
 
-{\setstretch{1.15}
+{\setstretch{1.14}
 \begin{enumerate}[leftmargin=0.95cm,itemsep=1pt,topsep=2pt,parsep=0pt]
-  \item \textbf{Xác thực và chốt phạm vi.} Đăng nhập danh tính chỉ đọc bằng \texttt{gcloud} và \texttt{kubectl}; đối chiếu project, vị trí, cụm, chế độ (\texttt{autopilot.enabled}) và kube context.
-  \item \textbf{Thu thập chỉ đọc theo hai lớp.} Chạy hai nhóm lệnh gốc \texttt{gcloud} và \texttt{kubectl get} xuất JSON theo phạm vi namespace đã định.
-  \item \textbf{Lọc JSON và đối chiếu CIS.} Trích trường quan sát bằng \texttt{jsonpath}/\texttt{-{}-format=json}, loại bỏ secret/token; chọn đúng benchmark (Standard/Autopilot) để đối chiếu \emph{Audit Procedure}.
-  \item \textbf{Thẩm định ngữ cảnh.} Xác nhận các mục Manual và ngoại lệ (4.1.5, 4.2.1, 4.6.3) với nhóm phụ trách workload.
-  \item \textbf{Ghi biên bản đối chiếu.} Ghi trạng thái (\texttt{PASS}, \texttt{FAIL}, \texttt{REVIEW}, \texttt{N/A}, \texttt{ERROR}), minh chứng và phần chưa đọc được làm chuẩn đối chiếu cho Local và Remote.
+  \item \textbf{Xác thực và chốt phạm vi.} Đăng nhập danh tính chỉ đọc bằng \texttt{gcloud} và \texttt{kubectl}; đối chiếu project \texttt{cis-gke-vleague-lab}, cụm \texttt{vleague-gke-standard}, chế độ GKE Standard và kube context.
+  \item \textbf{Thu thập chỉ đọc theo hai lớp.} Chạy hai nhóm lệnh gốc \texttt{gcloud} và \texttt{kubectl get} xuất JSON theo phạm vi cụm và namespace \texttt{vleague}.
+  \item \textbf{Lọc JSON và đối chiếu CIS.} Trích trường quan sát bằng \texttt{jsonpath}/\texttt{-{}-format=json}, loại bỏ giá trị Secret và token; đối chiếu từng tiêu chí với \emph{Audit Procedure} v2.0.0.
+  \item \textbf{Thẩm định ngữ cảnh.} Xác nhận tám mục Manual và ngoại lệ (như quyền đọc Secret ở 4.1.2, nhu cầu API của CNPG ở 4.1.5, chuỗi ESO ở 4.4.2) theo \texttt{policy-context.yaml}.
+  \item \textbf{Ghi biên bản đối chiếu.} Ghi trạng thái (\texttt{PASS}, \texttt{FAIL}, \texttt{REVIEW}, \texttt{N/A}, \texttt{ERROR}), minh chứng và độ phủ làm chuẩn đối chiếu cho Local và Remote.
 \end{enumerate}
 }
 
@@ -29,7 +29,7 @@ Phương pháp thủ công rút gọn việc kiểm tra trên terminal thành ha
 \section{Phương pháp tự động (Automated)}
 \label{sec:automated-method}
 
-Để chuẩn hóa thu thập và giảm thao tác lặp lại trên terminal, nhóm xây dựng công cụ Python CLI \texttt{cis-gke-audit} sử dụng Google Cloud API (\texttt{GcpCollector}) và Kubernetes Python Client (\texttt{K8sCollector}). Mỗi phiên nhận một nguồn dữ liệu (\texttt{live\_gke} hoặc \texttt{fixture} ngoại tuyến) và đi qua chu trình năm tác vụ ở Hình \ref{fig:automated-workflow}.
+Để chuẩn hóa thu thập và tránh sai sót khi kiểm tra lặp lại trước/sau hardening, nhóm phát triển công cụ Python CLI \texttt{cis-gke-audit} sử dụng Google Cloud API (\texttt{GcpCollector}) và Kubernetes Python Client (\texttt{K8sCollector}). Mỗi phiên nhận một nguồn dữ liệu (\texttt{live\_gke} hoặc \texttt{fixture} ngoại tuyến) cùng tệp ngữ cảnh \texttt{policy-context.yaml} và chạy qua chu trình năm tác vụ ở Hình \ref{fig:automated-workflow}.
 
 \begin{center}
   \vspace{-2pt}
@@ -40,13 +40,13 @@ Phương pháp thủ công rút gọn việc kiểm tra trên terminal thành ha
   \vspace{-4pt}
 \end{center}
 
-{\small\setstretch{1.12}
+{\small\setstretch{1.11}
 \begin{enumerate}[leftmargin=0.9cm,itemsep=0.5pt,topsep=2pt,parsep=0pt]
-  \item \textbf{Xác minh Target và chế độ.} Dùng ADC và kubeconfig gọi GKE API đọc \texttt{autopilot.enabled} (hoặc metadata fixture), xác nhận khớp cụm rồi nạp \texttt{Rule Registry} v2.0.0 tương ứng.
-  \item \textbf{Thu thập song song chỉ đọc.} \texttt{K8sCollector} đọc workload/RBAC/NetworkPolicy (CIS 4.1.4, 4.1.5, 4.2.1, 4.3.2, 4.6.3); \texttt{GcpCollector} đọc cụm, subnet, dịch vụ và kho image (CIS 4.3.1, 5.1.1, 5.6.1/5.4.1, 5.6.3/5.4.2).
-  \item \textbf{Chuẩn hóa bằng chứng.} \texttt{Evidence Normalizer} lọc trường theo \texttt{Evidence Schema}, loại dữ liệu nhạy cảm, gắn nguồn, thời điểm và lỗi đọc theo từng API.
-  \item \textbf{Đánh giá quy tắc.} \texttt{Evaluator} đối chiếu bằng chứng và ngữ cảnh để gán năm trạng thái: \texttt{PASS} (đạt), \texttt{FAIL} (vi phạm), \texttt{REVIEW} (cần thẩm định), \texttt{N/A} (không áp dụng) và \texttt{ERROR} (thiếu bằng chứng do lỗi).
-  \item \textbf{Xuất báo cáo.} \texttt{Reporter} tổng hợp theo đối tượng, theo khuyến nghị và độ phủ ra các định dạng tại Bảng \ref{tab:audit-outputs}.
+  \item \textbf{Xác minh Target và chế độ.} Dùng ADC và kubeconfig gọi GKE API xác nhận cụm \texttt{GKE Standard} (hoặc đọc metadata fixture), khớp ngữ cảnh rồi nạp 12 quy tắc trong \texttt{Rule Registry} v2.0.0.
+  \item \textbf{Thu thập song song chỉ đọc.} \texttt{K8sCollector} đọc workload, SA, RBAC, NetworkPolicy, ESO và PVC/PV (CIS 4.1.2, 4.1.4, 4.1.5, 4.2.1, 4.3.2, 4.4.1, 4.6.3, 4.6.4); \texttt{GcpCollector} đọc cụm, Artifact Registry, metadata Secret Manager và khóa KMS của ổ đĩa (CIS 4.3.1, 4.4.2, 5.1.1, 5.9.1).
+  \item \textbf{Chuẩn hóa bằng chứng.} \texttt{Evidence Normalizer} trích trường theo \texttt{Evidence Schema}, loại bỏ dữ liệu nhạy cảm, gắn nguồn, thời điểm và ghi lỗi đọc từng API.
+  \item \textbf{Đánh giá quy tắc.} \texttt{Evaluator} kết hợp bằng chứng và \texttt{policy-context.yaml} để gán năm trạng thái: \texttt{PASS} (đạt), \texttt{FAIL} (vi phạm), \texttt{REVIEW} (cần thẩm định), \texttt{N/A} (không áp dụng) và \texttt{ERROR} (thiếu bằng chứng do lỗi).
+  \item \textbf{Xuất báo cáo.} \texttt{Reporter} xuất \texttt{report.json}, \texttt{report.html}, tóm tắt CLI và hỗ trợ lệnh \texttt{compare} đối chiếu Before/After (Bảng \ref{tab:audit-outputs}).
 \end{enumerate}
 }
 \vspace{-4pt}
@@ -56,7 +56,7 @@ Phương pháp thủ công rút gọn việc kiểm tra trên terminal thành ha
 \section{Phương pháp tự động từ xa (Remote Automated)}
 \label{sec:remote-method}
 
-Phương pháp Remote triển khai cùng công cụ \texttt{cis-gke-audit} trên GitHub Actions, kích hoạt theo yêu cầu qua \texttt{workflow\_dispatch} để đánh giá lặp lại trên nhiều cụm bằng cùng phiên bản mã nguồn và không lưu khóa tĩnh (Hình \ref{fig:remote-workflow}).
+Phương pháp Remote triển khai cùng công cụ \texttt{cis-gke-audit} trên GitHub Actions qua workflow \texttt{remote-audit.yml} (\texttt{workflow\_dispatch}) để đánh giá lặp lại trên một hoặc nhiều cụm từ xa bằng cùng mã nguồn, không lưu khóa tĩnh Google Cloud và không mở rộng \texttt{0.0.0.0/0} trên \texttt{master\_authorized\_networks} (Hình \ref{fig:remote-workflow}).
 
 \begin{center}
   \vspace{-2pt}
@@ -67,13 +67,13 @@ Phương pháp Remote triển khai cùng công cụ \texttt{cis-gke-audit} trên
   \vspace{-4pt}
 \end{center}
 
-{\small\setstretch{1.12}
+{\small\setstretch{1.11}
 \begin{enumerate}[leftmargin=0.9cm,itemsep=0.5pt,topsep=2pt,parsep=0pt]
-  \item \textbf{Kích hoạt và khai báo ma trận.} Chọn danh sách cụm mục tiêu (\texttt{matrix}), phiên bản CLI và phạm vi namespace khi chạy \texttt{workflow\_dispatch}.
-  \item \textbf{Xác thực không khóa tĩnh (Keyless).} Runner đổi GitHub OIDC JWT qua Workload Identity Federation (WIF) lấy STS token ngắn hạn, ràng buộc theo repository và ref/môi trường được duyệt.
-  \item \textbf{Kết nối API chỉ đọc qua mạng đã duyệt.} IAM chỉ cấp quyền đọc cụm, subnet, dịch vụ và kho image; Kubernetes RBAC giới hạn \texttt{get}/\texttt{list}. Với endpoint nội bộ hoặc Authorized Networks, runner đi qua đường mạng đã duyệt và giữ nguyên allowlist.
-  \item \textbf{Thực thi ma trận cụm độc lập.} Mỗi cụm chạy một job riêng (\texttt{fail-fast: false}) với cùng CLI \texttt{cis-gke-audit} (\texttt{GcpCollector}, \texttt{K8sCollector}, \texttt{Evaluator}) và lưu artifact riêng.
-  \item \textbf{Tổng hợp kết quả.} Job tổng hợp chạy cả khi có job nhánh lỗi, đối chiếu đủ danh sách cụm với artifact thu được để xuất các đầu ra ở Bảng \ref{tab:remote-outputs}.
+  \item \textbf{Kích hoạt và chọn mục tiêu.} Chọn danh sách cụm (\texttt{matrix}), mốc đo (\texttt{before}/\texttt{after}/\texttt{adhoc}) và tệp \texttt{policy-context.yaml} dùng chung giữa Local và Remote.
+  \item \textbf{Xác thực không khóa tĩnh (Keyless).} Runner trao đổi GitHub OIDC JWT qua Workload Identity Federation (WIF) để mạo danh \texttt{sa-cis-auditor}; ràng buộc chặt theo kho mã nguồn và nhánh \texttt{refs/heads/main}.
+  \item \textbf{Kết nối chỉ đọc qua GKE DNS endpoint.} \texttt{sa-cis-auditor} chỉ có 5 vai trò đọc metadata GCP, quyền \texttt{roles/secretmanager.viewer} trên 4 secret VLeague (không có \texttt{secretAccessor}) và RBAC chỉ đọc (\texttt{k8s/ci-rbac/}), kết nối qua GKE DNS-based endpoint (\texttt{*.gke.goog}, kiểm soát IAM + RBAC).
+  \item \textbf{Thực thi ma trận cụm độc lập.} Mỗi cụm chạy một job riêng (\texttt{fail-fast: false}), tự kiểm tra \texttt{kubectl auth can-i} bị chặn đọc Secret/ghi tài nguyên trước khi chạy đủ 12 rule CIS và tải lên artifact riêng.
+  \item \textbf{Tổng hợp kết quả.} Job tổng hợp chạy kể cả khi có job nhánh lỗi, đối chiếu đủ danh sách cụm với artifact thu được để xuất các đầu ra ở Bảng \ref{tab:remote-outputs}.
 \end{enumerate}
 }
 \vspace{-4pt}
@@ -81,16 +81,16 @@ Phương pháp Remote triển khai cùng công cụ \texttt{cis-gke-audit} trên
 \begin{minipage}{\textwidth}
 \centering
 \captionsetup{hypcap=false}
-\captionof{table}{Đầu ra dự kiến của quy trình đánh giá từ xa (Remote Automated)}
+\captionof{table}{Đầu ra của quy trình đánh giá từ xa (Remote Automated)}
 \label{tab:remote-outputs}
 {\footnotesize\setstretch{1.03}\renewcommand{\arraystretch}{1.04}
 \begin{tabularx}{\textwidth}{@{}C{0.85cm} L{2.6cm} >{\raggedright\arraybackslash}X L{4.15cm}@{}}
 \toprule
 \tablehead STT & \tablehead Đầu ra (Output) & \tablehead Nội dung chính & \tablehead Ý nghĩa \\
 \midrule
-1 & Artifacts theo cụm & Gói \texttt{report.json} và \texttt{report.html} xuất riêng cho từng cụm trong ma trận. & Lưu vết đầy đủ và phục vụ đối chiếu với bản Local. \\
-2 & Job Summary & Bảng tổng hợp kết luận CIS, độ phủ và tình trạng từng job trên GitHub Actions. & Quan sát tập trung nhiều cụm mà không cần tải thủ công từng tệp. \\
-3 & Trạng thái thực thi & Kết quả chạy từng job và cảnh báo cụm thiếu artifact hoặc lỗi kết nối. & Tách bạch lỗi CI/mạng khỏi kết luận \texttt{PASS}/\texttt{FAIL} của CIS. \\
+1 & Artifacts theo cụm & Gói \texttt{report.json}, \texttt{report.html} và nhật ký kiểm tra quyền \texttt{diagnostics}. & Lưu vết đầy đủ và đối chiếu trực tiếp với bản Local trên 4 trường nghiệp vụ. \\
+2 & Job Summary & Bảng tổng hợp kết luận 12 mục CIS, độ phủ, policy SHA-256 và trạng thái từng job. & Quan sát tập trung nhiều cụm mà không cần tải thủ công từng tệp. \\
+3 & Trạng thái thực thi & Kết quả chạy từng job và cảnh báo cụm thiếu artifact hoặc lỗi kết nối/quyền. & Tách bạch lỗi hạ tầng CI/mạng khỏi kết luận \texttt{PASS}/\texttt{FAIL} của CIS. \\
 \bottomrule
 \end{tabularx}}
 \end{minipage}

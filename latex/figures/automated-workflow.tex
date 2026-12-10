@@ -2,22 +2,22 @@
 \begin{tikzpicture}[
   every node/.style={font=\scriptsize,align=center},
   box/.style={draw=reportblue,rounded corners=4pt,fill=reportlight,text width=3.05cm,minimum height=28mm,inner sep=4pt},
-  subbox/.style={draw=reportblue!85,rounded corners=3pt,fill=white,text width=4.45cm,minimum height=12mm,inner sep=3.5pt},
+  subbox/.style={draw=reportblue!85,rounded corners=3pt,fill=white,text width=4.6cm,minimum height=12.5mm,inner sep=3.5pt},
   arrow/.style={-{Latex[length=1.8mm]},thick,draw=reportblue},
   line/.style={thick,draw=reportblue}
 ]
-  \node[box] (target) {\textbf{1. Xác minh Target \& Mode}\\[2pt]\texttt{cis-gke-audit} (ADC, kubeconfig); đọc \texttt{autopilot.enabled} hoặc fixture $\rightarrow$ nạp \texttt{Rule Registry}};
+  \node[box] (target) {\textbf{1. Xác minh Target \& Mode}\\[2pt]\texttt{cis-gke-audit} (ADC, kubeconfig); xác nhận \texttt{GKE Standard} \& nạp \texttt{Rule Registry} v2.0.0};
 
   \coordinate (s1) at ([xshift=3.5mm]target.east);
-  \node[subbox,anchor=south west] (k8s) at ([xshift=7mm,yshift=2mm]target.east) {\textbf{2a. \texttt{K8sCollector}} {\tiny (K8s Python Client)}\\[1pt]{\tiny \texttt{Namespace, Pod, Workload, SA, RBAC, NetPol}}\\{\tiny (CIS 4.1.4, 4.1.5, 4.2.1, 4.3.2, 4.6.3)}};
-  \node[subbox,anchor=north west] (gcp) at ([xshift=7mm,yshift=-2mm]target.east) {\textbf{2b. \texttt{GcpCollector}} {\tiny (GKE, Compute, AR API)}\\[1pt]{\tiny \texttt{Cluster, Subnet Flow Logs, APIs, Repo Scan}}\\{\tiny (CIS 4.3.1, 5.1.1, 5.6.1/5.4.1, 5.6.3/5.4.2)}};
+  \node[subbox,anchor=south west] (k8s) at ([xshift=7mm,yshift=2mm]target.east) {\textbf{2a. \texttt{K8sCollector}} {\tiny (K8s Python Client)}\\[1pt]{\tiny \texttt{Namespace, Pod, SA, RBAC, NetPol, ESO, PVC/PV}}\\{\tiny (CIS 4.1.2, 4.1.4, 4.1.5, 4.2.1, 4.3.2, 4.4.1, 4.6.3, 4.6.4)}};
+  \node[subbox,anchor=north west] (gcp) at ([xshift=7mm,yshift=-2mm]target.east) {\textbf{2b. \texttt{GcpCollector}} {\tiny (GKE, AR, Secret Mgr, Compute API)}\\[1pt]{\tiny \texttt{Cluster, Repo Scan, Secret Metadata, Disk KMS}}\\ {\tiny (CIS 4.3.1, 4.4.2, 5.1.1, 5.9.1)}};
 
   \coordinate (m1) at ([xshift=3.5mm]k8s.east |- target.east);
   \node[box,anchor=west] (norm) at ([xshift=7mm]k8s.east |- target.east) {\textbf{3. Chuẩn hóa bằng chứng}\\[2pt]\texttt{Evidence Normalizer}; lọc trường theo \texttt{Evidence Schema}, gắn nguồn \& lỗi đọc};
 
-  \node[box,anchor=west] (eval) at ([xshift=4.5mm]norm.east) {\textbf{4. Đánh giá quy tắc}\\[2pt]\texttt{Evaluator} + \texttt{Rule Registry}; đối chiếu điều kiện \& ngữ cảnh $\rightarrow$ 5 trạng thái};
+  \node[box,anchor=west] (eval) at ([xshift=4.5mm]norm.east) {\textbf{4. Đánh giá quy tắc}\\[2pt]\texttt{Evaluator} + \texttt{policy-context.yaml}; đối chiếu 12 rule $\rightarrow$ 5 trạng thái};
 
-  \node[box,anchor=west] (report) at ([xshift=4.5mm]eval.east) {\textbf{5. Xuất báo cáo}\\[2pt]\texttt{Reporter}; sinh \texttt{report.json}, \texttt{report.html} \& bảng tóm tắt CLI};
+  \node[box,anchor=west] (report) at ([xshift=4.5mm]eval.east) {\textbf{5. Xuất báo cáo}\\[2pt]\texttt{Reporter}; sinh \texttt{report.json}, \texttt{report.html}, \texttt{comparison.html} \& tóm tắt CLI};
 
   \draw[line] (target.east) -- (s1);
   \draw[arrow] (s1) |- (k8s.west);

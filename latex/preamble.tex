@@ -109,23 +109,27 @@
 % ---------------------------------------------------------------------------
 \newcommand{\placeholderfig}[4]{%
   \IfFileExists{figures/#1.pdf}{%
-    \includegraphics[width=#2]{#1}%
+    \includegraphics[width=#2,height=#3,keepaspectratio]{#1.pdf}%
   }{%
-    \begin{tikzpicture}
-      \draw[reportblue, thick, dashed, rounded corners]
-        (0,0) rectangle (#2,#3);
-      % Description — upper area
-      \node[text width=10cm, align=center, font=\small\color{reportblue}]
-        at (0.5*#2, 0.65*#3)
-        {#4};
-      % Status note — middle area
-      \node[font=\footnotesize\itshape\color{gray}]
-        at (0.5*#2, 0.35*#3)
-        {Sơ đồ sẽ được bổ sung};
-      % Filename — bottom area
-      \node[font=\tiny\ttfamily\color{gray}]
-        at (0.5*#2, 0.15*#3)
-        {figures/#1.pdf};
-    \end{tikzpicture}%
+    \IfFileExists{figures/#1.png}{%
+      \includegraphics[width=#2,height=#3,keepaspectratio]{#1.png}%
+    }{%
+      \begin{tikzpicture}
+        \draw[reportblue, thick, dashed, rounded corners]
+          (0,0) rectangle (#2,#3);
+        % Description — upper area
+        \node[text width=12cm, align=center, font=\small\color{reportblue}]
+          at (0.5*#2, 0.65*#3)
+          {#4};
+        % Status note — middle area
+        \node[font=\footnotesize\itshape\color{gray}]
+          at (0.5*#2, 0.30*#3)
+          {[Placeholder -- chèn tệp ảnh chụp hoặc PDF thực tế vào thư mục figures/]};
+        % Filename — bottom area
+        \node[font=\scriptsize\ttfamily\color{gray}]
+          at (0.5*#2, 0.14*#3)
+          {latex/figures/#1.png (hoặc .pdf)};
+      \end{tikzpicture}%
+    }%
   }%
 }

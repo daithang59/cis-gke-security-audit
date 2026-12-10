@@ -1,24 +1,27 @@
 \par\smallskip\noindent
 \begin{minipage}{\linewidth}
 \captionsetup{hypcap=false}
-\captionof{table}{Phiếu ghi kết quả đánh giá thủ công theo từng cụm}
+\captionof{table}{Phiếu ghi kết quả đánh giá thủ công trên cụm \texttt{vleague-gke-standard}}
 \label{tab:ch3-manual}
-\noindent Lập một phiếu cho mỗi cụm và dùng ID tương ứng với chế độ đã xác minh.
+\noindent Đối chiếu 12 tiêu chí CIS GKE Standard Benchmark v2.0.0 theo hai mốc \emph{Before} (Baseline) và \emph{After} (Hardened).
 \par\smallskip
-\begin{tabularx}{\linewidth}{@{}L{1.85cm} L{1.85cm} >{\raggedright\arraybackslash}X C{2.3cm} C{2.55cm}@{}}
-\multicolumn{5}{@{}l@{}}{Cụm \textemdash\qquad Chế độ \textemdash}\\
+\begin{tabularx}{\linewidth}{@{}L{1.3cm} C{1.9cm} >{\raggedright\arraybackslash}X C{1.85cm} C{2.25cm}@{}}
+\multicolumn{5}{@{}l@{}}{Cụm: \texttt{vleague-gke-standard} \qquad Chế độ: GKE Standard \qquad Mốc: \textemdash}\\
 \toprule
-\tablehead Standard & \tablehead Autopilot & \tablehead Mục kiểm tra & \tablehead Kết quả & \tablehead Đạt/Không đạt \\
+\tablehead CIS ID & \tablehead Loại CIS & \tablehead Mục kiểm tra & \tablehead Kết quả & \tablehead Đạt/Không đạt \\
 \midrule
-4.1.4 & 4.1.4 & Sử dụng ServiceAccount mặc định & — & — \\
-4.1.5 & 4.1.5 & Gắn token ServiceAccount theo nhu cầu & — & — \\
-4.2.1 & N/A & Thực thi Pod Security Standards & — & — \\
-4.3.1 & 4.3.1 & Cơ chế thực thi NetworkPolicy & — & — \\
-4.3.2 & N/A & Cơ chế thực thi theo CIS và độ phủ default-deny của đề tài, ghi riêng & — & — \\
-4.6.3 & 4.6.3 & Cấu hình bảo mật Pod và container & — & — \\
-5.1.1 & 5.1.1 & Quét image bằng Artifact Analysis & — & — \\
-5.6.1 & 5.4.1 & VPC Flow Logs và Intranode Visibility & — & — \\
-5.6.3 & 5.4.2 & Authorized Networks & — & — \\
+4.1.2 & Manual & Giới hạn quyền truy cập RBAC tới Secret & — & — \\
+4.1.4 & Automated & Không sử dụng ServiceAccount \texttt{default} & — & — \\
+4.1.5 & Manual & Chỉ gắn SA token cho Pod cần gọi K8s API & — & — \\
+4.2.1 & Manual & Thực thi Pod Security Standards trên \texttt{vleague} & — & — \\
+4.3.1 & Manual & Cơ chế thực thi NetworkPolicy (Dataplane V2) & — & — \\
+4.3.2 & Automated & Thực thi CIS và độ phủ \texttt{default-deny} mở rộng & — & — \\
+4.4.1 & Automated & Nạp Secret dạng tệp thay vì biến môi trường & — & — \\
+4.4.2 & Manual & Quản lý bí mật bằng Google Cloud Secret Manager & — & — \\
+4.6.3 & Manual & Cấu hình bảo mật (\texttt{securityContext}) Pod/container & — & — \\
+4.6.4 & Manual & Không triển khai workload trong namespace \texttt{default} & — & — \\
+5.1.1 & Automated & Quét image bằng Artifact Analysis (\texttt{vleague-images}) & — & — \\
+5.9.1 & Manual & Mã hóa ổ đĩa Persistent Disk bằng CMEK (\texttt{pd-cmek}) & — & — \\
 \bottomrule
 \end{tabularx}
 \par\smallskip\noindent\chapterthreeresultnote\par

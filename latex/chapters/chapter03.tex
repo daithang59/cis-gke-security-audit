@@ -5,7 +5,7 @@
 \clubpenalty=10000
 \widowpenalty=10000
 
-Chương này trình bày mô hình hệ thống cùng các thành phần triển khai, quy trình thực hiện thủ công và phương án triển khai tự động hóa đánh giá cấu hình GKE theo CIS Benchmark v2.0.0. Tại thời điểm lập báo cáo, nhóm chưa khởi tạo được môi trường Google Cloud do hạn chế kinh phí. Các sơ đồ, câu lệnh và tiêu chí dưới đây mô tả phương án triển khai dự kiến. Kết quả trên GKE sẽ được bổ sung sau khi có hạ tầng thực nghiệm.
+Chương này trình bày mô hình hệ thống cùng hạ tầng Google Cloud triển khai thực tế cho ứng dụng fullstack VLeague trên GKE Standard, quy trình triển khai đánh giá thủ công cho 12 tiêu chí CIS v2.0.0, phương án triển khai tự động hóa (Local CLI và Remote GitHub Actions OIDC/WIF) và lộ trình tăng cường bảo mật cuốn chiếu 3 đợt.
 
 \newcommand{\chapterthreefigure}[4][0.5\textheight]{%
   \par\smallskip\noindent
@@ -32,10 +32,8 @@ Chương này trình bày mô hình hệ thống cùng các thành phần triể
 }
 \newcommand{\chapterthreeresultnote}{%
   \textit{Cách ghi.} \texttt{PASS} là đủ bằng chứng đạt, \texttt{FAIL} là đã xác nhận vi phạm.
-  Chỉ hai trạng thái này có kết luận Đạt hoặc Không đạt. \texttt{REVIEW} là cần thẩm định,
-  \texttt{ERROR} là lỗi làm thiếu bằng chứng, \texttt{N/A} là đã xác nhận không áp dụng.
-  Dấu gạch (---) biểu thị chưa thực nghiệm trên GKE.
-  Với 4.3.2, ghi riêng kết quả Audit CIS và kiểm tra default-deny mở rộng.%
+  \texttt{REVIEW} là cần thẩm định ngữ cảnh/ngoại lệ, \texttt{ERROR} là lỗi làm thiếu bằng chứng,
+  \texttt{N/A} là không áp dụng. Với 4.3.2, ghi riêng kết quả Audit CIS và kiểm tra \texttt{default-deny} mở rộng.%
 }
 
 \section{Mô hình hệ thống}
@@ -43,18 +41,14 @@ Chương này trình bày mô hình hệ thống cùng các thành phần triể
 
 \subsection{Kiến trúc tổng thể và các thành phần}
 
-Hình \ref{fig:ch3-system} minh họa mô hình kiến trúc tổng thể của hệ thống, tách bạch luồng đánh giá chỉ đọc và luồng thay đổi cấu hình có phê duyệt. Toàn bộ kết quả đánh giá được lưu tách riêng để nhóm xem xét trước khi thực hiện bước khắc phục.
+Hình \ref{fig:ch3-system} minh họa mô hình kiến trúc tổng thể của hệ thống, tách bạch luồng đánh giá chỉ đọc với luồng thay đổi hạ tầng và khắc phục có phê duyệt. Toàn bộ kết quả đánh giá được lưu tách riêng để đối chiếu trước và sau khi tăng cường bảo mật.
 
-\chapterthreefigure[0.45\textheight]{ch3-system-architecture.pdf}{Mô hình kiến trúc tổng thể hệ thống đánh giá bảo mật GKE}{fig:ch3-system}
+\chapterthreefigure[0.44\textheight]{ch3-system-architecture.pdf}{Mô hình kiến trúc tổng thể hệ thống đánh giá bảo mật GKE Standard}{fig:ch3-system}
 
-Trình tự thực thi chi tiết của ba phương pháp (Manual, Automated Local và Remote Automated) đã được xác định tại Chương 2 (Hình \ref{fig:manual-workflow}--\ref{fig:remote-workflow}). Trong mô hình triển khai này, phương pháp Manual dùng \texttt{gcloud} và \texttt{kubectl}, còn Local và Remote dùng chung Python Audit Engine; cả ba đều truy vấn cấu hình hạ tầng qua Google Cloud API và tài nguyên Kubernetes qua endpoint riêng của từng cụm~\mbox{\parencite{project-overview}}.
+Trình tự thực thi của ba phương pháp (Manual, Automated Local và Remote Automated) đã được xác định tại Chương \ref{chap:methodology} (Hình \ref{fig:manual-workflow}--\ref{fig:remote-workflow}). Manual sử dụng \texttt{gcloud} và \texttt{kubectl}, còn Local và Remote dùng chung Python Audit Engine \texttt{cis-gke-audit}; cả ba đều truy vấn chỉ đọc qua Google Cloud API và Kubernetes API của cụm \texttt{vleague-gke-standard}~\mbox{\parencite{project-overview}}. Bảng \ref{tab:ch3-components} giải thích vai trò của từng thành phần trong mô hình.
 
-GitHub Actions CI hiện kiểm tra mã Python và có bước kiểm tra Terraform khi có tệp cấu hình. Luồng đánh giá chạy từ máy trạm hoặc runner ngoài cụm với quyền chỉ đọc; mọi thay đổi hạ tầng qua Terraform apply hoặc tăng cường bảo mật đều đi qua bước phê duyệt riêng rồi kiểm tra lại chức năng và đối chiếu trước/sau.
-
-Bảng \ref{tab:ch3-components} giải thích vai trò và giao tiếp của từng thành phần trong mô hình. Mỗi cụm cần đường truy cập và quyền đọc phù hợp với phạm vi đánh giá.
-
-{\small\setstretch{1.1}
-\begin{longtable}{@{}L{3.9cm} L{10.7cm}@{}}
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{4.0cm} L{10.6cm}@{}}
 \caption{Thành phần và vai trò trong mô hình hệ thống}\label{tab:ch3-components}\\
 \toprule
 \tablehead Thành phần & \tablehead Vai trò và giao tiếp \\
@@ -66,49 +60,52 @@ Bảng \ref{tab:ch3-components} giải thích vai trò và giao tiếp của t�
 \endhead
 \bottomrule
 \endlastfoot
-Máy trạm quản trị & Thực hiện Manual hoặc chạy Python CLI theo phương thức Local. \\
-GitHub repository và Actions & Quản lý phiên bản, kiểm tra mã và xét duyệt thay đổi. Workflow Remote chạy và lưu báo cáo riêng theo từng cụm. \\
-Terraform và Cloud Storage & Terraform quản lý hạ tầng qua Google Cloud API. Backend GCS giới hạn quyền truy cập và tách state theo lớp dùng chung, Standard và Autopilot. \\
-VPC, subnet và hai cụm GKE & Subnet cung cấp đường mạng cho node và Pod. GKE quản lý control plane của cả hai cụm và cả hạ tầng node của Autopilot. \\
-Artifact Registry và Artifact Analysis & Lưu image Docker của workload lab và cung cấp chức năng quét lỗ hổng. Dịch vụ và từng kho liên quan được kiểm tra riêng. \\
-Google Cloud API và Kubernetes API & Google Cloud API cung cấp cấu hình hạ tầng. Kubernetes API của từng cụm cung cấp cấu hình workload, RBAC và NetworkPolicy. \\
-IAM và Kubernetes RBAC & IAM giới hạn quyền đọc tài nguyên Google Cloud. RBAC cấp \texttt{get} và \texttt{list} cho đối tượng Kubernetes trong phạm vi. \\
-Python CLI và đầu ra & Thu thập và chuẩn hóa bằng chứng, áp dụng quy tắc và xuất báo cáo JSON, HTML. \\
+Máy trạm quản trị & Thực hiện Manual (\texttt{gcloud}/\texttt{kubectl}) hoặc chạy Python CLI theo phương thức Local qua IP trong \texttt{master\_authorized\_networks}. \\
+GitHub repository và Actions & Lưu mã nguồn IaC/K8s/CLI, chạy CI kiểm thử, build image VLeague (\texttt{build-push-vleague.yml}) và chạy Remote Audit (\texttt{remote-audit.yml}). \\
+Terraform và Cloud Storage & Khởi tạo lặp lại hạ tầng GCP theo 3 root modules (\texttt{bootstrap}, \texttt{shared}, \texttt{standard}), lưu remote state trên bucket \texttt{gs://cis-gke-vleague-lab-tfstate}. \\
+VPC, Cloud NAT và GKE Standard & VPC riêng \texttt{vleague-vpc} với 2 Private Nodes \texttt{e2-standard-2}, Dataplane V2 (\texttt{ADVANCED\_DATAPATH}), WIF và GKE DNS endpoint. \\
+Artifact Registry và KMS/Secret Manager & Lưu và quét image Docker (\texttt{vleague-images} -- 5.1.1), quản lý bí mật ứng dụng (4.4.2) và cấp khóa CMEK \texttt{vleague-pd-cmek} cho ổ đĩa DB (5.9.1). \\
+Ứng dụng VLeague (4 tầng) & Frontend React/Nginx, Backend NestJS/Prisma, PostgreSQL 16 (CNPG), Traefik Ingress (Cloudflare TLS Full Strict) và External Secrets Operator. \\
+IAM OIDC/WIF và K8s RBAC & Tách biệt 4 GCP Service Accounts không khóa tĩnh; \texttt{sa-cis-auditor} chỉ có quyền đọc metadata GCP và RBAC \texttt{get}/\texttt{list} tại \texttt{k8s/ci-rbac/}. \\
+Python CLI \texttt{cis-gke-audit} & Thu thập, chuẩn hóa bằng chứng, đánh giá 12 quy tắc CIS theo \texttt{policy-context.yaml} và xuất \texttt{report.json}, \texttt{report.html}, \texttt{comparison.html}. \\
 \end{longtable}
 }
 
-\subsection{Hạ tầng Google Cloud và thông số môi trường}
+\subsection{Hạ tầng Google Cloud và triển khai ứng dụng VLeague 4 tầng}
 
-Hình \ref{fig:ch3-infra} đặt control plane do Google quản lý và các dịch vụ cấp project ngoài các subnet của khách hàng. Hai subnet thuộc cùng VPC dự kiến. Mỗi subnet dành cho node và Pod của một cụm. Bảng \ref{tab:ch3-env} ghi các thông số đề xuất và những giá trị cần xác nhận sau provisioning. Hiện chưa có giá trị quan sát trên GKE.
+Hình \ref{fig:ch3-infra} trình bày kiến trúc hạ tầng Google Cloud và 4 tầng triển khai ứng dụng VLeague trong dự án \texttt{cis-gke-vleague-lab}. Để bảo đảm công bằng khi đối chiếu trước và sau tăng cường bảo mật (\emph{Before} $\rightarrow$ \emph{After}), nhóm cố định mã nguồn VLeague (\texttt{SE104\_VLEAGUE}, commit \texttt{94a2bb7}) và hai image digest bất biến xuyên suốt phiên đo (Bảng \ref{tab:ch3-env}).
 
-\chapterthreefigure{ch3-gcp-infrastructure.pdf}{Mô hình hạ tầng Google Cloud dự kiến}{fig:ch3-infra}
+\chapterthreefigure[0.52\textheight]{vleague-gcp-gke-architecture.pdf}{Kiến trúc hạ tầng Google Cloud và triển khai ứng dụng VLeague 4 tầng trên GKE Standard}{fig:ch3-infra}
 
-{\small\setstretch{1.1}
-\begin{longtable}{@{}L{2.75cm} L{7.15cm} L{4.55cm}@{}}
-\caption{Thông số môi trường dự kiến}\label{tab:ch3-env}\\
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{3.5cm} L{11.1cm}@{}}
+\caption{Thông số hạ tầng triển khai thực tế của hệ thống GKE Standard và VLeague}\label{tab:ch3-env}\\
 \toprule
-\tablehead Hạng mục & \tablehead Cấu hình đề xuất & \tablehead Cần ghi khi nghiệm thu \\
+\tablehead Hạng mục & \tablehead Cấu hình triển khai thực tế \\
 \midrule
 \endfirsthead
 \toprule
-\tablehead Hạng mục & \tablehead Cấu hình đề xuất & \tablehead Cần ghi khi nghiệm thu \\
+\tablehead Hạng mục & \tablehead Cấu hình triển khai thực tế \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-Project và vị trí & Project lab riêng (\texttt{PROJECT\_ID}). Region đề xuất \texttt{asia-southeast1} cho hai cụm, hai subnet và kho Docker. & ID project, location từng cụm và quota đã duyệt. \\
-Cụm GKE & \texttt{gke-cis-standard} và \texttt{gke-cis-autopilot}, dùng VPC-native và kênh Regular. Standard dự kiến dùng Dataplane V2. & Mode, phiên bản control plane/node và datapath thực tế. \\
-VPC và subnet & \texttt{vpc-cis-lab}. Standard dùng dải node \texttt{10.41.0.0/24} và Pod \texttt{10.42.0.0/18}. Autopilot dùng dải node \texttt{10.41.1.0/24} và Pod \texttt{10.42.64.0/18}. & Định danh subnet, CIDR hiệu lực và dải Service do GKE quản lý theo phiên bản. \\
-Kho image & Kho Docker \texttt{cis-lab-images} và image theo digest. Kiểm tra Artifact Analysis tại project chứa image. & URI kho, digest và trạng thái API/quét của kho. \\
-GCS remote state & Bucket riêng tư \texttt{STATE\_BUCKET} với IAM giới hạn. Mỗi root module \texttt{shared}, \texttt{standard} và \texttt{autopilot} dùng prefix riêng. & Tên bucket, quyền backend và state prefix đã tạo. \\
-Workload lab & Namespace \texttt{sa-lab} cho ServiceAccount trên hai mode. \texttt{psa-lab} và \texttt{netpol-lab} trên Standard. Lab mạng dùng hai client và một Service HTTP nội bộ. & Namespace, manifest, tài nguyên thực tế và kịch bản tương ứng. \\
-Endpoint và quyền & Endpoint IP nội bộ và Authorized Networks theo nguồn được duyệt. Danh tính provisioning tách khỏi danh tính audit. & Endpoint, CIDR đã duyệt, IAM/RBAC và đường mạng thực tế. \\
+Dự án và cụm GKE & Project \texttt{cis-gke-vleague-lab}, cụm \texttt{vleague-gke-standard} (Zonal \texttt{asia-southeast1-a}), 2 Private Nodes \texttt{e2-standard-2} (Shielded Nodes, \texttt{GKE\_METADATA}, \texttt{sa-gke-nodes}). \\
+Mạng và Endpoint & Custom VPC \texttt{vleague-vpc} + Cloud NAT; Dataplane V2 (\texttt{ADVANCED\_DATAPATH}); \texttt{master\_authorized\_networks} chỉ mở IP quản trị (cấm \texttt{0.0.0.0/0}); bật GKE DNS-based endpoint (\texttt{*.gke.goog}) kiểm soát qua IAM + RBAC cho Remote Audit. \\
+Lưu trữ mã hóa & Cloud KMS \texttt{vleague-cmek-ring}/\texttt{vleague-pd-cmek} gắn với \texttt{StorageClass pd-cmek} (\texttt{pd.csi.storage.gke.io}, \texttt{WaitForFirstConsumer} -- CIS 5.9.1). \\
+Quản lý ảnh container & Artifact Registry \texttt{vleague-images} (\texttt{asia-southeast1}) bật \texttt{containerscanning.googleapis.com} (\texttt{SCANNING\_ACTIVE} -- CIS 5.1.1); 2 image digest build qua OIDC (run \texttt{48339149531}): \texttt{web@sha256:b0f52a62...3757dd} và \texttt{api@sha256:3775366a...70f36475}. \\
+Quản lý bí mật & 4 bí mật ứng dụng lưu trên Google Cloud Secret Manager, đồng bộ vào namespace \texttt{vleague} qua GKE WIF (\texttt{sa-eso-vleague}) và External Secrets Operator (CIS 4.4.2). \\
+Tên miền và TLS & \texttt{https://tnvhoang.id.vn} cấu hình Cloudflare SSL/TLS \textbf{Full (Strict)} kết cuối tại Traefik (\texttt{34.142.228.195}) bằng Cloudflare Origin Certificate. \\
 \end{longtable}
 }
 
-Các thông số trong bảng là thiết kế lab chưa triển khai. Khi lập kế hoạch, nhóm sẽ đối chiếu các CIDR với không gian địa chỉ hiện có và nhu cầu của node và Pod. Phiên bản GKE và dải địa chỉ Service sẽ được xác nhận trước khi tạo cụm~\mbox{\parencite{gke-vpc-native}}.
-
-Khi có project và billing, nhóm dự kiến xác nhận quota, bật các API cần thiết và cấp IAM cho từng vai trò. Người triển khai thiết lập backend riêng, sau đó lập và trình duyệt kế hoạch Terraform cho phần dùng chung và hai cụm. Sau khi tạo cụm theo kế hoạch đã duyệt, nhóm xác nhận chế độ, endpoint và RBAC trước khi triển khai workload lab.
+Ứng dụng VLeague (Frontend ReactJS/Vite chạy \texttt{nginx-unprivileged} UID 101 cổng 8080, Backend NestJS/Prisma UID 10001 cổng 8080, PostgreSQL 16 qua CloudNativePG) được tổ chức thành 4 tầng manifest độc lập trong \texttt{k8s/}:
+\begin{enumerate}[leftmargin=1.0cm,itemsep=1pt,parsep=0pt]
+  \item \textbf{Tầng 1 (\texttt{k8s/cluster/}):} Khai báo \texttt{StorageClass pd-cmek} gắn khóa Cloud KMS \texttt{vleague-pd-cmek}.
+  \item \textbf{Tầng 2 (\texttt{k8s/addons/}):} Cài đặt Helm cố định phiên bản cho Traefik (\texttt{43.1.0}), External Secrets Operator (\texttt{2.15.0}) và CloudNativePG Operator (\texttt{0.29.2}) trên các namespace và ServiceAccount tách biệt (CIS 4.1.2).
+  \item \textbf{Tầng 3 (\texttt{k8s/platform/}):} Khởi tạo namespace \texttt{vleague} (CIS 4.6.4), \texttt{SecretStore gcpsm-vleague-store}, hai \texttt{ExternalSecret} và cụm CNPG \texttt{vleague-postgres} dùng đĩa \texttt{pd-cmek} nội bộ (\texttt{ClusterIP :5432}).
+  \item \textbf{Tầng 4 (\texttt{k8s/workloads/}):} Duy trì song song \texttt{baseline/} và \texttt{hardened/} (3 đợt cuốn chiếu) kèm bộ nạp \texttt{load-secrets.cjs} cho phép cùng một image digest đọc biến môi trường ở Baseline và tự động chuyển sang tệp mount \texttt{/run/secrets/vleague} ở Hardened.
+\end{enumerate}
 
 \section{Triển khai thủ công (Manual)}
 \label{sec:ch3-manual}
@@ -116,246 +113,128 @@ Khi có project và billing, nhóm dự kiến xác nhận quota, bật các API
 \subsection{Chuẩn bị môi trường kiểm tra}
 \label{subsec:ch3-manual-prep}
 
-Phương pháp thủ công có thể đánh giá cả khuyến nghị Manual và Automated của CIS. Người đánh giá cần Google Cloud CLI, plugin \texttt{gke-gcloud-auth-plugin}, \texttt{kubectl} và danh tính có quyền đọc. Trước khi truy vấn, đối chiếu project, vị trí, tên cụm, chế độ và phiên bản với phiếu kiểm tra.
-
-Các lệnh minh họa dùng cú pháp Bash. Từ cấu hình cụm, xác định chế độ qua \texttt{autopilot.enabled} và lấy project, region từ định danh subnet. Với mỗi image trong phạm vi, dùng project và vị trí của kho tương ứng. Lệnh nạp cấu hình kết nối chỉ cập nhật kubeconfig cục bộ. Lab dự kiến dùng endpoint nội bộ qua \texttt{-{}-internal-ip}. Khi đánh giá cụm qua endpoint DNS, dùng \texttt{-{}-dns-endpoint}.
+Người đánh giá cần Google Cloud CLI, plugin \texttt{gke-gcloud-auth-plugin}, \texttt{kubectl} và danh tính chỉ đọc. Trước khi truy vấn, đối chiếu project \texttt{cis-gke-vleague-lab}, cụm \texttt{vleague-gke-standard}, vị trí \texttt{asia-southeast1-a} và kube context hiện hành. Nhóm lệnh gốc Google Cloud đọc cấu hình cụm, API quét lỗ hổng, trạng thái kho Artifact Registry, metadata Secret Manager và khóa KMS của ổ đĩa Persistent Disk:
 
 {\chapterthreecodesettings
 \begin{verbatim}
 gcloud container clusters describe "$CLUSTER_NAME" \
   --project="$PROJECT_ID" --location="$LOCATION" --format=json
 gcloud container clusters get-credentials "$CLUSTER_NAME" \
-  --project="$PROJECT_ID" --location="$LOCATION" --internal-ip
-gcloud compute networks subnets describe "$SUBNET_NAME" \
-  --project="$NETWORK_PROJECT" --region="$REGION" \
-  --format='value(enableFlowLogs)'
-\end{verbatim}
-}
-
-\noindent\begin{minipage}{\linewidth}
-{\chapterthreecodesettings
-\begin{verbatim}
-gcloud services list --enabled --project="$IMAGE_PROJECT" \
+  --project="$PROJECT_ID" --location="$LOCATION" --dns-endpoint
+gcloud services list --enabled --project="$PROJECT_ID" \
   --format='value(config.name)'
-gcloud artifacts repositories describe "$REPO" \
-  --project="$IMAGE_PROJECT" --location="$REPO_LOCATION" \
+gcloud artifacts repositories describe vleague-images \
+  --project="$PROJECT_ID" --location=asia-southeast1 \
   --format='json(name,format,mode,vulnerabilityScanningConfig)'
+gcloud secrets list --project="$PROJECT_ID" --format='table(name)'
+gcloud compute disks describe "$DISK_NAME" \
+  --project="$PROJECT_ID" --zone="$LOCATION" \
+  --format='json(name,diskEncryptionKey.kmsKeyName)'
 \end{verbatim}
 }
-\end{minipage}
 
-Sau khi nạp thông tin kết nối, đối chiếu context và địa chỉ server với endpoint dự kiến. Kiểm tra quyền \texttt{get}/\texttt{list} theo từng loại tài nguyên và namespace. Các lệnh sau minh họa phạm vi toàn cụm. Nếu quyền chỉ cấp theo namespace, thay \texttt{-A} bằng \texttt{-n "\$NS"} và ghi rõ phạm vi. Các truy vấn đối tượng cấp cụm vẫn cần quyền riêng.
+Với Kubernetes, người đánh giá kiểm tra quyền truy cập bằng \texttt{kubectl auth can-i} rồi truy vấn chỉ đọc các tài nguyên cốt lõi và Custom Resource (ESO, CNPG) ở định dạng JSON, tuyệt đối không trích xuất nội dung giá trị Secret hay token:
 
 {\chapterthreecodesettings
 \begin{verbatim}
-CTX=$(kubectl config current-context)
-kubectl --context "$CTX" config view --minify \
-  -o jsonpath='{.clusters[0].cluster.server}{"\n"}'
-kubectl --context "$CTX" auth can-i list pods -n "$NS"
-kubectl --context "$CTX" get namespaces,clusterroles,\
-clusterrolebindings -o json
-kubectl --context "$CTX" get pods,serviceaccounts,\
-roles,rolebindings,networkpolicies -A -o json
-kubectl --context "$CTX" get deployments,statefulsets,\
-daemonsets,replicasets,jobs,cronjobs -A -o json
+kubectl get namespaces,clusterroles,clusterrolebindings,storageclasses -o json
+kubectl get pods,deployments,jobs,serviceaccounts,roles,rolebindings,\
+networkpolicies,pvc -n vleague -o json
+kubectl get secretstores,externalsecrets,clusters.postgresql.cnpg.io \
+  -n vleague -o json
+kubectl get pv -o json
 \end{verbatim}
 }
 
-Dùng Pod đang chạy để kiểm tra trạng thái sau admission và template để rà cấu hình của lần tạo kế tiếp. Lọc JSON trước khi lưu hoặc chia sẻ minh chứng. Chỉ giữ trường cần thiết, định danh đối tượng, thời gian và lỗi đã lọc. Không đưa token, dữ liệu Secret, biến môi trường thô hay kubeconfig vào hồ sơ. Phép thử admission và luồng mạng được thực hiện riêng trong lab bằng quyền phù hợp.
+\subsection{Kiểm tra RBAC và ServiceAccount (4.1.2, 4.1.4, 4.1.5)}
 
-Nếu truy vấn lỗi hoặc danh tính không đủ quyền đọc, ghi phần chưa đánh giá được. Kết luận đạt hoặc không đạt cần dựa vào dữ liệu đọc được và tiêu chí của từng khuyến nghị.
-
-\subsection{Kiểm tra ServiceAccount}
+\chapterthreecheck{4.1.2 -- Giới hạn quyền truy cập đối với Secret}
+Rà toàn bộ \texttt{Role}, \texttt{ClusterRole}, \texttt{RoleBinding} và \texttt{ClusterRoleBinding} có quy tắc cấp quyền \texttt{get}, \texttt{list} hoặc \texttt{watch} trên tài nguyên \texttt{secrets}. Tách bạch các grant bắt buộc của hệ thống (GKE, Traefik, ESO, CNPG) khỏi workload ứng dụng VLeague; ứng dụng VLeague không được có quyền RBAC đọc Secret và danh tính audit (\texttt{sa-cis-auditor}) phải bị từ chối khi thử \texttt{kubectl auth can-i list secrets}~\mbox{\sourcepage{cis-gke-standard-v2}{34--36}}.
 
 \chapterthreecheck{4.1.4 -- Workload không sử dụng ServiceAccount mặc định}
-Tách danh tính theo workload giúp tránh thừa hưởng quyền ngoài ý muốn. Kubernetes tạo ServiceAccount \texttt{default} trong mỗi namespace. Phép kiểm xem ứng dụng có dùng tài khoản này và tài khoản được cấp quyền gì.
-
-\chapterthreecheckpart{Cách kiểm tra}
-Từ Pod và mẫu workload thu ở Mục \ref{subsec:ch3-manual-prep}, đọc \texttt{serviceAccountName}. Đối chiếu trường bị bỏ trống trong mẫu với tài khoản thực tế của Pod. Rà ServiceAccount mặc định từng namespace và tìm RoleBinding hoặc ClusterRoleBinding trỏ tới tài khoản này. Dùng \texttt{roleRef} để tra quyền được cấp.
-
-\chapterthreecheckpart{Điều kiện đánh giá}
-Đạt khi ứng dụng dùng ServiceAccount riêng và tài khoản mặc định không được gán quyền tường minh ngoài ngoại lệ đã duyệt. Pod không cần Kubernetes API phải đặt \texttt{automountServiceAccountToken=false} trực tiếp trong Pod spec. Kiểm tra cấu hình tự gắn token của tài khoản mặc định nếu có nguy cơ gắn ngoài ý muốn. Ghi không đạt khi xác nhận vi phạm một trong các điều kiện trên. Nếu chưa rõ nhu cầu API hoặc ngoại lệ, yêu cầu xác minh thêm~\mbox{\parencites[tr.~40--41]{cis-gke-standard-v2}[tr.~26--27]{cis-gke-autopilot-v2}}.
-
-\chapterthreecheckpart{Minh chứng cần thu thập}
-Tên namespace, workload và ServiceAccount, giá trị automount, binding và quyền tương ứng. Ghi căn cứ của ngoại lệ nếu có.
+Đọc trường \texttt{spec.\allowbreak serviceAccountName} trên Pod và mẫu workload (\texttt{vleague-web}, \texttt{vleague-api}, \texttt{vleague-migration}) trong namespace \texttt{vleague}, đồng thời kiểm tra ServiceAccount \texttt{default} không được gán quyền RBAC tường minh và đặt \texttt{automount\allowbreak ServiceAccountToken=false}~\mbox{\sourcepage{cis-gke-standard-v2}{40--41}}.
 
 \chapterthreecheck{4.1.5 -- Chỉ gắn token cho Pod cần gọi Kubernetes API}
-Token gắn vào container có thể bị sử dụng nếu workload gặp sự cố. Vì vậy, cần xác nhận nhu cầu truy cập API của từng workload.
+Tính giá trị automount hiệu lực (ưu tiên cấp Pod rồi tới ServiceAccount; bỏ trống mặc định là \texttt{true}) và rà \texttt{projected} volume có nguồn \texttt{serviceAccountToken}. Các workload Web, API và Migration không gọi Kubernetes API phải tắt hoàn toàn automount; riêng Pod cơ sở dữ liệu CNPG (\texttt{vleague-postgres-1}) cần gọi API để cập nhật trạng thái cụm nên dùng ServiceAccount riêng có quyền giới hạn và ghi nhận ngữ cảnh phê duyệt~\mbox{\sourcepage{cis-gke-standard-v2}{43--44}}. Hình \ref{fig:ch3-sa} minh họa cấu hình đề xuất cho workload không cần API.
 
-\chapterthreecheckpart{Cách kiểm tra}
-Đọc Pod và ServiceAccount đã thu ở Mục \ref{subsec:ch3-manual-prep}. Giá trị automount ở Pod được ưu tiên, sau đó mới đến ServiceAccount. Nếu cả hai cấp đều bỏ trống, giá trị mặc định là \texttt{true}. Với projected volume có nguồn \texttt{serviceAccountToken}, đối chiếu \texttt{volumeMounts} của container thường, init và ephemeral. So sánh Pod với mẫu workload để nhận diện mount khai báo riêng. Khi có tham chiếu Secret hoặc audience liên quan, chỉ ghi thông tin cấu hình.
+\chapterthreefigure[0.36\textheight]{ch3-service-account.pdf}{Cấu hình ServiceAccount và token cho workload không cần Kubernetes API}{fig:ch3-sa}
 
-\chapterthreecheckpart{Điều kiện đánh giá}
-Pod không cần API phải tắt automount rõ ràng và không gắn thêm token API. Pod cần API dùng ServiceAccount riêng với quyền RBAC vừa đủ. Token dư thừa hoặc quyền vượt nhu cầu đã xác minh là không đạt. Chuyển thẩm định nếu chưa rõ nhu cầu API, audience hoặc ngoại lệ~\mbox{\parencites[tr.~43--44]{cis-gke-standard-v2}[tr.~29--30]{cis-gke-autopilot-v2}}.
+\subsection{Kiểm tra Pod Security và phân tách Workload (4.2.1, 4.6.3, 4.6.4)}
 
-\chapterthreecheckpart{Minh chứng cần thu thập}
-Giá trị automount ở hai cấp, thông tin mount, quyền RBAC và xác nhận của nhóm ứng dụng. Hình \ref{fig:ch3-sa} minh họa workload không cần API.
+\chapterthreecheck{4.2.1 -- Thực thi Pod Security Standards trên namespace \texttt{vleague}}
+Đọc nhãn \texttt{pod-security.kubernetes.io/enforce} trên namespace \texttt{vleague}. Đạt khi mức enforce là \texttt{baseline} hoặc \texttt{restricted}; thiếu nhãn hoặc chỉ gắn \texttt{warn}/\texttt{audit} là không đạt. Trước khi áp dụng nhãn, thực hiện kiểm thử \texttt{kubectl label --dry-run=server} để xác nhận không chặn Pod hợp lệ~\mbox{\sourcepage{cis-gke-standard-v2}{60--61}}. Hình \ref{fig:ch3-psa} mô tả cơ chế Pod Security Admission.
 
-\chapterthreefigure{ch3-service-account.pdf}{Cấu hình ServiceAccount và token cho workload không cần Kubernetes API}{fig:ch3-sa}
+\chapterthreefigure[0.34\textheight]{ch3-pod-security.pdf}{Cơ chế Pod Security Admission trên GKE Standard}{fig:ch3-psa}
 
-\subsection{Kiểm tra Pod Security}
+\chapterthreecheck{4.6.3 -- Tăng cường cấu hình bảo mật (\texttt{securityContext}) của Pod và container}
+Kiểm tra \texttt{securityContext} ở cả cấp Pod và từng container thường, init, ephemeral. Yêu cầu đạt: \texttt{runAsNonRoot=true}, \texttt{allowPrivilege\allowbreak Escalation=false}, \texttt{privileged=false}, \texttt{capabilities.drop: [ALL]}, \texttt{seccompProfile: RuntimeDefault} và \texttt{readOnlyRoot\allowbreak Filesystem=true} (kèm \texttt{emptyDir} cho thư mục ghi tạm như \texttt{/tmp}, \texttt{/var/cache/nginx})~\mbox{\sourcepage{cis-gke-standard-v2}{89--90}}.
 
-\chapterthreecheck{4.2.1 -- Thực thi Pod Security Standards trên Standard}
-Pod Security Admission có thể từ chối yêu cầu tạo Pod không đáp ứng mức bảo mật của namespace. Mục 4.2.1 chỉ áp dụng cho GKE Standard.
+\chapterthreecheck{4.6.4 -- Tránh triển khai workload trong namespace \texttt{default}}
+Kiểm tra toàn bộ Pod, Deployment, Service, Job trong namespace \texttt{default} (phải sạch 0 tài nguyên VLeague) và xác nhận toàn bộ tài nguyên ứng dụng nằm gọn trong namespace chuyên biệt \texttt{vleague}~\mbox{\sourcepage{cis-gke-standard-v2}{92}}.
 
-\chapterthreecheckpart{Cách kiểm tra}
-Từ dữ liệu Namespace ở Mục \ref{subsec:ch3-manual-prep}, đọc nhãn \texttt{pod-security.kubernetes.io/enforce}. Đối chiếu namespace có workload ứng dụng. Loại namespace hệ thống như \texttt{kube-system}, \texttt{kube-public} và \texttt{kube-node-lease} khỏi tập namespace cần kiểm tra.
-
-\chapterthreecheckpart{Điều kiện đánh giá}
-Namespace thuộc phạm vi đạt khi enforce ở mức \texttt{baseline} hoặc \texttt{restricted}. Nhãn bị thiếu, mức \texttt{privileged} hoặc chỉ có \texttt{warn}/\texttt{audit} là không đạt. Nếu chưa rõ namespace có workload ứng dụng hay không, xác nhận phạm vi trước khi kết luận~\mbox{\sourcepage{cis-gke-standard-v2}{60--61}}.
-
-\chapterthreecheckpart{Minh chứng cần thu thập}
-Tên namespace, nhãn enforce và căn cứ đưa vào phạm vi. Trong lab, dự kiến gửi hai manifest bằng \texttt{kubectl create} với \texttt{-{}-dry-run=server} để kiểm tra phản hồi admission. Phép thử dùng quyền \texttt{create} riêng. Ghi phản hồi PSA và phân biệt với lỗi cấu hình hoặc RBAC. Hình \ref{fig:ch3-psa} mô tả phản hồi dự kiến.
-
-\chapterthreefigure{ch3-pod-security.pdf}{Cơ chế Pod Security Admission trên GKE Standard}{fig:ch3-psa}
-
-\chapterthreecheck{4.6.3 -- Tăng cường cấu hình bảo mật của Pod và container}
-Cấu hình bảo mật giới hạn đặc quyền lúc chạy và giảm mức độ ảnh hưởng khi một container bị xâm phạm.
-
-\chapterthreecheckpart{Cách kiểm tra}
-Dùng Pod và mẫu workload từ Mục \ref{subsec:ch3-manual-prep}. Đọc \texttt{securityContext} ở cấp Pod và ở container thường, init, sidecar dạng init hoặc ephemeral. Ở trường hỗ trợ cả hai cấp, cấu hình container được ưu tiên. Với CronJob, đọc mẫu Pod trong \texttt{jobTemplate}.
-
-\chapterthreecheckpart{Điều kiện đánh giá}
-Xác minh \texttt{runAsNonRoot=true}, \texttt{allowPrivilegeEscalation=false} và \texttt{privileged=false}. Rà người dùng lúc chạy và các Linux capabilities đã bỏ hoặc còn cần. Kiểm tra seccomp theo chế độ cụm.
-\begin{itemize}[leftmargin=1.1cm,itemsep=0pt,topsep=3pt]
-  \item Standard dùng \texttt{RuntimeDefault} hoặc hồ sơ tùy chỉnh đã được duyệt.
-  \item Autopilot áp dụng \texttt{RuntimeDefault} khi không khai báo riêng seccomp. Chỉ thiếu trường này không phải vi phạm. \texttt{Localhost} không được hỗ trợ. \texttt{Unconfined} cần ngoại lệ được duyệt.
-\end{itemize}
-Ghi riêng workload thiếu toàn bộ \texttt{securityContext}, chạy root hoặc có đặc quyền rộng. Ghi không đạt khi xác nhận vi phạm mà không có ngoại lệ đã duyệt. Nếu thiếu ngữ cảnh về nhu cầu đặc quyền, chuyển thẩm định~\mbox{\parencites[tr.~89--90]{cis-gke-standard-v2}[tr.~63--64]{cis-gke-autopilot-v2}}.
-
-\chapterthreecheckpart{Minh chứng cần thu thập}
-Tên workload và container, trường bị thiếu hoặc giá trị khai báo và hiệu lực cho thấy rủi ro, nguồn cấu hình và căn cứ ngoại lệ.
-
-\subsection{Kiểm tra NetworkPolicy}
+\subsection{Kiểm tra NetworkPolicy và ma trận luồng mạng (4.3.1, 4.3.2)}
 
 \chapterthreecheck{4.3.1 -- Cơ chế thực thi NetworkPolicy}
-Cơ chế thực thi giúp các NetworkPolicy có hiệu lực trên lưu lượng của Pod.
+Đọc \texttt{networkConfig.datapathProvider} từ cấu hình cụm \texttt{vleague-gke-standard}; đạt khi cụm sử dụng \texttt{ADVANCED\_DATAPATH} (GKE Dataplane V2)~\mbox{\sourcepage{cis-gke-standard-v2}{64--65}}.
 
-\chapterthreecheckpart{Cách kiểm tra}
-Từ cấu hình cụm ở Mục \ref{subsec:ch3-manual-prep}, đọc \texttt{networkConfig.\allowbreak datapathProvider} để xác định cách cụm xử lý lưu lượng. Với Standard dùng legacy datapath, đọc thêm cấu hình NetworkPolicy của cụm và add-on.
+\chapterthreecheck{4.3.2 -- Chính sách \texttt{default-deny} và ma trận luồng mạng VLeague}
+Tách biệt hai kết quả: (1) Audit chuẩn của CIS xác nhận cơ chế thực thi NetworkPolicy của cụm~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}; (2) Kiểm chứng mở rộng của đề tài xác nhận namespace \texttt{vleague} áp dụng \texttt{default-deny-all} chọn toàn bộ Pod (\texttt{podSelector: \{\}}) ở cả hai chiều Ingress và Egress, kèm đúng bốn chính sách Allow tối thiểu theo ma trận tại Hình \ref{fig:ch3-netpol} và Bảng \ref{tab:ch3-netpol-matrix}.
 
-\chapterthreecheckpart{Điều kiện đánh giá}
-\begin{itemize}[leftmargin=1.1cm,itemsep=0pt,topsep=3pt]
-  \item Standard đạt với \texttt{ADVANCED\_DATAPATH} (Dataplane V2), kể cả khi add-on riêng bị tắt. Với \texttt{LEGACY\_DATAPATH}, cần \texttt{networkPolicy.enabled=true}, provider \texttt{CALICO} và \texttt{disabled=false} trong \texttt{addonsConfig.\allowbreak networkPolicyConfig}.
-  \item Autopilot đạt khi cấu hình xác nhận \texttt{ADVANCED\_DATAPATH}.
-\end{itemize}
-Ghi không đạt khi dữ liệu đầy đủ cho thấy cụm không đáp ứng điều kiện của chế độ tương ứng. Nếu thiếu dữ liệu để xác định cơ chế thực thi, ghi phần chưa xác minh hoặc lỗi truy vấn~\mbox{\parencites[tr.~64--65]{cis-gke-standard-v2}[tr.~46--47]{cis-gke-autopilot-v2}}.
+\chapterthreefigure[0.48\textheight]{vleague-network-policy-matrix.pdf}{Ma trận luồng mạng NetworkPolicy (ALLOW/DENY) cho CIS 4.3.2 trong namespace \texttt{vleague}}{fig:ch3-netpol}
 
-\chapterthreecheckpart{Minh chứng cần thu thập}
-Chế độ cụm, datapath, cấu hình NetworkPolicy và add-on nếu dùng Calico.
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{3.2cm} L{3.4cm} L{2.1cm} L{5.9cm}@{}}
+\caption{Ma trận luồng mạng được phép trước khi bật \texttt{default-deny-all} trong namespace \texttt{vleague}}\label{tab:ch3-netpol-matrix}\\
+\toprule
+\tablehead Nguồn & \tablehead Đích & \tablehead Cổng & \tablehead Mục đích vận hành \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Nguồn & \tablehead Đích & \tablehead Cổng & \tablehead Mục đích vận hành \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Mọi Pod trong \texttt{vleague} & \texttt{kube-system} (\texttt{kube-dns}) & UDP/TCP 53 & Phân giải tên miền nội bộ (\texttt{vleague-postgres-rw}, services). \\
+Namespace \texttt{traefik} & \texttt{vleague-web}, \texttt{vleague-api} & TCP 8080 & Chuyển tiếp lưu lượng HTTPS đã giải mã từ Traefik Ingress. \\
+\texttt{vleague-api}, \texttt{vleague-migration} & Pod CNPG (\texttt{vleague-postgres}) & TCP 5432 & Backend và Job Prisma migration đọc/ghi cơ sở dữ liệu. \\
+Namespace \texttt{cnpg-system} & Pod CNPG (\texttt{vleague-postgres}) & TCP 8000, 5432 & Operator giám sát và quản trị instance manager PostgreSQL. \\
+Pod CNPG (\texttt{vleague-postgres}) & K8s API Endpoint (\texttt{172.16.0.2/32}) & TCP 443 & Instance manager cập nhật trạng thái cụm tới K8s API Server. \\
+Mọi luồng khác (gồm \texttt{vleague-web}, \texttt{netpol-probe}) & Mọi Pod trong \texttt{vleague} & \textbf{DENY ALL} & Bị chặn hai chiều Ingress/Egress bởi \texttt{default-deny-all}. \\
+\end{longtable}
+}
 
-\chapterthreecheck{4.3.2 -- Default-deny cho namespace workload trên Standard}
-Default-deny cô lập workload theo mặc định. Các policy cho phép mở lại những đường liên lạc cần thiết.
+\subsection{Kiểm tra quản lý bí mật, quét image và mã hóa lưu trữ (4.4.1, 4.4.2, 5.1.1, 5.9.1)}
 
-\chapterthreecheckpart{Cách kiểm tra}
-Với Audit Procedure của CIS, đối chiếu Dataplane V2 hoặc Calico từ cấu hình cụm như ở mục 4.3.1. Với phần mở rộng của đề tài, dùng danh sách NetworkPolicy ở Mục \ref{subsec:ch3-manual-prep} để đọc selector, chiều áp dụng và rule trong từng namespace workload.
+\chapterthreecheck{4.4.1 -- Ưu tiên nạp Secret dạng tệp thay vì biến môi trường}
+Rà cấu hình \texttt{env} và \texttt{envFrom} trên \texttt{vleague-api} và \texttt{vleague-migration}. Vi phạm (\texttt{FAIL}) khi nạp bí mật qua \texttt{secretKeyRef} hoặc \texttt{secretRef} (như ở pha Baseline); đạt (\texttt{PASS}) khi loại bỏ hoàn toàn biến môi trường chứa Secret và mount volume chỉ đọc tại \texttt{/run/secrets/vleague}~\mbox{\sourcepage{cis-gke-standard-v2}{72--74}}.
 
-\chapterthreecheckpart{Điều kiện đánh giá}
-\begin{itemize}[leftmargin=1.1cm,itemsep=0pt,topsep=3pt]
-  \item Audit Procedure đạt khi cụm có cơ chế thực thi được CIS chấp nhận. Cấu hình đầy đủ nhưng không đáp ứng một trong hai nhánh là không đạt~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}.
-  \item Phần mở rộng yêu cầu chọn toàn bộ Pod bằng \texttt{podSelector: \{\}}. Khai báo ingress và egress trong \texttt{policyTypes} với tập rule rỗng cho mỗi chiều default-deny. Có thể dùng hai policy riêng. Rà thêm các policy allow vì quyền cho phép được cộng dồn. Thiếu cô lập một chiều hoặc mở ngoài phạm vi được duyệt là không đạt phần mở rộng.
-\end{itemize}
-Nếu thiếu dữ liệu cụm hoặc namespace, ghi riêng phần chưa đánh giá được.
-
-\chapterthreecheckpart{Minh chứng cần thu thập}
-Lưu riêng cấu hình thực thi và kết quả độ phủ từng namespace. Trong kịch bản ở Hình \ref{fig:ch3-netpol}, cho phép egress từ client A đến Pod máy chủ và ingress vào Pod máy chủ từ client A trên cổng HTTP mà backend lắng nghe. Cho phép client cần phân giải tên gửi DNS tới resolver thực tế qua UDP và TCP cổng 53. Nếu Pod resolver bị cô lập ingress, cấp quyền nhận truy vấn DNS từ các client đó.
-
-Sau thay đổi đã duyệt, xác nhận DNS, Service và backend hoạt động trước khi đối chiếu kết quả HTTP của hai client. Kỳ vọng client A kết nối được và client B bị chặn. Phép thử chủ động như \texttt{kubectl exec} dùng quyền lab riêng.
-
-\chapterthreefigure[0.46\textheight]{ch3-network-policy.pdf}{Kịch bản kiểm tra và tăng cường NetworkPolicy trên GKE Standard}{fig:ch3-netpol}
-
-\subsection{Kiểm tra các dịch vụ Google Cloud}
+\chapterthreecheck{4.4.2 -- Sử dụng Google Cloud Secret Manager cho bí mật workload}
+Xác minh chuỗi đồng bộ đầu cuối: 4 secret VLeague tồn tại trên Google Cloud Secret Manager $\rightarrow$ \texttt{sa-eso-vleague} gắn Workload Identity Federation $\rightarrow$ \texttt{SecretStore} \texttt{gcpsm-vleague-store} ở trạng thái \texttt{Valid} $\rightarrow$ hai \texttt{ExternalSecret} ở trạng thái \texttt{SecretSynced}~\mbox{\sourcepage{cis-gke-standard-v2}{76--78}}.
 
 \chapterthreecheck{5.1.1 -- Quét lỗ hổng image bằng Artifact Analysis}
-Artifact Analysis hỗ trợ phát hiện lỗ hổng trong image lưu ở Artifact Registry. Phép kiểm xác nhận tính năng quét được bật cho các kho liên quan.
+Kiểm tra bật \texttt{artifactregistry.googleapis.com} và \texttt{containerscanning.googleapis.com} cấp project, trạng thái \texttt{SCANNING\_ACTIVE} của kho \texttt{vleague-images}, đồng thời xác nhận image của \texttt{vleague-web}, \texttt{vleague-api}, \texttt{vleague-migration} trỏ tới kho này và được ghim bằng digest \texttt{@sha256} bất biến~\mbox{\sourcepage{cis-gke-standard-v2}{95--97}}.
 
-\chapterthreecheckpart{Cách kiểm tra}
-Đối chiếu danh sách dịch vụ theo project chứa image và cấu hình của từng kho Docker từ Mục \ref{subsec:ch3-manual-prep}. Trong \texttt{vulnerabilityScanningConfig}, dùng \texttt{enablementConfig} để đọc thiết lập, \texttt{enablementState} để xem trạng thái hiệu lực và \texttt{enablementStateReason} để biết nguyên nhân.
+\chapterthreecheck{5.9.1 -- Sử dụng \texttt{StorageClass} mã hóa bằng khóa tự quản CMEK}
+Truy vết đầy đủ chuỗi lưu trữ dữ liệu PostgreSQL: \texttt{CNPG Cluster vleague-postgres} $\rightarrow$ \texttt{PVC vleague-postgres-1} $\rightarrow$ \texttt{PV} thuộc \texttt{StorageClass pd-cmek} $\rightarrow$ ổ đĩa Persistent Disk trên Compute Engine có \texttt{diskEncryptionKey.kmsKeyName} trỏ đúng khóa Cloud KMS \texttt{vleague-pd-cmek}~\mbox{\sourcepage{cis-gke-standard-v2}{185--187}}.
 
-\par\smallskip\noindent
-\begin{minipage}{\linewidth}
-\textbf{Điều kiện đánh giá}\par
-\begin{itemize}[leftmargin=1.1cm,itemsep=0pt,topsep=3pt]
-  \item Cấp project cần bật Artifact Registry API (\texttt{artifactregistry.\allowbreak googleapis.com}) và Container Scanning API (\texttt{containerscanning.\allowbreak googleapis.com}). Container Analysis API phục vụ lưu metadata quét.
-  \item Cấp kho cần có scanning hoạt động đối với các kho Docker dùng cho workload trong phạm vi.
-\end{itemize}
-\noindent Đạt khi đáp ứng cả hai lớp. Thiếu API bắt buộc hoặc scanning bị tắt là không đạt. Nếu không đọc được trạng thái hoặc chưa xác định được kho nguồn, ghi lỗi hoặc yêu cầu xác minh. Phép kiểm chưa đánh giá kết quả lỗ hổng của từng image~\mbox{\parencites[tr.~95--96]{cis-gke-standard-v2}[tr.~70--71]{cis-gke-autopilot-v2}}.
-\end{minipage}
-\par
+\subsection{Phiếu tổng hợp kết quả đánh giá thủ công}
 
-\chapterthreecheckpart{Minh chứng cần thu thập}
-Project chứa image, API đã bật, tên và vị trí kho, trạng thái quét cùng lý do nếu có.
+{\small\setstretch{1.08}\input{tables/chapter03-manual}}
 
-\chapterthreecheck{5.6.1 Standard / 5.4.1 Autopilot -- Flow Logs và Intranode Visibility}
-VPC Flow Logs ghi thông tin về các luồng mạng. Intranode Visibility đưa lưu lượng giữa các Pod trên cùng node vào đường mạng VPC để có thể quan sát bằng Flow Logs.
+\section{Triển khai tự động hóa (Automation) và quy trình Hardening}
 
-\chapterthreecheckpart{Cách kiểm tra}
-\begin{itemize}[leftmargin=1.1cm,itemsep=0pt,topsep=3pt]
-  \item Cấp cụm đọc \texttt{networkConfig.\allowbreak enableIntraNodeVisibility}. Lấy định danh subnet từ \texttt{subnetwork} hoặc \texttt{networkConfig.subnetwork}.
-  \item Cấp subnet đọc \texttt{enableFlowLogs} qua Compute API. Dùng đúng subnet, project và region xác định từ cấu hình cụm ở Mục \ref{subsec:ch3-manual-prep}.
-\end{itemize}
+\subsection{Cấu trúc triển khai công cụ \texttt{cis-gke-audit}}
 
-\chapterthreecheckpart{Điều kiện đánh giá}
-Theo đường Audit của hai benchmark, cả hai trường phải là \texttt{true}. Giá trị \texttt{false} hoặc trường bỏ trống trong phản hồi hợp lệ của đúng nguồn cho thấy tính năng chưa bật theo đường kiểm tra này. Nếu truy vấn lỗi hoặc chưa xác định được subnet, chưa thể kết luận. Khi Flow Logs được quản lý qua Network Management API, cần đọc cấu hình hiệu lực ở nguồn đó và xác minh riêng~\mbox{\parencites[tr.~145--146]{cis-gke-standard-v2}[tr.~88--89]{cis-gke-autopilot-v2}}.
+Dựa trên phương pháp tự động hóa đã xác định ở Mục \ref{sec:automated-method}, công cụ \texttt{cis-gke-audit} được tổ chức thành các module độc lập trong \texttt{cis/src/cis\_gke\_audit/} gồm collectors (\texttt{gcp.py}, \texttt{kubernetes.py}), normalizers (\texttt{cloud\_resources.py}, \texttt{workloads.py}), 12 rule trong \texttt{rules/}, bộ đánh giá \texttt{evaluation/} và bộ xuất báo cáo \texttt{reporting/} (Hình \ref{fig:ch3-engine} và Bảng \ref{tab:ch3-modules}).
 
-\chapterthreecheckpart{Minh chứng cần thu thập}
-Định danh cụm và subnet, hai giá trị quan sát, nguồn API và lỗi đọc nếu có.
+\chapterthreefigure[0.43\textheight]{ch3-audit-engine.pdf}{Cấu trúc thành phần triển khai của công cụ \texttt{cis-gke-audit}}{fig:ch3-engine}
 
-\chapterthreecheck{5.6.3 Standard / 5.4.2 Autopilot -- Authorized Networks}
-Authorized Networks giới hạn các nguồn mạng có thể kết nối tới endpoint IP của control plane. Việc xác thực và phân quyền vẫn được xử lý ở các lớp tương ứng.
+Mỗi phiên chạy nhận một nguồn dữ liệu duy nhất (\texttt{live\_gke} khi kiểm tra cụm thật hoặc \texttt{fixture} khi chạy bộ kiểm thử ngoại tuyến 49 unit tests) và đi qua cùng quy trình chuẩn hóa, đánh giá và xuất báo cáo.
 
-\chapterthreecheckpart{Cách kiểm tra}
-Đọc loại endpoint và \texttt{masterAuthorizedNetworksConfig} từ cấu hình cụm ở Mục \ref{subsec:ch3-manual-prep}. Đối chiếu các CIDR với danh sách nguồn đã duyệt.
-
-\par\smallskip\noindent
-\begin{minipage}{\linewidth}
-\textbf{Điều kiện đánh giá}\par
-\noindent Đối chiếu ba điều kiện của CIS cho endpoint IP~\mbox{\parencites[tr.~151--153]{cis-gke-standard-v2}[tr.~91--93]{cis-gke-autopilot-v2}}.
-
-{\small\setstretch{1.1}\par\smallskip\noindent
-\begin{tabularx}{\linewidth}{@{}L{5.25cm} >{\raggedright\arraybackslash}X@{}}
-\toprule
-\tablehead Trường & \tablehead Điều kiện \\
-\midrule
-\texttt{enabled} & Giá trị là \texttt{true}. \\
-\texttt{cidrBlocks} & Có ít nhất một dải được phép. Mọi CIDR trong danh sách đều thuộc nguồn đã duyệt. Không mở toàn bộ Internet qua \texttt{0.0.0.0/0}. \\
-\texttt{gcpPublicCidrsAccessEnabled} & Tắt truy cập từ IP công khai Google Cloud, trừ ngoại lệ được duyệt rõ ràng. \\
-\bottomrule
-\end{tabularx}
-\par
-}
-\end{minipage}
-\par\smallskip
-
-Ghi không đạt khi xác nhận thiếu điều kiện bắt buộc. Nếu chưa đủ dữ liệu về CIDR hoặc ngoại lệ, chuyển xác minh. Với endpoint chỉ dùng DNS, cần kiểm tra bằng chứng tắt endpoint IP và xác nhận tính áp dụng trước khi kết luận.
-
-\chapterthreecheckpart{Lưu ý kỹ thuật}
-Với cấu trúc API mới, đọc đường dẫn sau.\par\nopagebreak[4]
-{\small\noindent\texttt{controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig}\par}
-Lab kiểm tra thêm \texttt{privateEndpointEnforcementEnabled} để xác nhận danh sách nguồn có hiệu lực trên endpoint nội bộ~\mbox{\parencite{gke-cluster-api}}.
-
-\chapterthreecheckpart{Minh chứng cần thu thập}
-Loại endpoint, trạng thái các trường, CIDR và căn cứ phê duyệt. Phiên đánh giá chỉ đọc cấu hình và dùng đường truy cập đã cấp.
-
-
-\subsection{Bảng tổng hợp kết quả đánh giá thủ công}
-
-{\small\setstretch{1.1}\input{tables/chapter03-manual}}
-
-
-\section{Triển khai tự động hóa (Automation)}
-
-\subsection{Triển khai công cụ và ánh xạ quy tắc CIS}
-
-Dựa trên phương pháp tự động hóa đã xác định ở Mục \ref{sec:automated-method}, công cụ CLI \texttt{cis-gke-audit} hiện đã có phần khung nhận tham số và hiển thị thông tin cụm; các thành phần thu thập, chuẩn hóa, đánh giá và xuất báo cáo được tổ chức theo cấu trúc ở Hình \ref{fig:ch3-engine} và Bảng \ref{tab:ch3-modules}~\mbox{\parencites{project-overview}{project-collaboration}}.
-
-\chapterthreefigure{ch3-audit-engine.pdf}{Cấu trúc thành phần triển khai của công cụ \texttt{cis-gke-audit}}{fig:ch3-engine}
-
-Mỗi phiên dùng một nguồn dữ liệu. Với GKE thật, công cụ xác nhận cụm và chế độ qua GKE API trước khi đọc cấu hình. Trong kiểm thử ngoại tuyến, công cụ lấy cụm và chế độ từ metadata của bộ dữ liệu mẫu (fixture). Cả hai nguồn đi qua cùng quy trình đánh giá, với chỉ dấu \texttt{data\_source} lần lượt là \texttt{live\_gke} hoặc \texttt{fixture}.
-
-{\small\setstretch{1.1}
+{\small\setstretch{1.08}
 \begin{longtable}{@{}L{3.4cm} L{4.6cm} L{6.45cm}@{}}
-\caption{Đầu vào và đầu ra dự kiến của công cụ}\label{tab:ch3-modules}\\
+\caption{Đầu vào và đầu ra các thành phần của công cụ \texttt{cis-gke-audit}}\label{tab:ch3-modules}\\
 \toprule
 \tablehead Thành phần & \tablehead Đầu vào & \tablehead Đầu ra \\
 \midrule
@@ -366,104 +245,93 @@ Mỗi phiên dùng một nguồn dữ liệu. Với GKE thật, công cụ xác 
 \endhead
 \bottomrule
 \endlastfoot
-CLI và xác minh cụm & Thông tin cụm và kube context, hoặc metadata của fixture. & Định danh và chế độ cụm. Với GKE thật, xác nhận context khớp cụm đã chọn. \\
-GcpCollector & Cụm đã xác minh và quyền đọc IAM. & Cấu hình cụm, subnet, dịch vụ và kho image. Ghi lỗi theo nguồn. \\
-K8sCollector & Context đã xác minh và quyền RBAC. & Đối tượng Kubernetes đọc được và lỗi theo loại tài nguyên. \\
-Evidence Normalizer & Phản hồi API hoặc fixture. & Bằng chứng đã lọc, có nguồn và trạng thái dữ liệu. \\
-Rule Registry & Chế độ cụm, phiên bản và phạm vi. & Tập quy tắc của benchmark tương ứng và trạng thái triển khai. \\
-Evaluator & Quy tắc, bằng chứng và xác nhận ngữ cảnh nếu có. & Kết quả kiểm tra kèm lỗi thu thập và độ phủ. \\
-Reporter & Kết quả, cụm và nguồn dữ liệu. & JSON, HTML và tóm tắt trên terminal. \\
+CLI và xác minh cụm & Tham số cụm, kube context, \texttt{policy-context.yaml} (hoặc fixture). & Định danh cụm, chế độ GKE Standard và SHA-256 của tệp ngữ cảnh. \\
+GcpCollector & Cụm đã xác minh và quyền đọc IAM tối thiểu. & Cấu hình cụm, Artifact Registry, metadata Secret Manager và khóa KMS ổ đĩa. \\
+K8sCollector & Context đã xác minh và quyền RBAC \texttt{get}/\texttt{list}. & Workload, SA, RBAC, NetworkPolicy, ESO, CNPG, PVC/PV và lỗi theo nguồn. \\
+Evidence Normalizer & Phản hồi API hoặc fixture. & Bằng chứng đã lọc (không chứa giá trị Secret/token) kèm nguồn và thời điểm. \\
+Rule Registry & Chế độ GKE Standard và phiên bản v2.0.0. & Tập 12 quy tắc đã cài đặt đầy đủ trong \texttt{evaluation/registry.py}. \\
+Evaluator & 12 quy tắc, bằng chứng và \texttt{policy-context.yaml}. & Danh sách \texttt{findings}, tổng hợp \texttt{control\_summary}, lỗi nguồn và độ phủ. \\
+Reporter & Kết quả phiên (hoặc cặp Before/After cho \texttt{compare}). & \texttt{report.json}, \texttt{report.html}, \texttt{comparison.json/html} và tóm tắt CLI. \\
 \end{longtable}
 }
 
-Một kết quả kiểm tra (finding) ghi mã CIS, phiên bản benchmark, chế độ và đối tượng. Kết quả nêu trạng thái, lý do và bằng chứng (evidence) đã lọc, kèm nguồn, trường quan sát và thời điểm thu. Nếu còn lỗi hoặc cần người đánh giá thẩm định, thông tin đó được ghi cùng kết quả.
+\subsection{Cài đặt logic đánh giá và ánh xạ 12 khuyến nghị CIS}
 
-\subsection{Cài đặt logic đánh giá và ánh xạ các mục kiểm tra}
+Hình \ref{fig:ch3-eval} thể hiện cây quyết định trong \texttt{Evaluator} để phân loại từng đối tượng sang năm trạng thái (\texttt{N/A}, \texttt{FAIL}, \texttt{ERROR}, \texttt{REVIEW}, \texttt{PASS}). Bảng \ref{tab:ch3-rule-map} ánh xạ chi tiết nguồn dữ liệu và quy tắc xử lý cho đủ 12 tiêu chí CIS trong phạm vi.
 
-Hình \ref{fig:ch3-eval} thể hiện cây quyết định áp dụng trong \texttt{Evaluator} để gán năm trạng thái đã quy ước ở Mục \ref{sec:automated-method} cho từng đối tượng. Nếu sai cụm hoặc sai chế độ, công cụ dừng phiên đánh giá và ghi lỗi. Khi kiểm tra Autopilot, \texttt{Rule Registry} tự động loại bỏ hai ID chỉ có trên Standard (4.2.1 và 4.3.2); trạng thái \texttt{N/A} dùng cho các trường hợp đã xác nhận không áp dụng.
+\chapterthreefigure[0.44\textheight]{ch3-rule-evaluation.pdf}{Cây quyết định gán trạng thái đánh giá một khuyến nghị CIS}{fig:ch3-eval}
 
-\chapterthreefigure{ch3-rule-evaluation.pdf}{Cây quyết định gán trạng thái đánh giá một khuyến nghị CIS}{fig:ch3-eval}
-
-Theo đối tượng, ghi \texttt{FAIL} khi có bằng chứng vi phạm và giữ lỗi thu thập đi kèm. Nếu chưa xác nhận vi phạm nhưng lỗi truy vấn làm mất bằng chứng bắt buộc, ghi \texttt{ERROR}. Dùng \texttt{REVIEW} khi cần xác nhận ngữ cảnh hoặc ngoại lệ. Kết luận \texttt{PASS} cần đủ bằng chứng và thẩm định bắt buộc.
-
-Theo khuyến nghị, tổng hợp các đối tượng trong phạm vi của một cụm. Nếu có đối tượng \texttt{FAIL}, ghi \texttt{FAIL} và giữ lỗi cùng các đối tượng chưa đánh giá được. Nếu chưa xác nhận vi phạm, ưu tiên \texttt{ERROR} trước \texttt{REVIEW}. Kết luận \texttt{PASS} cần tất cả đối tượng áp dụng đều đã được đánh giá đầy đủ và đạt.
-
-Độ phủ cho biết đã triển khai bao nhiêu quy tắc áp dụng, đã đọc bao nhiêu đối tượng và đã kết luận được bao nhiêu. Các trường hợp chưa có quy tắc hoặc chưa đọc được được ghi riêng. Nếu lỗi khiến chưa xác định được số đối tượng cần kiểm tra, ghi độ phủ chưa đầy đủ và để trống mẫu số.
-
-Bảng \ref{tab:ch3-rule-map} tóm tắt nguồn dữ liệu và công việc của công cụ cho chín chủ đề. Mục \ref{sec:ch3-manual} trình bày các điều kiện đánh giá.
-
-{\small\setstretch{1.1}\input{tables/chapter03-rule-map}}
+{\small\setstretch{1.06}\input{tables/chapter03-rule-map}}
 
 \noindent\begin{minipage}{\linewidth}
-\textbf{Ví dụ dữ liệu minh họa giả định.}
-Đầu vào là một đoạn Pod JSON từ fixture. Bộ chuẩn hóa lưu trường quan sát làm bằng chứng. Quy tắc 4.1.4 trên Standard minh họa cách công cụ nhận diện Pod dùng ServiceAccount mặc định và tạo kết quả kiểm tra.
-
+\textbf{Ví dụ dữ liệu minh họa (CIS 4.4.1 -- pha Baseline).}
+Khi \texttt{vleague-api} nạp bí mật qua \texttt{secretKeyRef} trong biến môi trường, bộ chuẩn hóa trích trường cấu hình (không đọc giá trị bí mật) và \texttt{Evaluator} kết luận \texttt{FAIL}:
 {\chapterthreecodesettings
-\textit{JSON đầu vào}
 \begin{verbatim}
-{"kind":"Pod","metadata":{"namespace":"sa-lab","name":"web-demo"},
- "spec":{"serviceAccountName":"default"}}
-\end{verbatim}
-\textit{Evidence chuẩn hóa}
-\begin{verbatim}
-{"object":"Pod/sa-lab/web-demo","source":"fixture",
- "field":"spec.serviceAccountName","value":"default"}
-\end{verbatim}
-\textit{Finding JSON rút gọn}
-\begin{verbatim}
-{"rule_id":"4.1.4","mode":"Standard","benchmark_version":"2.0.0",
- "object":"Pod/sa-lab/web-demo","assessment_type":"Automated",
- "data_source":"fixture","status":"FAIL",
- "reason":"Uses the default ServiceAccount",
- "evidence":{"field":"spec.serviceAccountName","value":"default"}}
+{"rule_id":"4.4.1","mode":"STANDARD","benchmark_version":"2.0.0",
+ "object":"Deployment/vleague/vleague-api","assessment_type":"Automated",
+ "data_source":"live_gke","status":"FAIL",
+ "reason":"Container references Kubernetes Secret via environment variable",
+ "evidence":{"field":"spec.template.spec.containers[0].env[].valueFrom.secretKeyRef"}}
 \end{verbatim}
 }
 \end{minipage}
 
 \subsection{Triển khai tự động hóa trên một máy (Local)}
 
-Hình \ref{fig:ch3-local} thể hiện cách triển khai đánh giá một cụm từ máy trạm. Máy trạm cần Python, Application Default Credentials (ADC) cho Google Cloud và kube context của cụm. Người chạy chỉ định project, vị trí, tên cụm và phạm vi namespace; công cụ xác minh cụm trước khi truy vấn chỉ đọc và lưu báo cáo trực tiếp tại máy trạm.
+Hình \ref{fig:ch3-local} thể hiện cách triển khai đánh giá cục bộ từ máy trạm. Máy trạm sử dụng Python 3.12, Application Default Credentials (ADC), kube context trỏ tới cụm \texttt{vleague-gke-standard} và tệp ngữ cảnh dùng chung \texttt{k8s/handoff/policy-context.yaml}.
 
-\chapterthreefigure{ch3-local-automation.pdf}{Triển khai tự động đánh giá một cụm từ máy trạm (Local)}{fig:ch3-local}
+\chapterthreefigure[0.40\textheight]{ch3-local-automation.pdf}{Triển khai tự động đánh giá một cụm từ máy trạm (Local)}{fig:ch3-local}
 
-Ví dụ dưới đây dùng các tham số hiện có trong CLI. Thu thập dữ liệu, tuỳ chọn phạm vi và tệp đầu ra JSON/HTML thuộc thiết kế cần hoàn thiện.
-
+Cú pháp thực thi cho lượt đánh giá đơn lẻ và lượt đối chiếu Before $\rightarrow$ After:
 {\chapterthreecodesettings
 \begin{verbatim}
-cis-gke-audit audit --project "$PROJECT_ID" \
-  --cluster "$CLUSTER_NAME" --location "$LOCATION" --format json
+cis-gke-audit audit --project cis-gke-vleague-lab \
+  --cluster vleague-gke-standard --location asia-southeast1-a \
+  --policy-context k8s/handoff/policy-context.yaml --output-dir reports/before
+cis-gke-audit compare --before reports/before/report.json \
+  --after reports/after/report.json --output-dir reports/compare
 \end{verbatim}
 }
 
-Khi nghiệm thu, đối chiếu thông tin cụm, phạm vi, thời điểm và bằng chứng của báo cáo Local với biên bản Manual. Kiểm tra cú pháp và bộ dữ liệu mẫu là bước chuẩn bị trước khi thử qua API thật.
+\subsection{Triển khai tự động hóa từ xa qua GitHub Actions (Remote)}
 
-\subsection{Triển khai tự động hóa từ xa trên nhiều đối tượng (Remote)}
+Để vận hành đánh giá lặp lại trên GitHub Actions mà không lưu khóa tĩnh Google Cloud và không mở rộng \texttt{0.0.0.0/0} trên \texttt{master\_authorized\_networks}, nhóm triển khai mô hình phân quyền Zero Static Keys và tách biệt trách nhiệm tại Hình \ref{fig:ch3-remote}.
 
-Hình \ref{fig:ch3-remote} thể hiện cách triển khai workflow GitHub Actions theo phương pháp ở Mục \ref{sec:remote-method}, chạy qua \texttt{workflow\_dispatch}. Mỗi cụm trong ma trận có một job riêng dùng cùng phiên bản CLI, xác minh chế độ cụm rồi xuất tệp báo cáo (artifact) riêng. Tùy chọn \texttt{fail-fast: false} đảm bảo các job còn lại tiếp tục hoàn tất khi một job lỗi.
+\chapterthreefigure[0.50\textheight]{vleague-iam-wif-topology.pdf}{Kiến trúc phân quyền IAM, OIDC/WIF không khóa tĩnh và GKE DNS endpoint cho Remote Audit}{fig:ch3-remote}
 
-\chapterthreefigure{ch3-remote-automation.pdf}{Triển khai đánh giá nhiều cụm từ xa qua GitHub Actions (Remote)}{fig:ch3-remote}
+Workflow \texttt{.github/workflows/remote-audit.yml} kích hoạt qua \texttt{workflow\_dispatch} trên nhánh \texttt{refs/heads/main}, thực hiện bốn lớp kiểm soát an toàn:
+\begin{itemize}[leftmargin=1.0cm,itemsep=1pt,topsep=2pt]
+  \item \textbf{Tách biệt 4 danh tính GCP:} \texttt{sa-ci-builder} chỉ được ghi image vào \texttt{vleague-images}; \texttt{sa-cis-auditor} chỉ có 5 vai trò đọc metadata GCP và \texttt{roles/secretmanager.viewer} trên đúng 4 secret VLeague (không có \texttt{secretAccessor}); \texttt{sa-eso-vleague} phục vụ ESO; \texttt{sa-gke-nodes} phục vụ node pool.
+  \item \textbf{Kết nối qua GKE DNS-based endpoint:} Bật \texttt{allow\_external\_traffic = true} trên DNS endpoint (\texttt{*.gke.goog}) có lớp xác thực IAM + Kubernetes RBAC (\texttt{k8s/ci-rbac/}), giữ nguyên IP allowlist quản trị trên \texttt{master\_authorized\_networks}.
+  \item \textbf{Tự kiểm tra quyền tối thiểu trước khi audit:} Workflow chạy \texttt{kubectl auth can-i} xác nhận \texttt{sa-cis-auditor} đọc được tài nguyên workload/RBAC/CRD nhưng bị từ chối \texttt{get/list secrets}, \texttt{delete pods} và \texttt{create deployments}.
+  \item \textbf{Xuất artifact và Job Summary:} Tự động đính kèm \texttt{report.json}, \texttt{report.html}, tệp \texttt{diagnostics}, SHA-256 của \texttt{policy-context.yaml} (ép chuẩn \texttt{eol=lf} qua \texttt{.gitattributes} để khớp giữa Windows Local và Linux Remote) và tách bạch trạng thái job CI với kết luận CIS.
+\end{itemize}
 
-Runner nhận thông tin xác thực ngắn hạn qua OIDC và Workload Identity Federation (WIF). Quyền tin cậy giới hạn theo repository và ref hoặc môi trường đã duyệt. IAM và RBAC cấp quyền đọc theo phạm vi.
+\subsection{Quy trình Hardening cuốn chiếu 3 đợt và phiếu kết quả tự động hóa}
 
-Lab dùng endpoint IP nội bộ nên runner cần đường mạng được phê duyệt, chẳng hạn runner tự quản trong VPC hoặc mạng đã kết nối. Xác nhận định tuyến, phân giải tên khi cần và dải nguồn được phép. Phiên đánh giá giữ nguyên Authorized Networks.
+Để tránh gián đoạn dây chuyền và cô lập lỗi chính xác trên hệ thống đang chạy, nhóm triển khai tăng cường bảo mật cuốn chiếu theo 3 đợt từ \texttt{k8s/workloads/hardened/} (Hình \ref{fig:ch3-hardening} và Bảng \ref{tab:ch3-hardening-waves}), giữ nguyên volume CMEK của PostgreSQL và chạy kiểm thử chức năng tự động (\texttt{k8s/scripts/verify-vleague.ps1}) sau từng đợt.
 
-Job tổng hợp đối chiếu danh sách cụm trong ma trận với trạng thái từng job và báo cáo tương ứng, kể cả khi một job lỗi. Job Summary giữ kết quả đã có và ghi rõ lỗi hoặc phần chưa đánh giá do thiếu báo cáo. Trạng thái thực thi của GitHub Actions được ghi riêng với kết luận CIS~\mbox{\parencite{github-workflow-jobs}}.
+\chapterthreefigure[0.50\textheight]{vleague-baseline-vs-hardened.pdf}{Lộ trình tăng cường bảo mật cuốn chiếu 3 đợt từ Baseline đến Hardened trên namespace \texttt{vleague}}{fig:ch3-hardening}
 
-Nhóm diễn giải “một máy và nhiều máy” theo đối tượng quản trị. Local dùng một máy trạm để kiểm tra một cụm. Remote dùng các job runner để đánh giá nhiều cụm. Số cụm và số job không xác định số máy vật lý. Cách diễn giải này cần giảng viên xác nhận.
+{\small\setstretch{1.06}
+\begin{longtable}{@{}L{2.0cm} L{2.3cm} L{5.7cm} L{4.6cm}@{}}
+\caption{Lộ trình tăng cường bảo mật cuốn chiếu 3 đợt trên namespace \texttt{vleague}}\label{tab:ch3-hardening-waves}\\
+\toprule
+\tablehead Đợt & \tablehead CIS liên quan & \tablehead Thay đổi cấu hình chính & \tablehead Tiêu chí xác minh sau đợt \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Đợt & \tablehead CIS liên quan & \tablehead Thay đổi cấu hình chính & \tablehead Tiêu chí xác minh sau đợt \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Đợt 1 (\texttt{wave1}) & 4.1.4, 4.1.5, 4.4.1 & Tạo 3 SA riêng (\texttt{vleague-web-sa}, \texttt{vleague-api-sa}, \texttt{vleague-migration-sa}), tắt \texttt{automountServiceAccountToken: false}, bỏ toàn bộ \texttt{secretKeyRef} và mount bí mật chỉ đọc tại \texttt{/run/secrets/vleague}. & Không còn token SA trong container FE/BE; \texttt{env} sạch bí mật; web/API/DB hoạt động bình thường. \\
+Đợt 2 (\texttt{wave2}) & 4.6.3, 4.2.1 & Siết \texttt{securityContext} đầy đủ (\texttt{runAsNonRoot}, \texttt{allowPrivilegeEscalation: false}, \texttt{capabilities.drop: [ALL]}, \texttt{seccompProfile: RuntimeDefault}, \texttt{readOnlyRootFilesystem}); thử \texttt{dry-run=server} trước khi gắn nhãn PSS \texttt{enforce}. & Không chặn Pod hợp lệ khi rollout restart; Pod PostgreSQL CNPG khỏe mạnh; web/API/DB bình thường. \\
+Đợt 3 (\texttt{wave3}) & 4.3.2 & Áp dụng 4 chính sách Allow theo Bảng \ref{tab:ch3-netpol-matrix} trước, sau đó bật \texttt{default-deny-all} chặn mặc định hai chiều Ingress và Egress. & Luồng hợp lệ thông suốt (\emph{Positive test}); Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} bị chặn (\emph{Negative test}). \\
+\end{longtable}
+}
 
-\subsection{Đầu ra báo cáo và bảng tổng hợp kết quả tự động hóa}
-
-Terminal dự kiến hiển thị tóm tắt phạm vi và lỗi. Báo cáo \texttt{report.json} lưu thông tin cụm, benchmark và nguồn dữ liệu. Kết quả theo đối tượng (\texttt{findings}) và theo khuyến nghị (\texttt{control\_summary}) đi cùng lỗi thu thập và độ phủ. \texttt{report.html} trình bày cùng nội dung. Hình \ref{fig:ch3-html} minh họa bố cục với các ô thống kê để trống.
-
-\chapterthreefigure{ch3-report-mockup.pdf}{Giao diện báo cáo HTML dự kiến}{fig:ch3-html}
-
-{\small\setstretch{1.1}\input{tables/chapter03-automation}}
-
-\paragraph{Kế hoạch kiểm chứng.}
-Nhóm dự kiến dùng fixture để thử năm trạng thái, sai chế độ, sai context, lỗi đọc một phần và lỗi đi kèm vi phạm. Khi có GKE, chạy Manual, Local và Remote trên cùng cụm, cùng phạm vi và cấu hình. Đối chiếu bằng chứng và kết luận sau thẩm định. Ghi thời gian, độ phủ và nhật ký thực tế.
-
-\paragraph{Hai kịch bản tăng cường bảo mật.}
-Mỗi kịch bản bắt đầu bằng baseline audit, xét duyệt thay đổi và sao lưu cấu hình. Với ServiceAccount, chuyển workload sang tài khoản riêng, tắt automount cho Pod không cần API và rà RBAC. Kiểm tra rollout và chức năng ứng dụng. Với NetworkPolicy trên Standard, đặt default-deny và allow chọn lọc, rồi thử HTTP/DNS như Hình \ref{fig:ch3-netpol}. Nếu chức năng lỗi, hoàn nguyên và xác minh khôi phục. Nếu đạt, audit lại cùng phạm vi và so sánh bằng chứng.
-
-Thiết kế và quy trình trên sẽ được thực nghiệm khi có Google Cloud. Minh chứng cần bổ sung gồm log Manual, báo cáo JSON/HTML, artifacts của workflow và bản ghi kiểm thử trước/sau.
+{\small\setstretch{1.08}\input{tables/chapter03-automation}}
 \par\endgroup
