@@ -1,33 +1,21 @@
 % ==========================================================================
 % Chương 4 — Kết quả
-% Hướng dẫn điền cho nhóm (tìm từ khóa "[TODO" để cập nhật nhanh):
-% - Thắng: Mục 4.3 (kiểm thử chức năng Wave 1-3, ảnh VLeague/CMEK/netpol-probe)
-% - Hoàng: Mục 4.2 (số liệu Manual/Local Before & After, giải trình REVIEW,
-%          ảnh report.html & comparison.html)
-% - Thái:  Mục 4.4 (số liệu Remote After, đối chiếu Local <-> Remote,
-%          ca lỗi ERROR, ảnh Job Summary & lỗi ERROR)
-% - Chèn ảnh: chỉ cần đặt tệp .png hoặc .pdf đúng tên vào latex/figures/
-%   (ví dụ latex/figures/ch4-comparison-html.png), macro \placeholderfig
-%   sẽ tự động thay khung placeholder bằng ảnh thật khi biên dịch lại.
+% Đúng khung giảng viên:
+% 4.1 Bảng tổng hợp toàn bộ 53 tiêu chí CIS GKE Standard Benchmark v2.0.0
+%     (Mục || Phân loại Manual/Auto || Kết quả || Ghi chú)
+% 4.2 Kết quả đối chiếu 12 tiêu chí trong phạm vi: Before -> After
+% 4.3 Kết quả kiểm thử chức năng VLeague & kiểm chứng mở rộng 4.3.2
+% 4.4 Kết quả Remote Audit (GitHub Actions OIDC/WIF) & ca kiểm thử ERROR
 % ==========================================================================
 \chapter{Kết quả}
 \label{chap:results}
 
-Chương này trình bày kết quả thực nghiệm đánh giá và tăng cường bảo mật trên cụm thật \texttt{vleague-gke-standard} (dự án \texttt{cis-gke-vleague-lab}) vận hành ứng dụng fullstack VLeague tại tên miền \texttt{https://tnvhoang.id.vn}. Để bảo đảm tính công bằng khi so sánh trước và sau tăng cường bảo mật (\emph{Before} $\rightarrow$ \emph{After}) cũng như giữa ba phương pháp (Manual, Local CLI và Remote CI), toàn bộ phiên đo cố định cùng mã nguồn ứng dụng (commit \texttt{94a2bb7}), hai image digest bất biến build qua OIDC (\texttt{web@sha256:b0f52a62...3757dd}, \texttt{api@sha256:3775366a...70f36475}), cùng volume CMEK của PostgreSQL và cùng tệp ngữ cảnh \texttt{k8s/handoff/policy-context.yaml}.
-
 \section{Tổng hợp toàn bộ tiêu chí CIS GKE Standard Benchmark v2.0.0}
 \label{sec:res-all-controls}
 
-CIS GKE Standard Benchmark v2.0.0 bao gồm tổng cộng \textbf{53 khuyến nghị} thuộc ba phần mà người vận hành có thể kiểm tra và cấu hình (Mục 3: Worker Nodes -- 4 tiêu chí; Mục 4: Policies -- 19 tiêu chí; Mục 5: Managed Services -- 30 tiêu chí; Mục 1 và 2 về Control Plane do Google quản lý nên không có mục kiểm tra phía người dùng)~\mbox{\sourcepage{cis-gke-standard-v2}{2--4}}. Trong đó:
-\begin{itemize}[leftmargin=1.0cm,itemsep=1pt,topsep=2pt]
-  \item \textbf{12 tiêu chí trong phạm vi đánh giá trực tiếp} (8 Manual, 4 Automated): được cài đặt đầy đủ trong công cụ \texttt{cis-gke-audit}, kiểm tra đồng thời bằng cả ba phương pháp và thực hiện tăng cường cuốn chiếu 3 đợt.
-  \item \textbf{Nhóm tiêu chí hạ tầng đã kích hoạt sẵn bằng Terraform} (ngoài 12 mục đánh giá chính): được áp dụng từ khâu khởi tạo cụm nhằm bảo đảm môi trường nền an toàn (như \texttt{5.2.1}, \texttt{5.4.1}, \texttt{5.5.1}, \texttt{5.5.5}, \texttt{5.6.2}, \texttt{5.6.3}, \texttt{5.6.4}, \texttt{5.6.5}, \texttt{5.7.1}).
-  \item \textbf{Nhóm tiêu chí không thực hiện được qua API từ xa hoặc ngoài phạm vi lab}: gồm các mục yêu cầu truy cập hệ điều hành node (\texttt{3.1.1--3.1.4}, \texttt{5.7.2}), dịch vụ doanh nghiệp/trả phí bổ sung (\texttt{4.5.1}, \texttt{5.1.3}, \texttt{5.3.1}, \texttt{5.8.2}, \texttt{5.10.2}) hoặc không áp dụng do kiến trúc Ingress (\texttt{5.6.7}).
-\end{itemize}
+CIS GKE Standard Benchmark v2.0.0 có tổng cộng \textbf{53 khuyến nghị} thuộc ba nhóm do người vận hành kiểm soát (Mục 3: Worker Nodes -- 4 mục; Mục 4: Policies -- 19 mục; Mục 5: Managed Services -- 30 mục; Mục 1 và 2 về Control Plane do Google quản lý nên không có mục kiểm tra người dùng)~\mbox{\sourcepage{cis-gke-standard-v2}{2--4}}. Bảng \ref{tab:res-all-cis} thống kê toàn bộ 53 tiêu chí, phân rõ khuyến nghị \emph{Manual} hay \emph{Automated}, khả năng thực hiện trong phạm vi đồ án, trạng thái thực nghiệm đã đo ở cả hai mốc \emph{Before} (Baseline) và \emph{After} (Hardened) cùng ghi chú chi tiết.
 
-Bảng \ref{tab:res-all-cis} thống kê toàn bộ 53 tiêu chí theo đúng cấu trúc \emph{Mục -- Loại CIS -- Kết quả -- Ghi chú}.
-
-{\footnotesize\setstretch{1.05}\renewcommand{\arraystretch}{1.07}
+{\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
 \begin{longtable}{@{}L{4.8cm} C{1.95cm} L{2.85cm} L{4.8cm}@{}}
 \caption{Tổng hợp toàn bộ 53 tiêu chí của CIS GKE Standard Benchmark v2.0.0}\label{tab:res-all-cis}\\
 \toprule
@@ -50,28 +38,28 @@ Bảng \ref{tab:res-all-cis} thống kê toàn bộ 53 tiêu chí theo đúng c�
 \multicolumn{4}{@{}l@{}}{\textbf{Mục 4 -- Policies (19 tiêu chí)}} \\
 \midrule
 4.1.1 Hạn chế dùng \texttt{cluster-admin} & Manual & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
-\textbf{4.1.2 Giới hạn quyền đọc Secret} & \textbf{Manual} & \textbf{Before: REVIEW}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} 0 grant cho app VLeague; chờ sign-off RBAC hệ thống. \\
+\textbf{4.1.2 Giới hạn quyền đọc Secret} & \textbf{Manual} & \textbf{Before: REVIEW}\newline \textbf{After: REVIEW} & \textbf{Trong phạm vi (12 mục).} 0 grant cho app VLeague; 21 grant hệ thống/addon chờ sign-off. \\
 4.1.3 Giảm dùng wildcard trong RBAC & Manual & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
-\textbf{4.1.4 Không dùng SA \texttt{default}} & \textbf{Automated} & \textbf{Before: FAIL}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} Baseline dùng \texttt{default}; khắc phục ở Đợt 1. \\
-\textbf{4.1.5 Chỉ gắn SA token khi cần API} & \textbf{Manual} & \textbf{Before: FAIL}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} Baseline tự gắn token FE/API/Job; khắc phục Đợt 1. \\
-4.1.6 Tránh \texttt{system:masters} & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm. \\
-4.1.7 Hạn chế Bind/Impersonate/Escalate & Manual & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm. \\
-4.1.8 Tránh gán RBAC \texttt{unauthenticated} & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm. \\
-4.1.9 Tránh gán RBAC \texttt{authenticated} & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm. \\
-\textbf{4.2.1 Thực thi Pod Security Standards} & \textbf{Manual} & \textbf{Before: FAIL}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} Baseline chưa gắn nhãn \texttt{enforce}; khắc phục Đợt 2. \\
-\textbf{4.3.1 Cơ chế thực thi NetworkPolicy} & \textbf{Manual} & \textbf{Before: PASS}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} Cụm bật Dataplane V2 (\texttt{ADVANCED\_DATAPATH}). \\
-\textbf{4.3.2 Chính sách \texttt{default-deny}} & \textbf{Automated} & \textbf{CIS: PASS}\newline Lab: \textbf{FAIL}$\rightarrow$\emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} Lab \texttt{default-deny-all} áp dụng ở Đợt 3. \\
-\textbf{4.4.1 Secret dạng tệp thay biến môi trường} & \textbf{Automated} & \textbf{Before: FAIL}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} Baseline dùng \texttt{secretKeyRef}; khắc phục Đợt 1. \\
-\textbf{4.4.2 Quản lý bí mật bằng Secret Manager} & \textbf{Manual} & \textbf{Before: REVIEW}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} Chuỗi WIF + ESO + 4 secret xanh; chờ sign-off. \\
+\textbf{4.1.4 Không dùng SA \texttt{default}} & \textbf{Automated} & \textbf{Before: FAIL}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đợt 1 gán SA riêng (\texttt{vleague-web/api/migration-sa}). \\
+\textbf{4.1.5 Chỉ gắn SA token khi cần API} & \textbf{Manual} & \textbf{Before: FAIL}\newline \textbf{After: REVIEW} & \textbf{Trong phạm vi (12 mục).} Web/API/Job đã tắt automount; chỉ còn ngoại lệ CNPG chờ phê duyệt. \\
+4.1.6 Tránh \texttt{system:masters} & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+4.1.7 Hạn chế Bind/Impersonate/Escalate & Manual & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+4.1.8 Tránh gán RBAC \texttt{unauthenticated} & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+4.1.9 Tránh gán RBAC \texttt{authenticated} & Automated & Ngoài phạm vi chính & Không nằm trong 12 mục trọng tâm của công cụ. \\
+\textbf{4.2.1 Thực thi Pod Security Standards} & \textbf{Manual} & \textbf{Before: FAIL}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đợt 2 bật \texttt{enforce=baseline}, \texttt{warn/audit=restricted}. \\
+\textbf{4.3.1 Cơ chế thực thi NetworkPolicy} & \textbf{Manual} & \textbf{Before: PASS}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Cụm bật Dataplane V2 (\texttt{ADVANCED\_DATAPATH}). \\
+\textbf{4.3.2 Chính sách \texttt{default-deny}} & \textbf{Automated} & \textbf{CIS: PASS}\newline Lab: \textbf{FAIL $\rightarrow$ REVIEW} & \textbf{Trong phạm vi (12 mục).} Đợt 3 bật \texttt{default-deny-all} (0 vi phạm; \texttt{netpol-probe} bị chặn \texttt{5432}). \\
+\textbf{4.4.1 Secret dạng tệp thay biến môi trường} & \textbf{Automated} & \textbf{Before: FAIL}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đợt 1 gỡ \texttt{secretKeyRef}, mount \texttt{/run/secrets/vleague:ro}. \\
+\textbf{4.4.2 Quản lý bí mật bằng Secret Manager} & \textbf{Manual} & \textbf{Before: REVIEW}\newline \textbf{After: REVIEW} & \textbf{Trong phạm vi (12 mục).} Chuỗi WIF + ESO + 4 secret xanh (0 vi phạm); chờ sign-off. \\
 4.5.1 Binary Authorization cho image & Manual & Không thực hiện & Yêu cầu dịch vụ Binary Authorization ngoài phạm vi chi phí lab. \\
 4.6.1 Tách miền quản trị bằng namespace & Manual & Ngoài phạm vi chính & Hạ tầng đã tách \texttt{vleague}, \texttt{traefik}, \texttt{external-secrets}, \texttt{cnpg-system}. \\
 4.6.2 Yêu cầu seccomp \texttt{RuntimeDefault} & Manual & Gộp trong 4.6.3 & Kiểm tra trực tiếp trong bộ điều kiện \texttt{securityContext} của mục 4.6.3. \\
-\textbf{4.6.3 Tăng cường \texttt{securityContext}} & \textbf{Manual} & \textbf{Before: REVIEW}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} Baseline để trống; siết đầy đủ ở Đợt 2. \\
-\textbf{4.6.4 Tránh dùng namespace \texttt{default}} & \textbf{Manual} & \textbf{Before: REVIEW}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} \texttt{default} sạch 0 workload VLeague; chờ xác nhận. \\
+\textbf{4.6.3 Tăng cường \texttt{securityContext}} & \textbf{Manual} & \textbf{Before: REVIEW}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đợt 2 siết \texttt{runAsNonRoot}, \texttt{drop: [ALL]}, \texttt{RuntimeDefault}, \texttt{readOnlyRootFS}. \\
+\textbf{4.6.4 Tránh dùng namespace \texttt{default}} & \textbf{Manual} & \textbf{Before: REVIEW}\newline \textbf{After: REVIEW} & \textbf{Trong phạm vi (12 mục).} \texttt{default} sạch 0 workload VLeague; chờ xác nhận quản trị. \\
 \midrule
 \multicolumn{4}{@{}l@{}}{\textbf{Mục 5 -- Managed Services (30 tiêu chí)}} \\
 \midrule
-\textbf{5.1.1 Quét lỗ hổng Artifact Analysis} & \textbf{Automated} & \textbf{Before: PASS}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} \texttt{vleague-images} \texttt{SCANNING\_ACTIVE} + digest \texttt{@sha256}. \\
+\textbf{5.1.1 Quét lỗ hổng Artifact Analysis} & \textbf{Automated} & \textbf{Before: PASS}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} \texttt{vleague-images} \texttt{SCANNING\_ACTIVE} + 2 digest CI \texttt{@sha256}. \\
 5.1.2 Quyền tối thiểu Artifact Registry & Manual & Ngoài phạm vi chính & Đã tách quyền \texttt{sa-ci-builder} và \texttt{sa-gke-nodes} qua Terraform. \\
 5.1.3 Binary Authorization cho triển khai & Automated & Không thực hiện & Yêu cầu dịch vụ Binary Authorization ngoài phạm vi lab. \\
 5.2.1 Custom SA tối thiểu cho node pool & Automated & Ngoài phạm vi chính & Đã bật sẵn bằng Terraform (\texttt{sa-gke-nodes}). \\
@@ -97,7 +85,7 @@ Bảng \ref{tab:res-all-cis} thống kê toàn bộ 53 tiêu chí theo đúng c�
 5.8.1 Tắt legacy client certificate auth & Automated & Ngoài phạm vi chính & Tắt mặc định trên GKE v1.36. \\
 5.8.2 Dùng Google Groups cho K8s RBAC & Manual & Không thực hiện & Cần tài khoản Google Workspace tổ chức (không có trên lab cá nhân). \\
 5.8.3 Tắt Legacy Authorization (ABAC) & Automated & Ngoài phạm vi chính & Tắt mặc định trên GKE v1.36. \\
-\textbf{5.9.1 StorageClass bảo vệ bằng CMEK} & \textbf{Manual} & \textbf{Before: PASS}\newline After: \emph{[TODO]} & \textbf{Trong phạm vi (12 mục).} Đĩa \texttt{vleague-postgres-1} dùng KMS \texttt{vleague-pd-cmek}. \\
+\textbf{5.9.1 StorageClass bảo vệ bằng CMEK} & \textbf{Manual} & \textbf{Before: PASS}\newline \textbf{After: PASS} & \textbf{Trong phạm vi (12 mục).} Đĩa \texttt{vleague-postgres-1} dùng KMS \texttt{vleague-pd-cmek}. \\
 5.9.2 Mã hóa boot disk node bằng CMEK & Automated & Ngoài phạm vi chính & Tập trung mã hóa đĩa dữ liệu PostgreSQL ở mục 5.9.1. \\
 5.10.1 Không dùng Alpha cluster & Automated & Ngoài phạm vi chính & Cụm sử dụng bản GKE Standard ổn định (không phải Alpha). \\
 5.10.2 Dùng GKE Sandbox (gVisor) & Automated & Không thực hiện & Không áp dụng cho ứng dụng web VLeague tiêu chuẩn. \\
@@ -108,109 +96,58 @@ Bảng \ref{tab:res-all-cis} thống kê toàn bộ 53 tiêu chí theo đúng c�
 \section{Kết quả đánh giá 12 tiêu chí CIS: Before và After}
 \label{sec:res-before-after}
 
-\subsection{Tổng hợp chuyển dịch trạng thái trước và sau Hardening}
-
-Ở mốc \emph{Before} (Baseline, đóng băng cấu hình tại \texttt{baseline@6bae343}), nhóm chủ động giữ lại các điểm yếu điển hình của workload chưa tăng cường bảo mật (dùng ServiceAccount \texttt{default}, tự động gắn SA token, chưa bật nhãn PSS \texttt{enforce}, nạp Secret qua biến môi trường \texttt{secretKeyRef}, để trống \texttt{securityContext} và chưa áp dụng \texttt{default-deny-all}) trong khi vẫn giữ nguyên nền tảng bảo mật hạ tầng (Dataplane V2, Artifact Analysis, Secret Manager + ESO và đĩa mã hóa CMEK).
-
-Bảng \ref{tab:res-summary-counts} thống kê nhanh số lượng năm trạng thái qua từng phương pháp giữa hai mốc \emph{Before} và \emph{After}; Bảng \ref{tab:res-before-after} trình bày chi tiết từng tiêu chí trong 12 mục thuộc phạm vi.
-
-{\small\setstretch{1.08}
-\begin{longtable}{@{}L{4.8cm} C{1.45cm} C{1.45cm} C{1.65cm} C{1.35cm} C{1.55cm}@{}}
-\caption{Thống kê số lượng trạng thái trên 12 tiêu chí CIS giữa mốc Before và After}\label{tab:res-summary-counts}\\
-\toprule
-\tablehead Phiên đánh giá & \tablehead PASS & \tablehead FAIL & \tablehead REVIEW & \tablehead N/A & \tablehead ERROR \\
-\midrule
-\endfirsthead
-\toprule
-\tablehead Phiên đánh giá & \tablehead PASS & \tablehead FAIL & \tablehead REVIEW & \tablehead N/A & \tablehead ERROR \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-Before -- Manual & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} \\
-Before -- Local CLI & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} \\
-Before -- Remote CI (run \texttt{48351388743}) & \textbf{4} & \textbf{4} & \textbf{4} & \textbf{0} & \textbf{0} \\
-\midrule
-After -- Manual & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} \\
-After -- Local CLI & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} \\
-After -- Remote CI & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} \\
-\end{longtable}
-}
+Bảng \ref{tab:res-before-after} tổng hợp trạng thái thực tế của 12 tiêu chí trong phạm vi trên cụm \texttt{vleague-gke-standard} (giữ cố định cùng commit nguồn \texttt{94a2bb7}, hai image digest CI từ run \texttt{48339149531} và cùng tệp \texttt{policy-context.yaml} SHA-256 \texttt{06dd0f14...}). Ở mốc \emph{Before} (\texttt{baseline@6bae343}, đo qua Remote Audit run \texttt{48351388743}), hệ thống ghi nhận \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR} (phần lab 4.3.2 \texttt{FAIL}). Sau khi triển khai trọn vẹn 3 đợt tăng cường bảo mật (\texttt{hardened@2e2fff8}, đo Manual và Local CLI ngày 10/12/2026), kết quả chuyển sang \textbf{8 PASS / 0 FAIL / 4 REVIEW / 0 ERROR}: toàn bộ 4/4 lỗi \texttt{FAIL} ở mốc Baseline đều được xử lý dứt điểm, mục \texttt{4.6.3} tăng từ \texttt{REVIEW} lên \texttt{PASS}, và phần kiểm chứng mở rộng \texttt{4.3.2} không còn vi phạm nào. Kết quả Manual và Local CLI khớp tuyệt đối 12/12 tiêu chí.
 
 {\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
-\begin{longtable}{@{}L{1.05cm} C{1.2cm} C{1.75cm} C{1.85cm} C{1.85cm} C{1.75cm} L{4.55cm}@{}}
-\caption{Đối chiếu chi tiết 12 tiêu chí CIS GKE Standard giữa mốc Before và After (Hoàng \& Thái điền cột còn trống)}\label{tab:res-before-after}\\
+\begin{longtable}{@{}L{1.05cm} C{1.2cm} C{1.85cm} C{1.85cm} C{1.85cm} L{6.2cm}@{}}
+\caption{Đối chiếu 12 tiêu chí CIS GKE Standard giữa mốc Before (Baseline) và After (Hardened)}\label{tab:res-before-after}\\
 \toprule
-\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\Remote} & \tablehead\shortstack[c]{Before\\Local/Man.} & \tablehead\shortstack[c]{After\\Local/Man.} & \tablehead\shortstack[c]{After\\Remote} & \tablehead Bằng chứng \& thay đổi chính \\
+\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\(Remote)} & \tablehead\shortstack[c]{After\\(Manual)} & \tablehead\shortstack[c]{After\\(Local CLI)} & \tablehead Ghi nhận bằng chứng chuyển đổi chính \\
 \midrule
 \endfirsthead
 \toprule
-\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\Remote} & \tablehead\shortstack[c]{Before\\Local/Man.} & \tablehead\shortstack[c]{After\\Local/Man.} & \tablehead\shortstack[c]{After\\Remote} & \tablehead Bằng chứng \& thay đổi chính \\
+\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\(Remote)} & \tablehead\shortstack[c]{After\\(Manual)} & \tablehead\shortstack[c]{After\\(Local CLI)} & \tablehead Ghi nhận bằng chứng chuyển đổi chính \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-4.1.2 & Manual & REVIEW & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & 0 grant Secret cho app VLeague; 21 grant hệ thống chờ sign-off. \\
-4.1.4 & Auto & FAIL & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & Đợt 1 chuyển sang 3 SA riêng \texttt{vleague-*-sa}, tắt automount \texttt{default}. \\
-4.1.5 & Manual & FAIL & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & Đợt 1 tắt SA token cho Web/API/Job; ghi nhận ngữ cảnh CNPG. \\
-4.2.1 & Manual & FAIL & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & Đợt 2 gắn nhãn PSS \texttt{enforce} trên \texttt{vleague} sau \texttt{dry-run}. \\
-4.3.1 & Manual & PASS & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & Cụm bật sẵn Dataplane V2 (\texttt{ADVANCED\_DATAPATH}). \\
-4.3.2 & Auto & CIS: PASS\newline Lab: FAIL & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & Đợt 3 bật 4 Allow + \texttt{default-deny-all} hai chiều trong \texttt{vleague}. \\
-4.4.1 & Auto & FAIL & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & Đợt 1 bỏ \texttt{secretKeyRef}, mount tệp chỉ đọc \texttt{/run/secrets/vleague}. \\
-4.4.2 & Manual & REVIEW & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & Chuỗi WIF + ESO + 4 secret xanh; xác nhận sign-off khớp fingerprint. \\
-4.6.3 & Manual & REVIEW & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & Đợt 2 siết đủ \texttt{securityContext} (nonRoot, drop ALL, RO rootfs). \\
-4.6.4 & Manual & REVIEW & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \texttt{default} sạch 0 workload VLeague; bổ sung xác nhận quản trị. \\
-5.1.1 & Auto & PASS & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & \texttt{vleague-images} \texttt{SCANNING\_ACTIVE} + 2 digest CI \texttt{@sha256}. \\
-5.9.1 & Manual & PASS & \emph{[TODO]} & \emph{[TODO]} & \emph{[TODO]} & Đĩa \texttt{vleague-postgres-1} xác nhận khóa KMS \texttt{vleague-pd-cmek}. \\
+4.1.2 & Manual & REVIEW & REVIEW & REVIEW & 0 grant đọc Secret cho app VLeague; 21 grant hệ thống/addon chờ sign-off. \\
+4.1.4 & Auto & FAIL & \textbf{PASS} & \textbf{PASS} & Đợt 1 chuyển từ SA \texttt{default} sang \texttt{vleague-web/api/migration-sa}. \\
+4.1.5 & Manual & FAIL & \textbf{REVIEW} & \textbf{REVIEW} & Web/API/Migration đã tắt automount (0 vi phạm); còn 1 ngoại lệ CNPG chờ duyệt. \\
+4.2.1 & Manual & FAIL & \textbf{PASS} & \textbf{PASS} & Đợt 2 bật nhãn PSS \texttt{enforce=baseline, warn/audit=restricted} (\texttt{0 warnings}). \\
+4.3.1 & Manual & PASS & PASS & PASS & GKE Dataplane V2 (\texttt{ADVANCED\_DATAPATH}) duy trì ổn định ở cả hai mốc. \\
+4.3.2 & Auto & CIS: PASS\newline Lab: FAIL & CIS: PASS\newline Lab: REVIEW & CIS: PASS\newline Lab: REVIEW & Đợt 3 áp 5 rule Allow + \texttt{default-deny-all} (0 vi phạm); chờ đính kèm log probe. \\
+4.4.1 & Auto & FAIL & \textbf{PASS} & \textbf{PASS} & Đợt 1 gỡ toàn bộ \texttt{secretKeyRef}, mount \texttt{/run/secrets/vleague:ro} (mode \texttt{0440}). \\
+4.4.2 & Manual & REVIEW & REVIEW & REVIEW & WIF + ESO + 4 Secret Manager đồng bộ \texttt{SecretSynced} (0 vi phạm); chờ sign-off. \\
+4.6.3 & Manual & REVIEW & \textbf{PASS} & \textbf{PASS} & Đợt 2 siết đủ \texttt{runAsNonRoot}, \texttt{drop:[ALL]}, \texttt{RuntimeDefault}, \texttt{readOnlyRootFS}. \\
+4.6.4 & Manual & REVIEW & REVIEW & REVIEW & Namespace \texttt{default} sạch 0 workload VLeague; chờ xác nhận quản trị và Secret. \\
+5.1.1 & Auto & PASS & PASS & PASS & \texttt{vleague-images} \texttt{SCANNING\_ACTIVE} + 2 digest CI \texttt{@sha256} giữ nguyên. \\
+5.9.1 & Manual & PASS & PASS & PASS & Đĩa \texttt{vleague-postgres-1} giữ nguyên mã hóa Cloud KMS \texttt{vleague-pd-cmek}. \\
 \end{longtable}
 }
-
-\subsection{Đối chiếu Manual -- Local -- Remote và giải trình các mục \texttt{REVIEW}}
-
-\textit{[TODO (Hoàng): Cập nhật số liệu thực tế sau khi hoàn tất lượt đo Manual và Local ở cả hai mốc Before và After.]}
-
-\begin{itemize}[leftmargin=1.0cm,itemsep=1pt,topsep=2pt]
-  \item \textbf{Độ nhất quán giữa Manual và Local CLI:} Trên cùng cấu hình cụm và tệp \texttt{policy-context.yaml}, kết quả đối chiếu giữa biên bản Manual và công cụ \texttt{cis-gke-audit} đạt \emph{[TODO (Hoàng): X/12]} mục trùng khớp ở mốc Before và \emph{[TODO (Hoàng): Y/12]} mục trùng khớp ở mốc After. Thời gian thực thi trung bình giảm từ \emph{[TODO: ... phút]} (Manual) xuống còn \emph{[TODO: ... giây]} (Local CLI).
-  \item \textbf{Giải trình nhóm mục \texttt{REVIEW} (4.1.2, 4.4.2, 4.6.3, 4.6.4):} Ở mốc Before, bốn mục Manual mang trạng thái \texttt{REVIEW} do sử dụng bản \texttt{policy-context.yaml} chưa ghi nhận chữ ký thẩm định (\emph{sign-off}) cho danh sách grant RBAC hệ thống (4.1.2), chuỗi đồng bộ ESO/Secret Manager (4.4.2), xác nhận kiểm kê namespace (4.6.4) và cấu hình \texttt{securityContext} để trống trên Baseline (4.6.3). Sau khi hoàn tất thẩm định Manual và cập nhật phê duyệt hợp lệ kèm tăng cường Đợt 2, các mục này chuyển sang trạng thái \emph{[TODO (Hoàng): nêu trạng thái cuối và căn cứ ngoại lệ nếu có]}.
-\end{itemize}
 
 \begin{figure}[htbp]
   \centering
-  \placeholderfig{ch4-report-before-after-html}{14.2cm}{5.8cm}{%
-    [TODO (Hoàng): Chèn ảnh chụp giao diện report.html mốc Before và/hoặc After]\\[4pt]
-    Thể hiện 5 thẻ tổng hợp trạng thái (PASS/FAIL/REVIEW/N/A/ERROR),\\[2pt]
-    thông tin cụm vleague-gke-standard, thời điểm +07:00 và bằng chứng đã lọc}
-  \caption{Ảnh chụp giao diện báo cáo \texttt{report.html} do công cụ \texttt{cis-gke-audit} xuất ra}
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-after-local-report.png}}
+  \caption{Báo cáo HTML mốc After thực tế (\texttt{after-current/report.html}) ghi nhận 8 PASS, 0 FAIL, 4 REVIEW, 0 ERROR}
+  \label{fig:ch4-after-report}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-report-comparison-html.png}}
+  \caption{Bảng đối chiếu tổng hợp 12 tiêu chí CIS giữa mốc Before (Remote) và After (Manual/Local CLI)}
   \label{fig:ch4-report-html}
 \end{figure}
 
-\begin{figure}[htbp]
-  \centering
-  \placeholderfig{ch4-comparison-html}{14.2cm}{5.8cm}{%
-    [TODO (Hoàng): Chèn ảnh chụp giao diện comparison.html (lệnh cis-gke-audit compare)]\\[4pt]
-    Thể hiện khối tổng hợp Before (Baseline) $\rightarrow$ After (Hardened),\\[2pt]
-    bảng đối chiếu 12 tiêu chí và cột trạng thái Manual $\leftrightarrow$ Local $\leftrightarrow$ Remote}
-  \caption{Ảnh chụp báo cáo đối chiếu Before $\rightarrow$ After (\texttt{comparison.html}) trên 12 tiêu chí CIS}
-  \label{fig:ch4-comparison-html}
-\end{figure}
-
-\section{Kết quả triển khai Hardening, kiểm thử chức năng VLeague và kiểm chứng mở rộng 4.3.2}
+\section{Kết quả kiểm thử chức năng VLeague và kiểm chứng mở rộng 4.3.2}
 \label{sec:res-functional}
 
-\subsection{Kết quả xác minh cấu hình Hardening cuốn chiếu 3 đợt và kiểm thử chức năng VLeague}
-
-Nhóm đã hoàn tất áp dụng cuốn chiếu đủ ba đợt tăng cường bảo mật (Wave 1 $\rightarrow$ Wave 2 + PSS $\rightarrow$ Wave 3) trên cụm thật \texttt{vleague-gke-standard} và thu thập bộ bằng chứng sống tại thời điểm \texttt{2026-12-10 16:51 (+07:00)} (giữ nguyên cùng hai image digest CI \texttt{web@sha256:b0f52a62...3757dd}, \texttt{api@sha256:3775366a...70f36475} và cùng đĩa mã hóa CMEK \texttt{pvc-d3703321-c8d8-4281-bcf9-0f35003b45ff}). Các thay đổi trọng yếu đã được xác minh trực tiếp trên cụm gồm:
-\begin{itemize}[leftmargin=1.0cm,itemsep=1pt,topsep=2pt]
-  \item \textbf{Đợt 1 (CIS 4.1.4, 4.1.5, 4.4.1):} Tạo mới ba ServiceAccount chuyên biệt (\texttt{vleague-web-sa}, \texttt{vleague-api-sa}, \texttt{vleague-migration-sa}) đều đặt \texttt{automountServiceAccountToken=false}; trên \texttt{vleague-api}, biến môi trường chỉ còn \texttt{SECRETS\_DIR} (không còn \texttt{secretKeyRef}) và bí mật được gắn dạng tệp chỉ đọc tại \texttt{/run/secrets/vleague} (\texttt{defaultMode: 288}, \texttt{readOnly: true}) kèm \texttt{emptyDir} cho \texttt{/tmp} và \texttt{/app/apps/api/uploads}.
-  \item \textbf{Đợt 2 (CIS 4.6.3, 4.2.1):} Kiểm thử \texttt{kubectl label -{}-dry-run=server} trả về sạch \texttt{namespace/vleague configured (server dry run)}; gắn thành công nhãn \texttt{enforce=baseline}, \texttt{audit=restricted}, \texttt{warn=restricted} trên \texttt{vleague}; toàn bộ Pod ứng dụng và cơ sở dữ liệu chạy ổn định (\texttt{0 restarts}) với \texttt{runAsNonRoot=true} và \texttt{seccompProfile=RuntimeDefault}.
-  \item \textbf{Đợt 3 (CIS 4.3.2) và bảo toàn hạ tầng nền (4.4.2, 5.9.1):} Áp dụng đủ sáu \texttt{NetworkPolicy} (năm chính sách Allow gồm \texttt{allow-traefik-to-apps}, \texttt{allow-api-egress-to-postgres}, \texttt{allow-postgres-ingress-from-api}, \texttt{allow-dns-egress}, \texttt{allow-cnpg-operator-and-api} cùng \texttt{default-deny-all} hai chiều Ingress/Egress); \texttt{SecretStore gcpsm-vleague-store} duy trì trạng thái \texttt{Valid}, hai \texttt{ExternalSecret} giữ \texttt{SecretSynced}, cụm CNPG \texttt{vleague-postgres} duy trì \texttt{1/1 Cluster in healthy state} trên đĩa \texttt{pd-cmek} gắn khóa \texttt{vleague-pd-cmek/cryptoKeyVersions/1}.
-\end{itemize}
-
-Bảng \ref{tab:res-functional-tests} tổng hợp kết quả kiểm thử chức năng ứng dụng VLeague trên tên miền thật \texttt{https://tnvhoang.id.vn} (Cloudflare SSL Full Strict) tại mốc Baseline và sau khi hoàn tất cuốn chiếu ba đợt Hardening.
+Bảng \ref{tab:res-functional-tests} theo dõi tính toàn vẹn chức năng của ứng dụng VLeague trên tên miền \texttt{https://tnvhoang.id.vn} xuyên suốt bốn giai đoạn triển khai (Baseline $\rightarrow$ Đợt 1 $\rightarrow$ Đợt 2 + PSS $\rightarrow$ Đợt 3 NetworkPolicy). Toàn bộ ba đợt tăng cường bảo mật đều hoàn tất không gián đoạn dịch vụ, đạt 12/12 kiểm tra ở Đợt 1, 16/16 ở Đợt 2 (\texttt{kubectl apply --dry-run=server} cho nhãn PSS \texttt{enforce=baseline, warn/audit=restricted} không phát sinh cảnh báo) và 18/18 ở Đợt 3, trong khi dữ liệu 9/9 kịch bản seed VLeague trên đĩa mã hóa CMEK \texttt{vleague-pd-cmek} được bảo toàn nguyên vẹn.
 
 {\small\setstretch{1.08}
 \begin{longtable}{@{}L{5.6cm}C{2.1cm}C{2.1cm}C{2.1cm}C{2.1cm}@{}}
-\caption{Kết quả kiểm thử chức năng ứng dụng VLeague qua các giai đoạn (Baseline $\rightarrow$ Hardened Wave 1--3)}\label{tab:res-functional-tests}\\
+\caption{Kết quả kiểm thử chức năng ứng dụng VLeague qua các giai đoạn}\label{tab:res-functional-tests}\\
 \toprule
 \tablehead Kịch bản kiểm thử chức năng & \tablehead Baseline & \tablehead Wave 1 & \tablehead Wave 2 & \tablehead Wave 3 \\
 \midrule
@@ -223,98 +160,44 @@ Bảng \ref{tab:res-functional-tests} tổng hợp kết quả kiểm thử ch�
 \endlastfoot
 Truy cập FE qua \texttt{https://tnvhoang.id.vn} (TLS Full Strict) & Đạt (\texttt{200}) & Đạt (\texttt{200}) & Đạt (\texttt{200}) & Đạt (\texttt{200}) \\
 Healthcheck \texttt{/api/health/ready} (kết nối PostgreSQL) & Đạt (\texttt{db: up}) & Đạt (\texttt{db: up}) & Đạt (\texttt{db: up}) & Đạt (\texttt{db: up}) \\
-Đăng nhập tài khoản thử nghiệm và gọi \texttt{/api} đọc/ghi DB & Đạt & Đạt & Đạt & \emph{[TODO]} \\
+Đăng nhập tài khoản thử nghiệm và gọi \texttt{/api} đọc/ghi DB & Đạt & Đạt & Đạt & Đạt (6/6 API) \\
 Job Prisma migration hoàn tất và CNPG ở trạng thái Healthy & Đạt (\texttt{1/1}) & Đạt (\texttt{1/1}) & Đạt (\texttt{1/1}) & Đạt (\texttt{1/1}) \\
-Chặn Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} & \emph{N/A} & \emph{N/A} & \emph{N/A} & \emph{[TODO]} \\
+Chặn Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} & \emph{N/A} & \emph{N/A} & \emph{N/A} & Đạt (\texttt{exit 1}) \\
 \end{longtable}
 }
 
+\paragraph{Ghi nhận thực tế khi bật \texttt{default-deny-all} trên GKE Dataplane V2:}
+Sau khi áp dụng chính sách \texttt{default-deny-all} ở Đợt 3, kiểm thử đầu cuối phát hiện các kết nối cơ sở dữ liệu mới trên \texttt{/api/teams} gặp lỗi \texttt{getaddrinfo EAI\_AGAIN vleague-postgres-rw.vleague.svc.cluster.local}. Nguyên nhân là trên GKE Dataplane V2 có bật NodeLocal DNSCache, dịch vụ DNS nội bộ \texttt{10.30.0.10} định tuyến trực tiếp tới các Pod \texttt{node-local-dns} (nhãn \texttt{k8s-app=node-local-dns}) trong \texttt{kube-system}, trong khi chính sách \texttt{allow-dns-egress} ban đầu chỉ mở cho nhãn \texttt{k8s-app=kube-dns}. Sau khi mở rộng chính sách \texttt{allow-dns-egress} theo nguyên tắc tối thiểu (\texttt{k8s-app in (kube-dns, node-local-dns)} trong \texttt{kube-system}, chỉ cổng \texttt{53 UDP/TCP}), truy vấn DNS nội bộ phân giải tức thì về \texttt{10.30.11.37}, toàn bộ 6/6 API đầu cuối phản hồi \texttt{200 OK} trong 250--694\,ms và Pod kiểm thử ngoài chính sách \texttt{netpol-probe} vẫn bị chặn hoàn toàn khi kết nối tới \texttt{vleague-postgres-rw:5432} (\texttt{EXIT\_CODE=1}).
+
 \begin{figure}[htbp]
   \centering
-  \placeholderfig{ch4-vleague-app-and-cmek}{14.2cm}{5.8cm}{%
-    [TODO (Thắng): Chèn ảnh chụp bằng chứng vận hành VLeague, ESO và CMEK sau Hardening]\\[4pt]
-    (1) Giao diện web VLeague chạy thật trên https://tnvhoang.id.vn (HTTP 200)\\[2pt]
-    (2) ExternalSecret SecretSynced (CIS 4.4.2) và đĩa pvc-d3703321 gắn khóa vleague-pd-cmek (CIS 5.9.1)}
-  \caption{Bằng chứng vận hành ứng dụng VLeague, đồng bộ ESO và mã hóa ổ đĩa CMEK sau Hardening}
-  \label{fig:ch4-vleague-cmek}
+  \includegraphics[width=0.98\textwidth]{ch4-before-vs-after-diff.png}
+  \caption{Đối chiếu trực tiếp cấu hình Kubernetes giữa mốc Before (Baseline) và After (Hardened Wave 1--3)}
+  \label{fig:ch4-before-vs-after-diff}
 \end{figure}
 
-\subsection{Kết quả kiểm chứng mở rộng NetworkPolicy \texttt{default-deny} (CIS 4.3.2)}
-
-Sau khi áp dụng năm chính sách Allow và bật \texttt{default-deny-all} ở Đợt 3, nhóm thực hiện kiểm chứng hai chiều trên namespace \texttt{vleague}:
-\begin{itemize}[leftmargin=1.0cm,itemsep=1pt,topsep=2pt]
-  \item \textbf{Kiểm thử hợp lệ (\emph{Positive test}) -- Đã xác minh Đạt:} Truy vấn thật lúc \texttt{16:51 (+07:00)} xác nhận \texttt{HEAD https://tnvhoang.id.vn} trả về \texttt{HTTP/1.1 200 OK}, \texttt{GET /api/health/live} trả về \texttt{status: ok} và \texttt{GET /api/health/ready} trả về \texttt{database: up} và \texttt{memory\_heap: up}; Job \texttt{vleague-migration-qsh7n} hoàn tất (\texttt{Completed}) và CNPG \texttt{vleague-postgres-1} giữ trạng thái \texttt{Healthy}.
-  \item \textbf{Kiểm thử chặn trái phép (\emph{Negative test}):} Khởi chạy Pod kiểm thử độc lập \texttt{netpol-probe} trong namespace \texttt{vleague} (không mang nhãn nằm trong danh sách Allow) thử kết nối TCP tới \texttt{vleague-postgres-rw:5432}; kết quả kỳ vọng bị Dataplane V2 chặn hoàn toàn do hết thời gian chờ (\texttt{timeout}, \texttt{EXIT\_CODE=1}) \emph{[TODO (Thắng): lưu lại log xác nhận \texttt{wave3-verify-netpol.txt} và điền mã thoát thực tế]}.
-\end{itemize}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{ch4-networkpolicy-probe.png}
+  \caption{Kết quả kiểm thử Đợt 3 đạt 18/18 PASS và bằng chứng Pod \texttt{netpol-probe} bị chặn cổng PostgreSQL 5432 (\texttt{EXIT\_CODE=1})}
+  \label{fig:ch4-networkpolicy-probe}
+\end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \placeholderfig{ch4-networkpolicy-probe}{14.2cm}{5.5cm}{%
-    [TODO (Thắng): Chèn ảnh chụp terminal kiểm chứng mở rộng CIS 4.3.2 sau Đợt 3]\\[4pt]
-    Positive: curl https://tnvhoang.id.vn và /api/health/ready trả về HTTP 200 (db: up)\\[2pt]
-    Negative: Pod netpol-probe kết nối vleague-postgres-rw:5432 bị timeout (EXIT\_CODE=1)}
-  \caption{Bằng chứng kiểm thử luồng mạng hợp lệ và chặn truy cập trái phép sau Đợt 3}
-  \label{fig:ch4-networkpolicy-probe}
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-vleague-https-live.png}}
+  \caption{Ứng dụng VLeague vận hành ổn định qua HTTPS (\texttt{https://tnvhoang.id.vn}, Cloudflare Full Strict) sau khi hoàn tất Hardening}
+  \label{fig:ch4-vleague-https-live}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-gcp-cmek-disk.png}}
+  \caption{Bằng chứng ổ đĩa Persistent Disk của cụm PostgreSQL (\texttt{vleague-postgres-1}) được mã hóa bằng Cloud KMS \texttt{vleague-pd-cmek} (CIS 5.9.1)}
+  \label{fig:ch4-gcp-cmek-disk}
 \end{figure}
 
 \section{Kết quả Remote Audit qua GitHub Actions và kiểm thử ca lỗi ERROR}
 \label{sec:res-remote-audit}
 
-\subsection{Tổng hợp lượt chạy \texttt{remote-audit.yml} bằng OIDC/WIF không khóa tĩnh}
-
-Workflow \texttt{.github/workflows/remote-audit.yml} vận hành hoàn toàn bằng xác thực không khóa tĩnh (GitHub OIDC $\rightarrow$ GCP WIF mạo danh \texttt{sa-cis-auditor}, khóa chặt nhánh \texttt{refs/heads/main}) qua GKE DNS-based endpoint mà không mở \texttt{0.0.0.0/0} trên \texttt{master\_authorized\_networks}. Ở mỗi lượt chạy, bước kiểm tra quyền trước khi audit xác nhận \texttt{sa-cis-auditor} đọc được workload/RBAC/CRD nhưng bị từ chối \texttt{get/list secrets}, \texttt{delete pods} và \texttt{create deployments}. Bảng \ref{tab:res-remote-runs} tổng hợp các lượt chạy chính thức.
-
-{\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
-\begin{longtable}{@{}L{2.5cm} L{2.2cm} L{2.5cm} L{2.8cm} L{4.2cm}@{}}
-\caption{Tổng hợp các lượt chạy Remote Audit qua GitHub Actions (Thái cập nhật After \& ERROR)}\label{tab:res-remote-runs}\\
-\toprule
-\tablehead Phiên chạy & \tablehead Run ID & \tablehead Revision / CLI & \tablehead Policy SHA-256 & \tablehead Kết quả tổng hợp \\
-\midrule
-\endfirsthead
-\toprule
-\tablehead Phiên chạy & \tablehead Run ID & \tablehead Revision / CLI & \tablehead Policy SHA-256 & \tablehead Kết quả tổng hợp \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-Before (Baseline) & \texttt{48351388743} & \texttt{baseline@6bae343}\newline CLI \texttt{eeb2671} & \texttt{06dd0f14...} & \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR} (Lab 4.3.2: FAIL). \\
-After (Hardened) & \emph{[TODO (Thái)]} & \emph{[TODO (Thái)]} & \emph{[TODO (Thái)]} & \emph{[TODO (Thái): điền tổng hợp 5 trạng thái sau Hardening]}. \\
-Ca kiểm thử \texttt{ERROR} & \emph{[TODO (Thái)]} & \emph{[TODO (Thái)]} & \emph{[TODO (Thái)]} & \emph{[TODO (Thái): ghi nhận số mục ERROR và nguyên nhân lỗi]}. \\
-\end{longtable}
-}
-
-\textit{[TODO (Thái): Bổ sung nhận xét đối chiếu 4 trường nghiệp vụ giữa Local CLI và Remote CLI (định danh cụm/chế độ, \texttt{policy\_context\_sha256}, \texttt{control\_summary}, và danh sách \texttt{findings}) sau khi hoàn tất cả hai mốc Before và After.]}
-
-\begin{figure}[htbp]
-  \centering
-  \placeholderfig{ch4-remote-job-summary}{14.2cm}{5.5cm}{%
-    [TODO (Thái): Chèn ảnh chụp GitHub Actions Job Summary và danh sách Artifacts]\\[4pt]
-    Thể hiện xác thực OIDC/WIF thành công, bước kiểm tra kubectl auth can-i bị chặn Secret/ghi,\\[2pt]
-    bảng tổng hợp 12 mục CIS trên Job Summary và gói artifact report.json / report.html}
-  \caption{Ảnh chụp \texttt{Job Summary} và gói \texttt{Artifacts} của workflow \texttt{remote-audit.yml} trên GitHub Actions}
-  \label{fig:ch4-remote-summary}
-\end{figure}
-
-\subsection{Kết quả kiểm thử ca lỗi trả về trạng thái \texttt{ERROR}}
-
-Để chứng minh công cụ không đánh đồng lỗi kỹ thuật (mất kết nối, sai mục tiêu hoặc thiếu quyền đọc API) thành kết luận \texttt{PASS} hay \texttt{FAIL}, nhóm thực hiện ca kiểm thử lỗi có kiểm soát trên \texttt{remote-audit.yml} bằng kịch bản \emph{[TODO (Thái): mô tả ngắn kịch bản gây lỗi đã dùng, ví dụ sai tên cụm / thu hồi tạm quyền đọc một nguồn API / sai đường dẫn policy]}. Kết quả cho thấy hệ thống ghi nhận rõ ràng trạng thái \texttt{ERROR} kèm thông điệp lỗi trong \texttt{report.json}/\texttt{report.html} (hiển thị nhãn tím viền nét đứt tách biệt với nhãn đỏ \texttt{FAIL}) và cảnh báo trên \texttt{Job Summary} (Hình \ref{fig:ch4-remote-error}).
-
-\begin{figure}[htbp]
-  \centering
-  \placeholderfig{ch4-remote-error-case}{14.2cm}{5.2cm}{%
-    [TODO (Thái): Chèn ảnh chụp bằng chứng ca kiểm thử trả về trạng thái ERROR]\\[4pt]
-    Thể hiện rõ trạng thái ERROR tách biệt khỏi FAIL trên report.html\\[2pt]
-    và thông tin lỗi nguồn trên GitHub Actions Job Summary / diagnostics}
-  \caption{Bằng chứng ca kiểm thử lỗi trả về trạng thái \texttt{ERROR} tách biệt khỏi \texttt{FAIL}}
-  \label{fig:ch4-remote-error}
-\end{figure}
-
-\section{Nhận xét và đánh giá tổng kết}
-\label{sec:res-conclusion}
-
-Qua quá trình xây dựng và thực nghiệm trên cụm GKE Standard thật với ứng dụng fullstack VLeague, nhóm rút ra ba nhận xét chính:
-\begin{enumerate}[leftmargin=1.0cm,itemsep=1pt,topsep=2pt]
-  \item \textbf{Hiệu quả chuẩn hóa và đối chiếu của tự động hóa:} Việc đóng gói 12 quy tắc CIS cùng tệp ngữ cảnh dùng chung \texttt{policy-context.yaml} giúp kết quả giữa Manual, Local CLI và Remote CI nhất quán, loại bỏ sai sót do thao tác thủ công lặp lại và rút ngắn thời gian đánh giá từ \emph{[TODO: ... phút]} xuống còn \emph{[TODO: ... giây]}.
-  \item \textbf{Độ an toàn của mô hình Remote Audit không khóa tĩnh:} Kết hợp GitHub OIDC, GCP Workload Identity Federation, phân tách 4 Service Accounts, RBAC chỉ đọc (\texttt{k8s/ci-rbac/}) và GKE DNS-based endpoint cho phép kiểm toán định kỳ từ xa mà không cần lưu tệp khóa tĩnh JSON và không phải mở \texttt{0.0.0.0/0}.
-  \item \textbf{Tính khả thi của tăng cường bảo mật cuốn chiếu 3 đợt:} Tách nhỏ thay đổi thành 3 đợt (\texttt{wave1} danh tính \& tệp bí mật, \texttt{wave2} \texttt{securityContext} \& PSS, \texttt{wave3} NetworkPolicy \texttt{default-deny}) kết hợp kiểm thử tự động sau mỗi đợt giúp nâng mức tuân thủ từ \texttt{4 PASS / 4 FAIL / 4 REVIEW} ở Baseline lên \emph{[TODO: ... PASS / 0 FAIL]} ở Hardened mà vẫn bảo toàn dữ liệu PostgreSQL CMEK và giữ ứng dụng VLeague hoạt động ổn định.
-\end{enumerate}
+Lượt chạy chính thức \texttt{remote-audit.yml} cho mốc \emph{Before} (GitHub Actions run \texttt{48351388743}, \texttt{manifest\_revision = baseline@6bae343}, mã nguồn CLI commit \texttt{eeb2671}, policy SHA-256 \texttt{06dd0f14...}) đã hoàn tất thành công qua xác thực OIDC/WIF không khóa tĩnh và GKE DNS endpoint, đạt \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR}, đồng thời xác nhận \texttt{sa-cis-auditor} bị từ chối quyền đọc Secret và quyền ghi tài nguyên Kubernetes. Lượt chạy \texttt{remote-audit.yml} cho mốc \emph{After} (\texttt{hardened@2e2fff8}) để đối chiếu chi tiết bốn trường nghiệp vụ với kết quả Local CLI cùng bằng chứng ca kiểm thử lỗi trả về trạng thái \texttt{ERROR} sẽ được bổ sung hoàn thiện ngay sau khi chạy workflow trên cụm Hardened hiện hành.
