@@ -1,4 +1,4 @@
-# ĐỢT 3 HARDENING (CIS 4.3.2) — Cho phép toàn bộ Pod trong vleague phân giải tên miền qua kube-dns
+# ĐỢT 3 HARDENING (CIS 4.3.2) — Cho phép toàn bộ Pod trong vleague phân giải tên miền qua kube-dns và node-local-dns (GKE Dataplane V2)
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -17,8 +17,12 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: kube-system
           podSelector:
-            matchLabels:
-              k8s-app: kube-dns
+            matchExpressions:
+              - key: k8s-app
+                operator: In
+                values:
+                  - kube-dns
+                  - node-local-dns
       ports:
         - protocol: UDP
           port: 53
