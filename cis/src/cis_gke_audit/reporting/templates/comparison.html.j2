@@ -7,8 +7,12 @@
   <span class="muted">Chưa có dữ liệu</span>
 {% endif %}
 {%- endmacro -%}
-{%- set show_before_remote = report.rows | has_remote("before") -%}
-{%- set show_after_remote = report.rows | has_remote("after") -%}
+{%- set show_before_manual = report.rows | has_method("before", "manual") -%}
+{%- set show_before_local = report.rows | has_method("before", "local") -%}
+{%- set show_before_remote = report.rows | has_method("before", "remote") -%}
+{%- set show_after_manual = report.rows | has_method("after", "manual") -%}
+{%- set show_after_local = report.rows | has_method("after", "local") -%}
+{%- set show_after_remote = report.rows | has_method("after", "remote") -%}
 {%- set before_sum = report.rows | milestone_summary("before") -%}
 {%- set after_sum = report.rows | milestone_summary("after") -%}
 <!doctype html>
@@ -117,8 +121,8 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
   {% for key, moment in report.milestones.items() %}
     <section>
       <h2>Mốc {{ key | title }}</h2>
-      <p>{{ ("Đã xác nhận bởi " ~ moment.confirmed_by) if moment.confirmed_by else "Chờ xác nhận mốc đo." }}</p>
-      {% if not moment.sources.remote %}<p class="muted">Chưa có kết quả Remote.</p>{% endif %}
+      {% if moment.confirmed_by %}<p>Đã xác nhận bởi {{ moment.confirmed_by }}</p>{% endif %}
+      {% if not moment.sources %}<p class="muted">Chưa có dữ liệu cho mốc này.</p>{% endif %}
       {% for method, source in moment.sources.items() %}
       <details>
         <summary>{{ {"manual": "Manual Audit", "local": "Local CLI", "remote": "Remote CLI"}[method] }}</summary>
@@ -165,46 +169,47 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
     <table>
       <thead><tr>
         <th scope="col">CIS ID</th><th scope="col">Tiêu chí</th>
-        <th scope="col">Before Manual</th><th scope="col">Before Local</th>
+        {% if show_before_manual %}<th scope="col">Before Manual</th>{% endif %}
+        {% if show_before_local %}<th scope="col">Before Local</th>{% endif %}
         {% if show_before_remote %}<th scope="col">Before Remote</th>{% endif %}
-        <th scope="col">After Manual</th><th scope="col">After Local</th>
+        {% if show_after_manual %}<th scope="col">After Manual</th>{% endif %}
+        {% if show_after_local %}<th scope="col">After Local</th>{% endif %}
         {% if show_after_remote %}<th scope="col">After Remote</th>{% endif %}
         <th scope="col">Thay đổi và đối chiếu</th>
       </tr></thead>
       <tbody>
       {% for row in report.rows %}
-      {% set row_changed = ("FAIL → PASS" in row.change or "REVIEW → PASS" in row.change or "PASS → FAIL" in row.change or "Lab FAIL → PASS" in row.change) %}
+      {% set change_text = row | display_change %}
+      {% set row_changed = change_text | has_status_change %}
       {% set after_statuses = [(row.after.results.get("local") or {}).get("status", ""), (row.after.results.get("manual") or {}).get("status", ""), (row.after.results.get("remote") or {}).get("status", "")] %}
       {% set row_attention = ("FAIL" in after_statuses or "REVIEW" in after_statuses or "ERROR" in after_statuses) %}
       {% set row_mismatch = (row.before.agreement.manual.status in ("Có khác biệt", "Khác cấu hình") or row.after.agreement.manual.status in ("Có khác biệt", "Khác cấu hình") or row.before.agreement.remote.status in ("Có khác biệt", "Khác cấu hình") or row.after.agreement.remote.status in ("Có khác biệt", "Khác cấu hình")) %}
       <tr class="compare-row" data-changed="{{ '1' if row_changed else '0' }}" data-attention="{{ '1' if row_attention else '0' }}" data-mismatch="{{ '1' if row_mismatch else '0' }}">
         <th scope="row">{{ row.cis_id }}</th>
         <td class="control"><strong>{{ row.title }}</strong><p class="muted">Level {{ row.level }} · CIS {{ row.assessment_type }}</p></td>
-        <td class="status-cell">{{ result(row.before.results.get("manual")) }}</td>
-        <td class="status-cell">{{ result(row.before.results.get("local")) }}</td>
+        {% if show_before_manual %}<td class="status-cell">{{ result(row.before.results.get("manual")) }}</td>{% endif %}
+        {% if show_before_local %}<td class="status-cell">{{ result(row.before.results.get("local")) }}</td>{% endif %}
         {% if show_before_remote %}<td class="status-cell">{{ result(row.before.results.get("remote")) }}</td>{% endif %}
-        <td class="status-cell">{{ result(row.after.results.get("manual")) }}</td>
-        <td class="status-cell">{{ result(row.after.results.get("local")) }}</td>
+        {% if show_after_manual %}<td class="status-cell">{{ result(row.after.results.get("manual")) }}</td>{% endif %}
+        {% if show_after_local %}<td class="status-cell">{{ result(row.after.results.get("local")) }}</td>{% endif %}
         {% if show_after_remote %}<td class="status-cell">{{ result(row.after.results.get("remote")) }}</td>{% endif %}
         <td>
-          <strong>{{ row.change }}</strong>
+          {% if change_text %}<strong>{{ change_text }}</strong>{% endif %}
           {% for name in ("before", "after") %}
           {% set stage = row[name] %}
-          {% set m_status = stage.agreement.manual.status %}
-          {% set r_status = stage.agreement.remote.status %}
+          {% set agrees = stage | visible_agreements %}
+          {% if agrees %}
           <p class="agree-line">
             {{ name | title }}:
-            Manual/Local <span class="{{ 'agree-ok' if m_status == 'Khớp' else ('agree-diff' if m_status in ('Có khác biệt', 'Khác cấu hình') else 'agree-wait') }}">{{ m_status }}</span>
-            · Remote/Local <span class="{{ 'agree-ok' if r_status == 'Khớp' else ('agree-diff' if r_status in ('Có khác biệt', 'Khác cấu hình') else 'agree-wait') }}">{{ r_status }}</span>
+            {% for item in agrees %}{% if not loop.first %} · {% endif %}{{ item.label }} <span class="{{ 'agree-ok' if item.status == 'Khớp' else ('agree-diff' if item.status in ('Có khác biệt', 'Khác cấu hình') else 'agree-wait') }}">{{ item.status }}</span>{% endfor %}
           </p>
+          {% endif %}
+          {% if stage.results %}
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu {{ name | title }}</summary>
-            <p>{{ stage.agreement.manual.note }}</p>
-            {% if stage.results.remote %}
-              <div>Remote CLI {{ result(stage.results.remote) }}</div>
-              <p>Remote/Local · {{ stage.agreement.remote.status }}</p>
-            {% endif %}
-            <p>{{ stage.agreement.remote.note }}</p>
+            {% for item in agrees %}
+              <p><strong>{{ item.label }}:</strong> {{ item.status }}{% if item.note %} — {{ item.note }}{% endif %}</p>
+            {% endfor %}
             {% for method, entry in stage.results.items() if entry %}
               <h3>{{ {"manual": "Manual Audit", "local": "Local CLI", "remote": "Remote CLI"}[method] }}</h3>
               <p>{{ entry.scope }} · {{ entry.reason }}</p>
@@ -218,6 +223,7 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
               {% endif %}
             {% endfor %}
           </details>
+          {% endif %}
           {% endfor %}
         </td>
       </tr>

@@ -132,14 +132,80 @@ def remediation_hint(cis_id):
     return REMEDIATION_HINTS.get(str(cis_id), "")
 
 
+def has_method(rows, stage, method):
+    return any(bool((row.get(stage) or {}).get("results", {}).get(method)) for row in rows)
+
+
 def has_remote(rows, stage):
-    return any(bool((row.get(stage) or {}).get("results", {}).get("remote")) for row in rows)
+    return has_method(rows, stage, "remote")
+
+
+def _preferred_result(stage):
+    results = (stage or {}).get("results") or {}
+    for method in ("local", "remote", "manual"):
+        entry = results.get(method)
+        if isinstance(entry, dict) and entry.get("status"):
+            return entry
+    return None
+
+
+def display_change(row):
+    raw = str(row.get("change") or "").strip()
+    if "→" in raw or "lỗi thu thập" in raw:
+        return raw
+    before = _preferred_result(row.get("before"))
+    after = _preferred_result(row.get("after"))
+    if not before or not after:
+        return ""
+    if "ERROR" in (before["status"], after["status"]):
+        return "Chưa kết luận thay đổi do lỗi thu thập."
+    change = f"{before['status']} → {after['status']}"
+    if row.get("cis_id") == "4.3.2":
+        lab_before = (before.get("checks") or {}).get("lab_default_deny")
+        lab_after = (after.get("checks") or {}).get("lab_default_deny")
+        if lab_before and lab_after:
+            if "ERROR" in (lab_before, lab_after):
+                change += " · Lab chưa đủ bằng chứng do lỗi thu thập"
+            else:
+                change += f" · Lab {lab_before} → {lab_after}"
+    return change
+
+
+def has_status_change(change_text):
+    if not change_text or "→" not in change_text:
+        return False
+    for segment in str(change_text).split("·"):
+        if "→" not in segment:
+            continue
+        left, right = (part.strip().split()[-1] for part in segment.split("→", 1) if part.strip())
+        if left != right:
+            return True
+    return False
+
+
+def visible_agreements(stage):
+    results = (stage or {}).get("results") or {}
+    agreement = (stage or {}).get("agreement") or {}
+    visible = []
+    for method, label in (("manual", "Manual/Local"), ("remote", "Remote/Local")):
+        if not (results.get("local") and results.get(method)):
+            continue
+        info = agreement.get(method) or {}
+        status = str(info.get("status") or "").strip()
+        note = str(info.get("note") or "").strip()
+        if status == "Chưa đủ bằng chứng" and note in (
+            "Cần xác nhận mốc đo.",
+            "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn.",
+        ):
+            continue
+        visible.append({"method": method, "label": label, "status": status, "note": note})
+    return visible
 
 
 def milestone_summary(rows, stage):
     counts = {status: 0 for status in STATUSES}
     source = None
-    for candidate in ("local", "manual", "remote"):
+    for candidate in ("local", "remote", "manual"):
         if any((row.get(stage) or {}).get("results", {}).get(candidate) for row in rows):
             source = candidate
             break

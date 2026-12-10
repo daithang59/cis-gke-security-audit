@@ -6,12 +6,16 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 
 from cis_gke_audit.reporting.presentation import (
     diagnostics,
+    display_change,
     format_timestamp,
+    has_method,
     has_remote,
+    has_status_change,
     milestone_summary,
     remediation_hint,
     resource_labels,
     status_class,
+    visible_agreements,
 )
 
 
@@ -30,12 +34,16 @@ def render_html(report: dict, stem: str, **context) -> str:
     )
     templates.filters.update(
         diagnostics=diagnostics,
+        display_change=display_change,
         format_timestamp=format_timestamp,
+        has_method=has_method,
         has_remote=has_remote,
+        has_status_change=has_status_change,
         milestone_summary=milestone_summary,
         remediation_hint=remediation_hint,
         resource_labels=resource_labels,
         status_class=status_class,
+        visible_agreements=visible_agreements,
     )
     return templates.get_template(f"{stem}.html.j2").render(report=report, **context)
 
