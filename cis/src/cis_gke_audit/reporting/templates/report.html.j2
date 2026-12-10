@@ -2,69 +2,131 @@
 {% set detail = evidence | diagnostics %}
 {% if detail.violations or detail.review_items or detail.collection_errors %}
 <ul class="diagnostics">
-  {% for item in detail.violations[:3] %}<li>{{ item }}</li>{% endfor %}
-  {% for item in detail.review_items[:3] %}<li>{{ item }}</li>{% endfor %}
+  {% for item in detail.violations[:3] %}<li class="diag-fail">{{ item }}</li>{% endfor %}
+  {% for item in detail.review_items[:3] %}<li class="diag-review">{{ item }}</li>{% endfor %}
   {% for item in detail.collection_errors[:3] %}
-  <li>{{ item.operation }} - {{ item.category }}{% if item.namespace %} ({{ item.namespace }}){% endif %}</li>
+  <li class="diag-error">{{ item.operation }} - {{ item.category }}{% if item.namespace %} ({{ item.namespace }}){% endif %}</li>
   {% endfor %}
   {% if detail.violations | length > 3 or detail.review_items | length > 3 or detail.collection_errors | length > 3 %}
-  <li>See Evidence for the remaining details.</li>
+  <li class="muted">Xem mục Chi tiết bằng chứng (JSON) để đọc đầy đủ phần còn lại.</li>
   {% endif %}
 </ul>
 {% endif %}
 {%- endmacro -%}
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CIS GKE Audit</title>
+<title>Báo cáo kiểm tra CIS GKE — {{ report.cluster_info.cluster_name }}</title>
 <style>
-:root { color-scheme:light; font:15px/1.5 system-ui,sans-serif; color:#171717; background:#fafafa }
+:root { color-scheme:light; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; color:#171717; background:#f8fafc }
 * { box-sizing:border-box }
 body { margin:0 }
-main { max-width:72rem; margin:auto; padding:3rem 1.5rem }
-h1 { font-size:2rem; line-height:1.15; margin:0 }
-h2 { font-size:1.2rem; margin:0 0 1rem }
-p { margin:.6rem 0; color:#525252 }
-.metadata { overflow-wrap:anywhere }
-.summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.75rem; margin:1.5rem 0 }
-.summary div, section { border:1px solid #dedede; background:#fff; border-radius:.65rem; padding:1rem }
-.summary strong { display:block; font-size:1.5rem }
+main { max-width:76rem; margin:auto; padding:2.5rem 1.25rem 3rem }
+header { background:#fff; border:1px solid #e2e8f0; border-radius:.75rem; padding:1.35rem 1.5rem }
+.header-top { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.75rem }
+h1 { font-size:1.75rem; line-height:1.2; margin:0; color:#0f172a }
+h2 { font-size:1.15rem; margin:0 0 .85rem; color:#0f172a }
+p { margin:.45rem 0; color:#475569 }
+.meta-grid { display:flex; flex-wrap:wrap; gap:.45rem 1.25rem; margin-top:.65rem; font-size:.92rem; color:#334155 }
+.meta-grid span { overflow-wrap:anywhere }
+.exec-pill { display:inline-block; font-size:.82rem; font-weight:650; padding:.2rem .65rem; border-radius:999px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe }
+.summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:.75rem; margin:1.25rem 0 }
+.summary-card { border:1px solid #e2e8f0; border-top:4px solid #cbd5e1; background:#fff; border-radius:.65rem; padding:.9rem 1rem }
+.summary-card span { display:block; font-size:.8rem; font-weight:650; letter-spacing:.03em; color:#64748b }
+.summary-card strong { display:block; font-size:1.65rem; line-height:1.25; margin-top:.15rem; color:#0f172a }
+.summary-card.card-PASS { border-top-color:#16a34a }
+.summary-card.card-PASS strong { color:#13613b }
+.summary-card.card-FAIL { border-top-color:#dc2626 }
+.summary-card.card-FAIL strong { color:#941d24 }
+.summary-card.card-REVIEW { border-top-color:#d97706 }
+.summary-card.card-REVIEW strong { color:#7e4b08 }
+.summary-card.card-ERROR { border-top-color:#7c3aed; border-top-style:dashed }
+.summary-card.card-ERROR strong { color:#6b21a8 }
+.summary-card.card-NA { border-top-color:#64748b }
+.summary-card.card-NA strong { color:#475569 }
+section { border:1px solid #e2e8f0; background:#fff; border-radius:.75rem; padding:1.25rem }
+.section-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem; margin-bottom:.85rem }
+.section-head h2 { margin:0 }
+.toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-bottom:.9rem }
+.filter-btn, .action-btn { appearance:none; border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:999px; padding:.28rem .75rem; font:inherit; font-size:.83rem; font-weight:600; cursor:pointer }
+.filter-btn:hover, .action-btn:hover { background:#f1f5f9 }
+.filter-btn.active { background:#0f172a; color:#fff; border-color:#0f172a }
+.action-btn { margin-left:auto }
+.count-note { font-size:.85rem; color:#64748b }
+.scroll { overflow-x:auto }
 table { border-collapse:collapse; table-layout:fixed; width:100%; text-align:left }
 .cis-id-column { width:4.75rem }
-.status-column { width:6.25rem }
-th, td { padding:.75rem .5rem; border-bottom:1px solid #eaeaea; vertical-align:top }
-th { color:#525252; font-weight:600 }
-th:first-child, td:first-child { white-space:nowrap }
+.status-column { width:6.75rem }
+th, td { padding:.8rem .55rem; border-bottom:1px solid #e2e8f0; vertical-align:top }
+th { background:#f8fafc; color:#475569; font-weight:650; font-size:.86rem }
+th:first-child, td:first-child { white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:650 }
 td:nth-child(2) { overflow-wrap:anywhere }
-.scroll { overflow-x:auto }
-.badge { display:inline-block; font-weight:650; font-size:.8rem; padding:.1rem .5rem; border-radius:1rem; background:#eee }
-.PASS { color:#13613b; background:#e8f7ee }
-.FAIL, .ERROR { color:#941d24; background:#feecec }
-.REVIEW { color:#7e4b08; background:#fff4dd }
-details { margin-top:.65rem }
-summary { cursor:pointer; font-weight:600 }
-pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#f6f6f6; border-radius:.4rem }
-.diagnostics { margin:.5rem 0; padding-left:1.25rem; color:#444 }
-.resources { color:#525252; font-size:.9rem }
+.badge { display:inline-block; font-weight:650; font-size:.78rem; padding:.14rem .58rem; border-radius:999px; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; white-space:nowrap }
+.PASS { color:#13613b; background:#e8f7ee; border-color:#86efac }
+.FAIL { color:#941d24; background:#feecec; border-color:#fca5a5 }
+.REVIEW { color:#7e4b08; background:#fff4dd; border-color:#fcd34d }
+.ERROR { color:#6b21a8; background:#f3e8ff; border-color:#c084fc; border-style:dashed }
+.NA { color:#475569; background:#f1f5f9; border-color:#cbd5e1 }
+.subcheck { margin:.45rem 0; padding:.45rem .65rem; border-left:3px solid #cbd5e1; background:#f8fafc; border-radius:0 .4rem .4rem 0; font-size:.92rem }
+.remediation { margin:.55rem 0; padding:.5rem .7rem; border-left:3px solid #2563eb; background:#eff6ff; color:#1e3a8a; border-radius:0 .4rem .4rem 0; font-size:.88rem }
+details { margin-top:.6rem }
+summary { cursor:pointer; font-weight:600; font-size:.88rem; color:#334155 }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:.45rem; max-height:26rem; overflow:auto; font-size:.8rem; line-height:1.45 }
+.diagnostics { margin:.45rem 0; padding-left:1.25rem; color:#334155; font-size:.9rem }
+.diag-error { color:#6b21a8 }
+.resources { color:#64748b; font-size:.86rem }
+.muted { color:#64748b }
+@media print {
+  body { background:#fff }
+  main { max-width:none; padding:.5rem }
+  .toolbar, .action-btn { display:none !important }
+  header, section, .summary-card { box-shadow:none; break-inside:avoid }
+  tr { break-inside:avoid }
+  pre { max-height:none; overflow:visible }
+}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>CIS GKE Audit</h1>
-    <p class="metadata">{{ report.cluster_info.cluster_name }} - {{ report.cluster_info.location }} - {{ report.cluster_info.namespace }}</p>
-    <p>GKE Standard v{{ report.cluster_info.benchmark_version }} - {{ report.cluster_info.timestamp }}</p>
-    <p>Execution - {{ execution | default("Local CLI") }}</p>
+    <div class="header-top">
+      <h1>Báo cáo kiểm tra CIS GKE</h1>
+      <span class="exec-pill">Execution - {{ execution | default("Local CLI") }}</span>
+    </div>
+    <div class="meta-grid">
+      {% if report.cluster_info.project_id %}<span><strong>Project:</strong> {{ report.cluster_info.project_id }}</span>{% endif %}
+      <span><strong>Cluster:</strong> {{ report.cluster_info.cluster_name }} ({{ report.cluster_info.location }})</span>
+      <span><strong>Namespace:</strong> {{ report.cluster_info.namespace }}</span>
+      <span><strong>Benchmark:</strong> GKE Standard v{{ report.cluster_info.benchmark_version }}</span>
+      {% if report.cluster_info.tool_version %}<span><strong>CLI:</strong> v{{ report.cluster_info.tool_version }}</span>{% endif %}
+      {% if report.cluster_info.timestamp %}<span><strong>Thời điểm:</strong> {{ report.cluster_info.timestamp | format_timestamp }}</span>{% endif %}
+    </div>
   </header>
-  <div class="summary" aria-label="Finding counts">
+  <div class="summary" aria-label="Thống kê kết quả">
     {% for status, count in report.summary.items() %}
-    <div><span>{{ status }}</span><strong>{{ count }}</strong></div>
+    <div class="summary-card card-{{ status | status_class }}">
+      <span>{{ status }}</span>
+      <strong>{{ count }}</strong>
+    </div>
     {% endfor %}
   </div>
   <section>
-    <h2>Evaluated controls</h2>
+    <div class="section-head">
+      <h2>Danh sách tiêu chí đánh giá ({{ report.findings | length }})</h2>
+      <span class="count-note" id="visible-count">Đang hiển thị {{ report.findings | length }}/{{ report.findings | length }} tiêu chí</span>
+    </div>
+    <div class="toolbar" role="toolbar" aria-label="Bộ lọc tiêu chí">
+      <button type="button" class="filter-btn active" data-filter="all">Tất cả</button>
+      <button type="button" class="filter-btn" data-filter="FAIL">FAIL</button>
+      <button type="button" class="filter-btn" data-filter="REVIEW">REVIEW</button>
+      <button type="button" class="filter-btn" data-filter="PASS">PASS</button>
+      <button type="button" class="filter-btn" data-filter="ERROR">ERROR</button>
+      <button type="button" class="filter-btn" data-filter="L1">Level 1</button>
+      <button type="button" class="filter-btn" data-filter="L2">Level 2</button>
+      <button type="button" class="action-btn" id="toggle-evidence">Mở tất cả bằng chứng</button>
+    </div>
     <div class="scroll">
     <table>
       <colgroup>
@@ -72,35 +134,45 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#
         <col>
         <col class="status-column">
       </colgroup>
-      <thead><tr><th scope="col">CIS ID</th><th scope="col">Control</th><th scope="col">Status</th></tr></thead>
+      <thead><tr><th scope="col">CIS ID</th><th scope="col">Tiêu chí &amp; Chi tiết</th><th scope="col">Trạng thái</th></tr></thead>
       <tbody>
       {% for finding in report.findings %}
-      <tr>
+      {% set lab_status = finding.evidence.get("lab_default_deny", {}).get("status") if finding.cis_id == "4.3.2" else "" %}
+      <tr class="finding-row" data-status="{{ finding.status }}" data-level="L{{ finding.level }}">
         <td>{{ finding.cis_id }}</td>
-        <td><strong>{{ finding.title }}</strong>
-          <p>Level {{ finding.level }} - CIS {{ finding.assessment_type }} - {{ finding.resource.kind }}/{{ finding.resource.name }}</p>
+        <td>
+          <strong>{{ finding.title }}</strong>
+          <p>Level {{ finding.level }} · CIS {{ finding.assessment_type }} · {{ finding.resource.kind }}/{{ finding.resource.name }}</p>
           <p>{{ finding.reason }}</p>
           {% set resources = finding.evidence | resource_labels %}
           {% if resources %}
-          <p class="resources">Resources: {{ resources[:4] | join(", ") }}{% if resources | length > 4 %} (+{{ resources | length - 4 }} in Evidence){% endif %}</p>
+          <p class="resources">Tài nguyên liên quan: {{ resources[:4] | join(", ") }}{% if resources | length > 4 %} (+{{ resources | length - 4 }} trong JSON){% endif %}</p>
           {% endif %}
           {{ show_diagnostics(finding.evidence) }}
           {% if finding.cis_id == "4.3.2" %}
           {% for key, label in (("cis_enforcement", "CIS enforcement"), ("lab_default_deny", "Lab default-deny")) %}
           {% set check = finding.evidence.get(key) %}
           {% if check %}
-          <p><strong>{{ label }}</strong> <span class="badge {{ check.status }}">{{ check.status }}</span> {{ check.reason }}</p>
-          {{ show_diagnostics(check) }}
+          <div class="subcheck">
+            <strong>{{ label }}</strong> <span class="badge {{ check.status | status_class }}">{{ check.status }}</span> {{ check.reason }}
+            {{ show_diagnostics(check) }}
+          </div>
           {% endif %}
           {% endfor %}
           {% endif %}
           {% if finding.cis_id == "4.2.1" and finding.evidence.lab_dry_run %}
           {% set dry_run = finding.evidence.lab_dry_run %}
-          <p><strong>Lab dry-run</strong> <span class="badge {{ dry_run.status }}">{{ dry_run.status }}</span> {{ dry_run.reason }}</p>
+          <div class="subcheck">
+            <strong>Lab dry-run</strong> <span class="badge {{ dry_run.status | status_class }}">{{ dry_run.status }}</span> {{ dry_run.reason }}
+          </div>
           {% endif %}
-          <details><summary>Evidence</summary><pre>{{ finding.evidence | tojson(indent=2) }}</pre></details>
+          {% set hint = finding.cis_id | remediation_hint %}
+          {% if hint and (finding.status in ("FAIL", "REVIEW") or lab_status in ("FAIL", "REVIEW")) %}
+          <div class="remediation"><strong>Gợi ý khắc phục:</strong> {{ hint }}</div>
+          {% endif %}
+          <details class="evidence-box"><summary>Chi tiết bằng chứng (JSON)</summary><pre>{{ finding.evidence | tojson(indent=2) }}</pre></details>
         </td>
-        <td><span class="badge {{ finding.status }}">{{ finding.status }}</span></td>
+        <td><span class="badge {{ finding.status | status_class }}">{{ finding.status }}</span></td>
       </tr>
       {% endfor %}
       </tbody>
@@ -108,5 +180,35 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#
     </div>
   </section>
 </main>
+<script>
+(() => {
+  const rows = Array.from(document.querySelectorAll('.finding-row'));
+  const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+  const countEl = document.getElementById('visible-count');
+  const toggleBtn = document.getElementById('toggle-evidence');
+  const detailsList = Array.from(document.querySelectorAll('.evidence-box'));
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.filter;
+      buttons.forEach((b) => b.classList.toggle('active', b === btn));
+      let visible = 0;
+      rows.forEach((row) => {
+        const show = key === 'all' || row.dataset.status === key || row.dataset.level === key;
+        row.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (countEl) countEl.textContent = `Đang hiển thị ${visible}/${rows.length} tiêu chí`;
+    });
+  });
+  if (toggleBtn) {
+    let expanded = false;
+    toggleBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      detailsList.forEach((box) => { box.open = expanded; });
+      toggleBtn.textContent = expanded ? 'Thu gọn tất cả bằng chứng' : 'Mở tất cả bằng chứng';
+    });
+  }
+})();
+</script>
 </body>
 </html>

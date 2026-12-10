@@ -1,71 +1,132 @@
 {%- macro result(entry) -%}
 {% if entry %}
-  <span class="badge {{ entry.status }}">{{ entry.status }}</span>
-  {% if entry.checks.lab_default_deny %}<p>Lab default-deny <strong>{{ entry.checks.lab_default_deny }}</strong></p>{% endif %}
-  {% if entry.checks.lab_dry_run %}<p>Lab dry-run <strong>{{ entry.checks.lab_dry_run }}</strong></p>{% endif %}
+  <span class="badge {{ entry.status | status_class }}">{{ entry.status }}</span>
+  {% if entry.checks.lab_default_deny %}<p class="sub-line">Lab default-deny <span class="badge mini {{ entry.checks.lab_default_deny | status_class }}">{{ entry.checks.lab_default_deny }}</span></p>{% endif %}
+  {% if entry.checks.lab_dry_run %}<p class="sub-line">Lab dry-run <span class="badge mini {{ entry.checks.lab_dry_run | status_class }}">{{ entry.checks.lab_dry_run }}</span></p>{% endif %}
 {% else %}
   <span class="muted">Chưa có dữ liệu</span>
 {% endif %}
 {%- endmacro -%}
+{%- set show_before_remote = report.rows | has_remote("before") -%}
+{%- set show_after_remote = report.rows | has_remote("after") -%}
+{%- set before_sum = report.rows | milestone_summary("before") -%}
+{%- set after_sum = report.rows | milestone_summary("after") -%}
 <!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Đối chiếu CIS GKE</title>
+<title>Đối chiếu CIS GKE — {{ report.target.cluster_name }}</title>
 <style>
-:root { color-scheme:light; font:15px/1.5 system-ui,sans-serif; color:#171717; background:#fafafa }
+:root { color-scheme:light; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; color:#171717; background:#f8fafc }
 * { box-sizing:border-box }
 body { margin:0 }
-main { max-width:82rem; margin:auto; padding:2.5rem 1.25rem }
-h1 { font-size:2rem; line-height:1.15; margin:0 }
-h2 { font-size:1.2rem; margin:0 0 .75rem }
-h3 { font-size:1rem; margin:.75rem 0 .3rem }
-p { margin:.35rem 0; overflow-wrap:anywhere }
+main { max-width:86rem; margin:auto; padding:2.5rem 1.25rem 3rem }
+header { background:#fff; border:1px solid #e2e8f0; border-radius:.75rem; padding:1.35rem 1.5rem }
+.header-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem }
+h1 { font-size:1.75rem; line-height:1.2; margin:0; color:#0f172a }
+h2 { font-size:1.15rem; margin:0 0 .75rem; color:#0f172a }
+h3 { font-size:.95rem; margin:.75rem 0 .3rem; color:#0f172a }
+p { margin:.35rem 0; overflow-wrap:anywhere; color:#334155 }
 dl { margin:.5rem 0 }
-dt { color:#525252; margin-top:.45rem }
-dd { margin:0; overflow-wrap:anywhere }
-.muted { color:#525252 }
-.milestones { display:grid; grid-template-columns:repeat(auto-fit,minmax(16rem,1fr)); gap:.75rem; margin:1.25rem 0 }
-section, article { border:1px solid #ddd; border-radius:.65rem; background:#fff; padding:1rem }
-article { margin:.75rem 0 }
+dt { color:#64748b; font-size:.84rem; margin-top:.45rem }
+dd { margin:0; overflow-wrap:anywhere; font-size:.9rem }
+.muted { color:#64748b }
+.fixture-pill { display:inline-block; font-size:.82rem; font-weight:650; padding:.2rem .65rem; border-radius:999px; background:#fff4dd; color:#7e4b08; border:1px solid #fcd34d }
+.overview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(20rem,1fr)); gap:.85rem; margin:1.15rem 0 }
+.overview-card { border:1px solid #e2e8f0; border-radius:.75rem; background:#fff; padding:1rem 1.15rem }
+.overview-head { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; margin-bottom:.65rem }
+.overview-head h2 { margin:0; font-size:1.05rem }
+.pill-row { display:flex; flex-wrap:wrap; gap:.45rem }
+.stat-pill { display:inline-flex; align-items:center; gap:.35rem; padding:.25rem .6rem; border-radius:.5rem; font-size:.84rem; font-weight:650; border:1px solid #cbd5e1; background:#f8fafc }
+.stat-pill strong { font-size:1rem }
+.milestones { display:grid; grid-template-columns:repeat(auto-fit,minmax(18rem,1fr)); gap:.85rem; margin:1.15rem 0 }
+section, article { border:1px solid #e2e8f0; border-radius:.75rem; background:#fff; padding:1.15rem 1.25rem }
+article { margin:.95rem 0 }
+.section-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem; margin-bottom:.75rem }
+.section-head h2 { margin:0 }
+.toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-bottom:.9rem }
+.filter-btn, .action-btn { appearance:none; border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:999px; padding:.28rem .75rem; font:inherit; font-size:.83rem; font-weight:600; cursor:pointer }
+.filter-btn:hover, .action-btn:hover { background:#f1f5f9 }
+.filter-btn.active { background:#0f172a; color:#fff; border-color:#0f172a }
+.action-btn { margin-left:auto }
+.count-note { font-size:.85rem; color:#64748b }
 .scroll { overflow:auto }
-table { border-collapse:collapse; min-width:57rem; width:100%; text-align:left }
-th, td { padding:.7rem .55rem; border-bottom:1px solid #eaeaea; vertical-align:top }
-th { background:#f6f6f6; color:#404040 }
-th:first-child, td:first-child { white-space:nowrap }
-.control { max-width:19rem }
-.status-cell { min-width:7rem }
-.badge { display:inline-block; padding:.08rem .55rem; border-radius:1rem; font-weight:650; font-size:.8rem; background:#eee }
-.PASS { color:#13613b; background:#e8f7ee }
-.FAIL, .ERROR { color:#941d24; background:#feecec }
-.REVIEW { color:#7e4b08; background:#fff4dd }
-details { margin-top:.55rem }
-summary { cursor:pointer; font-weight:600 }
-code { overflow-wrap:anywhere; color:#383838 }
+table { border-collapse:collapse; min-width:60rem; width:100%; text-align:left }
+th, td { padding:.75rem .55rem; border-bottom:1px solid #e2e8f0; vertical-align:top }
+th { background:#f8fafc; color:#475569; font-weight:650; font-size:.85rem }
+th:first-child, td:first-child { white-space:nowrap; font-variant-numeric:tabular-nums }
+.control { max-width:18rem }
+.status-cell { min-width:6.8rem }
+.sub-line { font-size:.82rem; margin:.35rem 0 0; color:#475569 }
+.agree-line { font-size:.84rem; margin:.3rem 0 }
+.badge { display:inline-block; padding:.12rem .55rem; border-radius:999px; font-weight:650; font-size:.78rem; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; white-space:nowrap }
+.badge.mini { font-size:.72rem; padding:.05rem .42rem }
+.PASS { color:#13613b; background:#e8f7ee; border-color:#86efac }
+.FAIL { color:#941d24; background:#feecec; border-color:#fca5a5 }
+.REVIEW { color:#7e4b08; background:#fff4dd; border-color:#fcd34d }
+.ERROR { color:#6b21a8; background:#f3e8ff; border-color:#c084fc; border-style:dashed }
+.NA { color:#475569; background:#f1f5f9; border-color:#cbd5e1 }
+.agree-ok { color:#13613b; font-weight:600 }
+.agree-diff { color:#941d24; font-weight:600 }
+.agree-wait { color:#64748b }
+details { margin-top:.5rem }
+summary { cursor:pointer; font-weight:600; font-size:.86rem; color:#334155 }
+code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem .3rem; border-radius:.3rem; font-size:.84em }
+@media print {
+  body { background:#fff }
+  main { max-width:none; padding:.5rem }
+  .toolbar, .action-btn { display:none !important }
+  header, section, article, .overview-card { box-shadow:none; break-inside:avoid }
+  tr { break-inside:avoid }
+}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Đối chiếu CIS GKE</h1>
+    <div class="header-top">
+      <h1>Đối chiếu CIS GKE (Before → After)</h1>
+      {% if report.purpose == "fixture" %}<span class="fixture-pill">Dữ liệu kiểm thử.</span>{% endif %}
+    </div>
     <p class="muted">{{ report.target.project_id }} / {{ report.target.cluster_name }} / {{ report.target.location }} / {{ report.target.namespace }}</p>
-    <p>GKE Standard v{{ report.target.benchmark_version }} · {{ report.control_count }} tiêu chí</p>
-    {% if report.purpose == "fixture" %}<p><strong>Dữ liệu kiểm thử.</strong></p>{% endif %}
+    <p>GKE Standard v{{ report.target.benchmark_version }} · {{ report.control_count }} tiêu chí · Đối chiếu Manual ↔ Local ↔ Remote</p>
   </header>
+
+  <div class="overview-grid" aria-label="Tổng hợp trạng thái Before và After">
+    {% for label, summary in (("Before (Baseline)", before_sum), ("After (Hardened)", after_sum)) %}
+    <div class="overview-card">
+      <div class="overview-head">
+        <h2>{{ label }}</h2>
+        <span class="muted">{{ summary.source_label }}</span>
+      </div>
+      {% if summary.has_data %}
+      <div class="pill-row">
+        {% for status, count in summary.counts.items() %}
+        <span class="stat-pill {{ status | status_class }}">{{ status }} <strong>{{ count }}</strong></span>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Chưa có dữ liệu cho mốc này.</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
   <div class="milestones">
   {% for key, moment in report.milestones.items() %}
     <section>
-      <h2>{{ key | title }}</h2>
+      <h2>Mốc {{ key | title }}</h2>
       <p>{{ ("Đã xác nhận bởi " ~ moment.confirmed_by) if moment.confirmed_by else "Chờ xác nhận mốc đo." }}</p>
       {% if not moment.sources.remote %}<p class="muted">Chưa có kết quả Remote.</p>{% endif %}
       {% for method, source in moment.sources.items() %}
       <details>
         <summary>{{ {"manual": "Manual Audit", "local": "Local CLI", "remote": "Remote CLI"}[method] }}</summary>
-        {% if not source.matches_target %}<p>Phạm vi nguồn khác cụm đã khai báo.</p>{% endif %}
+        {% if not source.matches_target %}<p class="agree-diff">Phạm vi nguồn khác cụm đã khai báo.</p>{% endif %}
         <dl>
           {% for field, value in source.measurement.items() %}
-          <dt>{{ field }}</dt><dd>{{ value }}</dd>
+          <dt>{{ field }}</dt>
+          <dd>{% if field == "measured_at" %}{{ value | format_timestamp }}{% else %}<code>{{ value }}</code>{% endif %}</dd>
           {% endfor %}
         </dl>
       </details>
@@ -78,6 +139,7 @@ code { overflow-wrap:anywhere; color:#383838 }
     </section>
   {% endfor %}
   </div>
+
   {% if report.configuration_changes %}
   <article>
     <h2>Thay đổi cấu hình giữa hai mốc Local</h2>
@@ -86,30 +148,56 @@ code { overflow-wrap:anywhere; color:#383838 }
     {% endfor %}</dl>
   </article>
   {% endif %}
+
   <section>
-    <h2>Kết quả từng tiêu chí</h2>
+    <div class="section-head">
+      <h2>Kết quả từng tiêu chí ({{ report.control_count }})</h2>
+      <span class="count-note" id="visible-count">Đang hiển thị {{ report.rows | length }}/{{ report.rows | length }} tiêu chí</span>
+    </div>
+    <div class="toolbar" role="toolbar" aria-label="Bộ lọc bảng đối chiếu">
+      <button type="button" class="filter-btn active" data-filter="all">Tất cả</button>
+      <button type="button" class="filter-btn" data-filter="changed">Có thay đổi Before → After</button>
+      <button type="button" class="filter-btn" data-filter="attention">Còn FAIL / REVIEW / ERROR</button>
+      <button type="button" class="filter-btn" data-filter="mismatch">Có khác biệt nguồn</button>
+      <button type="button" class="action-btn" id="toggle-details">Mở tất cả đối chiếu</button>
+    </div>
     <div class="scroll">
     <table>
       <thead><tr>
         <th scope="col">CIS ID</th><th scope="col">Tiêu chí</th>
         <th scope="col">Before Manual</th><th scope="col">Before Local</th>
+        {% if show_before_remote %}<th scope="col">Before Remote</th>{% endif %}
         <th scope="col">After Manual</th><th scope="col">After Local</th>
+        {% if show_after_remote %}<th scope="col">After Remote</th>{% endif %}
         <th scope="col">Thay đổi và đối chiếu</th>
       </tr></thead>
       <tbody>
       {% for row in report.rows %}
-      <tr>
+      {% set row_changed = ("FAIL → PASS" in row.change or "REVIEW → PASS" in row.change or "PASS → FAIL" in row.change or "Lab FAIL → PASS" in row.change) %}
+      {% set after_statuses = [(row.after.results.get("local") or {}).get("status", ""), (row.after.results.get("manual") or {}).get("status", ""), (row.after.results.get("remote") or {}).get("status", "")] %}
+      {% set row_attention = ("FAIL" in after_statuses or "REVIEW" in after_statuses or "ERROR" in after_statuses) %}
+      {% set row_mismatch = (row.before.agreement.manual.status in ("Có khác biệt", "Khác cấu hình") or row.after.agreement.manual.status in ("Có khác biệt", "Khác cấu hình") or row.before.agreement.remote.status in ("Có khác biệt", "Khác cấu hình") or row.after.agreement.remote.status in ("Có khác biệt", "Khác cấu hình")) %}
+      <tr class="compare-row" data-changed="{{ '1' if row_changed else '0' }}" data-attention="{{ '1' if row_attention else '0' }}" data-mismatch="{{ '1' if row_mismatch else '0' }}">
         <th scope="row">{{ row.cis_id }}</th>
-        <td class="control"><strong>{{ row.title }}</strong><p class="muted">Level {{ row.level }} - CIS {{ row.assessment_type }}</p></td>
-        {% for stage in (row.before, row.after) %}
-          {% for method in ("manual", "local") %}<td class="status-cell">{{ result(stage.results.get(method)) }}</td>{% endfor %}
-        {% endfor %}
+        <td class="control"><strong>{{ row.title }}</strong><p class="muted">Level {{ row.level }} · CIS {{ row.assessment_type }}</p></td>
+        <td class="status-cell">{{ result(row.before.results.get("manual")) }}</td>
+        <td class="status-cell">{{ result(row.before.results.get("local")) }}</td>
+        {% if show_before_remote %}<td class="status-cell">{{ result(row.before.results.get("remote")) }}</td>{% endif %}
+        <td class="status-cell">{{ result(row.after.results.get("manual")) }}</td>
+        <td class="status-cell">{{ result(row.after.results.get("local")) }}</td>
+        {% if show_after_remote %}<td class="status-cell">{{ result(row.after.results.get("remote")) }}</td>{% endif %}
         <td>
           <strong>{{ row.change }}</strong>
           {% for name in ("before", "after") %}
           {% set stage = row[name] %}
-          <p>{{ name | title }} Manual/Local · {{ stage.agreement.manual.status }}</p>
-          <details>
+          {% set m_status = stage.agreement.manual.status %}
+          {% set r_status = stage.agreement.remote.status %}
+          <p class="agree-line">
+            {{ name | title }}:
+            Manual/Local <span class="{{ 'agree-ok' if m_status == 'Khớp' else ('agree-diff' if m_status in ('Có khác biệt', 'Khác cấu hình') else 'agree-wait') }}">{{ m_status }}</span>
+            · Remote/Local <span class="{{ 'agree-ok' if r_status == 'Khớp' else ('agree-diff' if r_status in ('Có khác biệt', 'Khác cấu hình') else 'agree-wait') }}">{{ r_status }}</span>
+          </p>
+          <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu {{ name | title }}</summary>
             <p>{{ stage.agreement.manual.note }}</p>
             {% if stage.results.remote %}
@@ -139,5 +227,35 @@ code { overflow-wrap:anywhere; color:#383838 }
     </div>
   </section>
 </main>
+<script>
+(() => {
+  const rows = Array.from(document.querySelectorAll('.compare-row'));
+  const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+  const countEl = document.getElementById('visible-count');
+  const toggleBtn = document.getElementById('toggle-details');
+  const detailsList = Array.from(document.querySelectorAll('.compare-detail'));
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.filter;
+      buttons.forEach((b) => b.classList.toggle('active', b === btn));
+      let visible = 0;
+      rows.forEach((row) => {
+        const show = key === 'all' || row.dataset[key] === '1';
+        row.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (countEl) countEl.textContent = `Đang hiển thị ${visible}/${rows.length} tiêu chí`;
+    });
+  });
+  if (toggleBtn) {
+    let expanded = false;
+    toggleBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      detailsList.forEach((box) => { box.open = expanded; });
+      toggleBtn.textContent = expanded ? 'Thu gọn tất cả đối chiếu' : 'Mở tất cả đối chiếu';
+    });
+  }
+})();
+</script>
 </body>
 </html>

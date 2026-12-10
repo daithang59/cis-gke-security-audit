@@ -4,7 +4,15 @@ from tempfile import TemporaryDirectory
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from cis_gke_audit.reporting.presentation import diagnostics, resource_labels
+from cis_gke_audit.reporting.presentation import (
+    diagnostics,
+    format_timestamp,
+    has_remote,
+    milestone_summary,
+    remediation_hint,
+    resource_labels,
+    status_class,
+)
 
 
 def write_reports(report: dict, output: Path, *, execution: str = "Local CLI") -> None:
@@ -20,7 +28,15 @@ def render_html(report: dict, stem: str, **context) -> str:
         loader=PackageLoader("cis_gke_audit.reporting", "templates"),
         autoescape=select_autoescape(default=True),
     )
-    templates.filters.update(diagnostics=diagnostics, resource_labels=resource_labels)
+    templates.filters.update(
+        diagnostics=diagnostics,
+        format_timestamp=format_timestamp,
+        has_remote=has_remote,
+        milestone_summary=milestone_summary,
+        remediation_hint=remediation_hint,
+        resource_labels=resource_labels,
+        status_class=status_class,
+    )
     return templates.get_template(f"{stem}.html.j2").render(report=report, **context)
 
 

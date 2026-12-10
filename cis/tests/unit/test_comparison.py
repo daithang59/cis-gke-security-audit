@@ -232,3 +232,23 @@ def test_audit_html_shows_decisive_diagnostics_and_escapes_values():
     assert "Reviewer sign-off is missing." in html and "list SecretStore - HTTP 403" in html
     assert "<script>unsafe</script>" not in html
     assert "width:4.75rem" in html
+    assert "fixture-project" in html and "v0.1.0" in html
+    assert "Gợi ý khắc phục:" in html
+    assert ".ERROR { color:#6b21a8" in html
+
+
+def test_comparison_html_surfaces_summary_and_remote_column(inputs):
+    manifest, path = inputs
+    remote = automated_report("PASS", "PASS")
+    write_json(path.parent / "after-remote.json", remote)
+    manifest["after"]["remote"] = {
+        "path": "after-remote.json",
+        "measurement": manifest["after"]["local"]["measurement"].copy(),
+    }
+    write_yaml(path, manifest)
+    report = build_comparison(path)
+    html = render_html(report, "comparison")
+    assert "Before (Baseline)" in html and "After (Hardened)" in html
+    assert '<th scope="col">After Remote</th>' in html
+    assert '<th scope="col">Before Remote</th>' not in html
+    assert "Remote/Local" in html
