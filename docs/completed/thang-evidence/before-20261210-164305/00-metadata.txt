@@ -1,0 +1,9 @@
+Timestamp (Local): 2026-12-10T16:43:07.1186422+07:00
+Phase: before
+Project ID: cis-gke-vleague-lab
+Cluster: vleague-gke-standard (asia-southeast1-a)
+Namespace: vleague
+Domain: https://tnvhoang.id.vn
+Kube Context: gke_cis-gke-vleague-lab_asia-southeast1-a_vleague-gke-standard
+Web Image: asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/web@sha256:b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd
+API Image: asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/api@sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475

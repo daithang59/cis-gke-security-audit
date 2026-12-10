@@ -130,6 +130,6 @@
 ## Phụ lục đồng bộ với kịch bản chung (`Presentation_Methods.md`)
 
 Khi ghép phần này vào bộ slide chung 23 slide của nhóm, cần cập nhật 3 chi tiết sau để thống nhất 100% giữa các thành viên:
-1. **Slide 16 (`4.2.1`):** Đã có bằng chứng `kubectl apply --dry-run=server` (0 cảnh báo) tại `docs/evidence/thang/wave2-pss-dry-run.txt` và ảnh `25`.
+1. **Slide 16 (`4.2.1`):** Đã có bằng chứng `kubectl apply --dry-run=server` (0 cảnh báo) tại `docs/completed/thang-evidence/wave2-pss-dry-run.txt` và ảnh `25`.
 2. **Slide 20 (`manifest_revision` After):** Chốt giá trị `hardened@2e2fff8` (đã gồm bản vá `node-local-dns`).
-3. **Slide 21 (`4.3.2` Lab default-deny):** Đã có bằng chứng Negative Probe `netpol-probe → vleague-postgres-rw:5432` (`EXIT_CODE=1`) tại `docs/evidence/thang/wave3-verify-netpol.txt` và ảnh `02`.
+3. **Slide 21 (`4.3.2` Lab default-deny):** Đã có bằng chứng Negative Probe `netpol-probe → vleague-postgres-rw:5432` (`EXIT_CODE=1`) tại `docs/completed/thang-evidence/wave3-verify-netpol.txt` và ảnh `02`.

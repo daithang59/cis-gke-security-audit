@@ -1,0 +1,9 @@
+=== Command ===
+kubectl apply --dry-run=server -f reports/rendered-k8s/pod-security.yaml
+
+=== Output (2026-12-10 16:45 +07:00) ===
+namespace/vleague configured (server dry run)
+
+=== Applied Namespace PSS Labels ===
+NAME      STATUS   AGE    LABELS
+vleague   Active   2d8h   app.kubernetes.io/part-of=vleague,cis-control=4.6.4,kubernetes.io/metadata.name=vleague,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/enforce=baseline,pod-security.kubernetes.io/warn=restricted

@@ -1,0 +1,18 @@
+location: asia-southeast1-a
+masterAuthorizedNetworksConfig:
+  cidrBlocks:
+  - cidrBlock: <REDACTED_ADMIN_IP_1>/32
+    displayName: thang-workstation
+  - cidrBlock: <REDACTED_ADMIN_IP_2>/32
+    displayName: hoang-workstation
+  enabled: true
+  gcpPublicCidrsAccessEnabled: false
+  privateEndpointEnforcementEnabled: true
+name: vleague-gke-standard
+networkConfig:
+  datapathProvider: ADVANCED_DATAPATH
+privateClusterConfig:
+  enablePrivateNodes: true
+status: RUNNING
+workloadIdentityConfig:
+  workloadPool: cis-gke-vleague-lab.svc.id.goog

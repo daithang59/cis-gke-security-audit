@@ -1,0 +1,57 @@
+=== HEAD https://tnvhoang.id.vn ===
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 09:43:22 GMT
+Content-Type: text/html
+Connection: keep-alive
+Accept-Ranges: bytes
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+last-modified: Wed, 09 Dec 2026 15:40:52 GMT
+Server: cloudflare
+cf-cache-status: DYNAMIC
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=Vwbf4xajMW0PgF3xW3pQvItdaPqxjZwYcya49Phf5D7xcPs7W4XajuM2CP%2B7vStVrbZfb1ZEbRpICG158wt%2F%2BrMRZqRyy0zbQQQqDHRBfBr6L9fvYgJo2c2NZX65YUzxKQ%3D%3D"}]}
+CF-RAY: a67b4e101b50e715-SIN
+alt-svc: h3=":443"; ma=86400
+
+
+=== GET https://tnvhoang.id.vn/api/health/live ===
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 09:43:23 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 76
+Connection: keep-alive
+access-control-allow-credentials: true
+etag: W/"4c-VK845sByqNiXzP9JqopHgGIvAaM"
+server-timing: app;dur=1;desc="HealthController.checkLiveness"
+vary: Origin
+x-powered-by: Express
+x-request-id: 521738b1-518d-486f-bef3-a787a45dc6f3
+cf-cache-status: DYNAMIC
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=%2Bz4pfLYCETyuD3V4kgKJKxFSYGcvEKB4X%2Fk5rclMNoxexy%2B3fGY5RX%2BCu8mrj8srohUJrmrw9KbhfDv72ahIFN4XoTG7DjnoZuJ2TBaq8eJqCGAehG3EpZKxdZ3hyftsV6B%2FymMLNU709%2BN5QQ%3D%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a67b4e141bc0ec6a-SIN
+alt-svc: h3=":443"; ma=86400
+
+{"status":"ok","uptimeSeconds":11524,"timestamp":"2026-12-10T09:43:23.591Z"}
+
+=== GET https://tnvhoang.id.vn/api/health/ready ===
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 09:43:23 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 161
+Connection: keep-alive
+access-control-allow-credentials: true
+Cache-Control: no-cache, no-store, must-revalidate
+etag: W/"a1-zAw9sMmRxbDHvhlT23aLYfD20fQ"
+server-timing: app;dur=2;desc="HealthController.checkReadiness"
+vary: Origin
+x-powered-by: Express
+x-request-id: 53dbd1d6-b6f1-4581-a7a8-51a49d202a46
+cf-cache-status: DYNAMIC
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=UF6uOilOEHP3Zx2c8ennT3zx12yFKuDVJ%2FgOG4O5u%2FTLJhGHISFjVN6SqfqJUtkELIwOERpD0yg78jqAeZEvVkE6fpWMw63QHOh%2B2ECi1RsteRlvB4QO8bzGfw78sM5JsbcvU29u%2FIAfnObA2g%3D%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a67b4e15ccbb8de9-SIN
+alt-svc: h3=":443"; ma=86400
+
+{"status":"ok","info":{"database":{"status":"up"},"memory_heap":{"status":"up"}},"error":{},"details":{"database":{"status":"up"},"memory_heap":{"status":"up"}}}

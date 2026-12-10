@@ -1,0 +1,227 @@
+=== NetworkPolicies Overview ===
+NAME                              POD-SELECTOR                             AGE
+allow-api-egress-to-postgres      app in (vleague-api,vleague-migration)   4m54s
+allow-cnpg-operator-and-api       cnpg.io/cluster=vleague-postgres         4m54s
+allow-dns-egress                  <none>                                   4m53s
+allow-postgres-ingress-from-api   cnpg.io/cluster=vleague-postgres         4m53s
+allow-traefik-to-apps             app in (vleague-api,vleague-web)         4m53s
+default-deny-all                  <none>                                   4m48s
+
+=== NetworkPolicies YAML ===
+apiVersion: v1
+items:
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"vleague","cis-control":"4.3.2"},"name":"allow-api-egress-to-postgres","namespace":"vleague"},"spec":{"egress":[{"ports":[{"port":5432,"protocol":"TCP"}],"to":[{"podSelector":{"matchLabels":{"cnpg.io/cluster":"vleague-postgres"}}}]}],"podSelector":{"matchExpressions":[{"key":"app","operator":"In","values":["vleague-api","vleague-migration"]}]},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-12-10T09:46:30Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/part-of: vleague
+      cis-control: 4.3.2
+    name: allow-api-egress-to-postgres
+    namespace: vleague
+    resourceVersion: "1796895990404975016"
+    uid: 59d5789c-1805-4565-9b3d-2912256203e1
+  spec:
+    egress:
+    - ports:
+      - port: 5432
+        protocol: TCP
+      to:
+      - podSelector:
+          matchLabels:
+            cnpg.io/cluster: vleague-postgres
+    podSelector:
+      matchExpressions:
+      - key: app
+        operator: In
+        values:
+        - vleague-api
+        - vleague-migration
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"vleague","cis-control":"4.3.2"},"name":"allow-cnpg-operator-and-api","namespace":"vleague"},"spec":{"egress":[{"ports":[{"port":443,"protocol":"TCP"}],"to":[{"ipBlock":{"cidr":"172.16.0.2/32"}}]},{"ports":[{"port":5432,"protocol":"TCP"},{"port":8000,"protocol":"TCP"}],"to":[{"podSelector":{"matchLabels":{"cnpg.io/cluster":"vleague-postgres"}}}]}],"ingress":[{"from":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"cnpg-system"}}}],"ports":[{"port":8000,"protocol":"TCP"},{"port":5432,"protocol":"TCP"}]},{"from":[{"podSelector":{"matchLabels":{"cnpg.io/cluster":"vleague-postgres"}}}],"ports":[{"port":5432,"protocol":"TCP"},{"port":8000,"protocol":"TCP"}]}],"podSelector":{"matchLabels":{"cnpg.io/cluster":"vleague-postgres"}},"policyTypes":["Ingress","Egress"]}}
+    creationTimestamp: "2026-12-10T09:46:30Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/part-of: vleague
+      cis-control: 4.3.2
+    name: allow-cnpg-operator-and-api
+    namespace: vleague
+    resourceVersion: "1796895990722495010"
+    uid: edd3a778-bafe-44cf-aed2-94afecf0f9d0
+  spec:
+    egress:
+    - ports:
+      - port: 443
+        protocol: TCP
+      to:
+      - ipBlock:
+          cidr: 172.16.0.2/32
+    - ports:
+      - port: 5432
+        protocol: TCP
+      - port: 8000
+        protocol: TCP
+      to:
+      - podSelector:
+          matchLabels:
+            cnpg.io/cluster: vleague-postgres
+    ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: cnpg-system
+      ports:
+      - port: 8000
+        protocol: TCP
+      - port: 5432
+        protocol: TCP
+    - from:
+      - podSelector:
+          matchLabels:
+            cnpg.io/cluster: vleague-postgres
+      ports:
+      - port: 5432
+        protocol: TCP
+      - port: 8000
+        protocol: TCP
+    podSelector:
+      matchLabels:
+        cnpg.io/cluster: vleague-postgres
+    policyTypes:
+    - Ingress
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"vleague","cis-control":"4.3.2"},"name":"allow-dns-egress","namespace":"vleague"},"spec":{"egress":[{"ports":[{"port":53,"protocol":"UDP"},{"port":53,"protocol":"TCP"}],"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}},"podSelector":{"matchExpressions":[{"key":"k8s-app","operator":"In","values":["kube-dns","node-local-dns"]}]}}]}],"podSelector":{},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-12-10T09:46:31Z"
+    generation: 2
+    labels:
+      app.kubernetes.io/part-of: vleague
+      cis-control: 4.3.2
+    name: allow-dns-egress
+    namespace: vleague
+    resourceVersion: "1796896207892783017"
+    uid: db4b680b-bed4-4974-81e2-bc44d2b75230
+  spec:
+    egress:
+    - ports:
+      - port: 53
+        protocol: UDP
+      - port: 53
+        protocol: TCP
+      to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: kube-system
+        podSelector:
+          matchExpressions:
+          - key: k8s-app
+            operator: In
+            values:
+            - kube-dns
+            - node-local-dns
+    podSelector: {}
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"vleague","cis-control":"4.3.2"},"name":"allow-postgres-ingress-from-api","namespace":"vleague"},"spec":{"ingress":[{"from":[{"podSelector":{"matchExpressions":[{"key":"app","operator":"In","values":["vleague-api","vleague-migration"]}]}}],"ports":[{"port":5432,"protocol":"TCP"}]}],"podSelector":{"matchLabels":{"cnpg.io/cluster":"vleague-postgres"}},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-12-10T09:46:31Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/part-of: vleague
+      cis-control: 4.3.2
+    name: allow-postgres-ingress-from-api
+    namespace: vleague
+    resourceVersion: "1796895991349743007"
+    uid: e35fab82-5d1c-46f7-936b-b33b442cf79d
+  spec:
+    ingress:
+    - from:
+      - podSelector:
+          matchExpressions:
+          - key: app
+            operator: In
+            values:
+            - vleague-api
+            - vleague-migration
+      ports:
+      - port: 5432
+        protocol: TCP
+    podSelector:
+      matchLabels:
+        cnpg.io/cluster: vleague-postgres
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"vleague","cis-control":"4.3.2"},"name":"allow-traefik-to-apps","namespace":"vleague"},"spec":{"ingress":[{"from":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"traefik"}}}],"ports":[{"port":8080,"protocol":"TCP"}]}],"podSelector":{"matchExpressions":[{"key":"app","operator":"In","values":["vleague-web","vleague-api"]}]},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-12-10T09:46:31Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/part-of: vleague
+      cis-control: 4.3.2
+    name: allow-traefik-to-apps
+    namespace: vleague
+    resourceVersion: "1796895991660639002"
+    uid: f0ec26da-062a-41f6-a771-7dd5fa013021
+  spec:
+    ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: traefik
+      ports:
+      - port: 8080
+        protocol: TCP
+    podSelector:
+      matchExpressions:
+      - key: app
+        operator: In
+        values:
+        - vleague-web
+        - vleague-api
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"vleague","cis-control":"4.3.2"},"name":"default-deny-all","namespace":"vleague"},"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"]}}
+    creationTimestamp: "2026-12-10T09:46:36Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/part-of: vleague
+      cis-control: 4.3.2
+    name: default-deny-all
+    namespace: vleague
+    resourceVersion: "1796895996328511024"
+    uid: 8a4cd014-ae20-452d-91ff-878359e01432
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+    - Egress
+kind: List
+metadata:
+  resourceVersion: ""

@@ -1,0 +1,9 @@
+=== NetworkPolicies Overview ===
+No resources found in vleague namespace.
+
+=== NetworkPolicies YAML ===
+apiVersion: v1
+items: []
+kind: List
+metadata:
+  resourceVersion: ""
