@@ -1,0 +1,925 @@
+{
+  "schema_version": "1.0",
+  "cluster_info": {
+    "project_id": "cis-gke-vleague-lab",
+    "cluster_name": "vleague-gke-standard",
+    "location": "asia-southeast1-a",
+    "namespace": "vleague",
+    "mode": "STANDARD",
+    "benchmark_version": "2.0.0",
+    "timestamp": "2026-12-10T14:22:16.140949+00:00",
+    "tool_version": "0.1.0"
+  },
+  "summary": {
+    "PASS": 2,
+    "FAIL": 0,
+    "REVIEW": 0,
+    "N/A": 0,
+    "ERROR": 10
+  },
+  "findings": [
+    {
+      "cis_id": "4.1.2",
+      "title": "Ensure access to Secrets is minimized and granted only where required",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "grants": [],
+        "identity_review": null,
+        "violations": [],
+        "review_items": [],
+        "collection_errors": [
+          {
+            "operation": "list Deployment",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list StatefulSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list DaemonSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicaSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicationController",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Job",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list CronJob",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Pod",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Role",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ClusterRole",
+            "category": "HTTP 403",
+            "namespace": ""
+          },
+          {
+            "operation": "list RoleBinding",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ClusterRoleBinding",
+            "category": "HTTP 403",
+            "namespace": ""
+          }
+        ]
+      },
+      "reason": "Required audit evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "4.1.4",
+      "title": "Ensure that default service accounts are not actively used",
+      "level": 1,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "default_service_account": {
+          "observed": false,
+          "automount": null,
+          "disable_required": false
+        },
+        "workloads": [],
+        "bindings": [],
+        "violations": [],
+        "review_items": [
+          "No workload was found in the audit namespace."
+        ],
+        "collection_errors": [
+          {
+            "operation": "list Deployment",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list StatefulSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list DaemonSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicaSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicationController",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Job",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list CronJob",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Pod",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ServiceAccount",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list RoleBinding",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ClusterRoleBinding",
+            "category": "HTTP 403",
+            "namespace": ""
+          }
+        ]
+      },
+      "reason": "Required Kubernetes evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "4.1.5",
+      "title": "Ensure service account tokens are mounted only when Pods require Kubernetes API access",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "workloads": [],
+        "violations": [],
+        "review_items": [
+          "No in-scope workload was found."
+        ],
+        "collection_errors": [
+          {
+            "operation": "list Deployment",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list StatefulSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list DaemonSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicaSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicationController",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Job",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list CronJob",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Pod",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ServiceAccount",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          }
+        ]
+      },
+      "reason": "Required audit evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "4.2.1",
+      "title": "Enforce baseline or restricted Pod Security Standards on workload namespaces",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "labels": {},
+        "cis_enforcement": {
+          "status": "ERROR",
+          "observed": null
+        },
+        "lab_dry_run": {
+          "status": "ERROR",
+          "reason": "Namespace labels could not be verified."
+        },
+        "violations": [
+          "Namespace must enforce baseline or restricted."
+        ],
+        "review_items": [],
+        "collection_errors": [
+          {
+            "operation": "read Namespace",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          }
+        ]
+      },
+      "reason": "Required audit evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "4.3.1",
+      "title": "Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "GKE Cluster",
+        "name": "vleague-gke-standard"
+      },
+      "status": "PASS",
+      "evidence": {
+        "cluster": {
+          "datapath": "ADVANCED_DATAPATH",
+          "network_enabled": false,
+          "provider": null,
+          "addon_disabled": true,
+          "workload_pool": "cis-gke-vleague-lab.svc.id.goog"
+        },
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "4.3.2",
+      "title": "Define default deny NetworkPolicies for each workload namespace",
+      "level": 2,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "cis_enforcement": {
+          "status": "PASS",
+          "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+          "cluster": {
+            "datapath": "ADVANCED_DATAPATH",
+            "network_enabled": false,
+            "provider": null,
+            "addon_disabled": true,
+            "workload_pool": "cis-gke-vleague-lab.svc.id.goog"
+          },
+          "violations": [],
+          "review_items": [],
+          "collection_errors": []
+        },
+        "lab_default_deny": {
+          "status": "ERROR",
+          "reason": "Required audit evidence could not be collected.",
+          "coverage": {
+            "Ingress": [],
+            "Egress": []
+          },
+          "policy_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "manifest_revision": null,
+          "traffic_test": null,
+          "violations": [
+            "Missing namespace-wide default deny for Ingress.",
+            "Missing namespace-wide default deny for Egress."
+          ],
+          "review_items": [
+            "Traffic evidence must match the observed policies and manifest revision."
+          ],
+          "collection_errors": [
+            {
+              "operation": "list NetworkPolicy",
+              "category": "HTTP 403",
+              "namespace": "vleague"
+            }
+          ]
+        }
+      },
+      "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "4.4.1",
+      "title": "Prefer using secrets as files over secrets as environment variables",
+      "level": 2,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "containers_checked": 0,
+        "observations": [],
+        "violations": [],
+        "review_items": [
+          "No workload containers were available for inspection."
+        ],
+        "collection_errors": [
+          {
+            "operation": "list Deployment",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list StatefulSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list DaemonSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicaSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicationController",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Job",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list CronJob",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Pod",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          }
+        ]
+      },
+      "reason": "Required audit evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "4.4.2",
+      "title": "Use Secret Manager for external workload secret storage",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "workload_pool": "cis-gke-vleague-lab.svc.id.goog",
+        "store": null,
+        "gcp_service_account": null,
+        "external_secrets": {},
+        "consumers": [
+          {
+            "workload": "vleague/Deployment/vleague-api",
+            "expected_secret": "vleague-api-secrets",
+            "references": {}
+          },
+          {
+            "workload": "vleague/Job/vleague-migration",
+            "expected_secret": "vleague-api-secrets",
+            "references": {}
+          }
+        ],
+        "cnpg_bootstrap_secret": null,
+        "secret_manager_metadata": {},
+        "chain_fingerprint": "db8f471740c6b6a0a338fce8c3136d7487e4498891b3daea14c6814d89999aa3",
+        "signoff": null,
+        "violations": [
+          "The expected SecretStore is missing.",
+          "ExternalSecret vleague-api-secrets-sync is missing.",
+          "ExternalSecret vleague-pg-app-secret-sync is missing.",
+          "vleague/Deployment/vleague-api has no matching ExternalSecret target.",
+          "vleague/Job/vleague-migration has no matching ExternalSecret target."
+        ],
+        "review_items": [
+          "vleague/Deployment/vleague-api has no observed Pod or workload template.",
+          "vleague/Job/vleague-migration has no observed Pod or workload template.",
+          "The CNPG bootstrap Secret reference could not be verified.",
+          "ESO equivalence and least-privilege review await matching sign-off."
+        ],
+        "collection_errors": [
+          {
+            "operation": "list Deployment",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list StatefulSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list DaemonSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicaSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicationController",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Job",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list CronJob",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Pod",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ServiceAccount",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list SecretStore",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ExternalSecret",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list CNPG Cluster",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          }
+        ]
+      },
+      "reason": "Required audit evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "4.6.3",
+      "title": "Require hardened security contexts for all workload Pods and containers",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "workloads": [],
+        "violations": [],
+        "review_items": [
+          "No in-scope workload was found."
+        ],
+        "collection_errors": [
+          {
+            "operation": "list Deployment",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list StatefulSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list DaemonSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicaSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicationController",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Job",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list CronJob",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Pod",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          }
+        ]
+      },
+      "reason": "Required audit evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "4.6.4",
+      "title": "Avoid deploying workloads in the default namespace",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "inspected_namespaces": [
+          "default",
+          "vleague"
+        ],
+        "inventory": [],
+        "secret_inventory": [],
+        "governance": null,
+        "pod_security_labels": {},
+        "violations": [],
+        "review_items": [
+          "No VLeague resource could be identified in the inspected namespaces.",
+          "default: manual Secret inventory confirmation is missing.",
+          "vleague: manual Secret inventory confirmation is missing.",
+          "vleague: namespace governance confirmation is missing."
+        ],
+        "collection_errors": [
+          {
+            "operation": "read Namespace",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory Pod",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory ReplicationController",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory Service",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory ConfigMap",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory PersistentVolumeClaim",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory ServiceAccount",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory ResourceQuota",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory Deployment",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory ReplicaSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory StatefulSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory DaemonSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory Job",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory CronJob",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory Ingress",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory NetworkPolicy",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory RoleBinding",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory IngressRoute",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory Cluster",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "inventory Pod",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory ReplicationController",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory Service",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory ConfigMap",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory PersistentVolumeClaim",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory ServiceAccount",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory ResourceQuota",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory Deployment",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory ReplicaSet",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory StatefulSet",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory DaemonSet",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory Job",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory CronJob",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory Ingress",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory NetworkPolicy",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory RoleBinding",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory IngressRoute",
+            "category": "HTTP 403",
+            "namespace": "default"
+          },
+          {
+            "operation": "inventory Cluster",
+            "category": "HTTP 403",
+            "namespace": "default"
+          }
+        ]
+      },
+      "reason": "Required audit evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "5.1.1",
+      "title": "Enable Artifact Analysis scanning for Artifact Registry container images",
+      "level": 2,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "images": [],
+        "repositories": {},
+        "violations": [],
+        "review_items": [
+          "No image observations for vleague/vleague-api.",
+          "No image observations for vleague/vleague-migration.",
+          "No image observations for vleague/vleague-web.",
+          "No in-scope images were observed."
+        ],
+        "collection_errors": [
+          {
+            "operation": "list Deployment",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list StatefulSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list DaemonSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicaSet",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list ReplicationController",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Job",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list CronJob",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list Pod",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          }
+        ]
+      },
+      "reason": "Required audit evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    },
+    {
+      "cis_id": "5.9.1",
+      "title": "Use CMEK protected StorageClasses for GKE Persistent Disk volumes",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "ERROR",
+      "evidence": {
+        "database": "vleague-postgres",
+        "storage_classes": {},
+        "volumes": [],
+        "violations": [],
+        "review_items": [
+          "No complete CNPG Cluster and PVC inventory was observed.",
+          "No StorageClass was observed for PostgreSQL storage."
+        ],
+        "collection_errors": [
+          {
+            "operation": "list Pod",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list CNPG Cluster",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          },
+          {
+            "operation": "list database PVC",
+            "category": "HTTP 403",
+            "namespace": "vleague"
+          }
+        ]
+      },
+      "reason": "Required audit evidence could not be collected.",
+      "timestamp": "2026-12-10T14:22:16.140949+00:00"
+    }
+  ]
+}

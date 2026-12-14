@@ -1,0 +1,69 @@
+# Shared Local/Remote audit policy for the VLeague GKE Standard lab.
+# Start with an adhoc run. Record a deployment revision and verified approvals
+# when the team confirms an official Before or After measurement.
+schema_version: "1.0"
+
+environment:
+  mode: STANDARD
+  project_id: cis-gke-vleague-lab
+  location: asia-southeast1-a
+  cluster_name: vleague-gke-standard
+  app_namespace: vleague
+
+workloads:
+  application:
+    - kind: Deployment
+      namespace: vleague
+      name: vleague-web
+      requires_k8s_api_token: false
+    - kind: Deployment
+      namespace: vleague
+      name: vleague-api
+      requires_k8s_api_token: false
+      expected_secret: vleague-api-secrets
+    - kind: Job
+      namespace: vleague
+      name: vleague-migration
+      requires_k8s_api_token: false
+      expected_secret: vleague-api-secrets
+  database:
+    cluster_name: vleague-postgres
+    namespace: vleague
+    requires_k8s_api_token: true
+
+controls_context:
+  "4.1.2":
+    # Add specific grants and identity_review after reviewing live RBAC.
+    approved_grants: []
+  "4.1.5":
+    # CNPG needs API access. Its scoped RBAC approval is tracked separately.
+    approved_api_access: []
+  "4.2.1":
+    target_namespace: vleague
+    minimum_enforce_level: baseline
+    require_dry_run_evidence: true
+  "4.4.2":
+    expected_secret_store: vleague/gcpsm-vleague-store
+    expected_external_secrets:
+      - vleague/vleague-api-secrets-sync
+      - vleague/vleague-pg-app-secret-sync
+    expected_gcp_service_account: sa-eso-vleague@cis-gke-vleague-lab.iam.gserviceaccount.com
+  "4.6.3":
+    approved_exceptions: []
+  "5.1.1":
+    expected_repository: asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images
+    in_scope_workloads:
+      - vleague/vleague-web
+      - vleague/vleague-api
+      - vleague/vleague-migration
+    excluded_third_party_image_prefixes:
+      - ghcr.io/cloudnative-pg/postgresql
+      - ghcr.io/cloudnative-pg/cloudnative-pg
+      - docker.io/library/traefik
+      - ghcr.io/external-secrets/external-secrets
+      - gke.gcr.io/
+      - registry.k8s.io/
+  "5.9.1":
+    expected_storage_class: pd-cmek
+    approved_kms_keys:
+      - projects/cis-gke-vleague-lab/locations/asia-southeast1/keyRings/vleague-cmek-ring/cryptoKeys/vleague-pd-cmek

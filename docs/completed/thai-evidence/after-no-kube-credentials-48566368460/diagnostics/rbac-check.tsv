@@ -1,0 +1,9 @@
+check	expected	actual
+list pods -n vleague	yes	Please
+list clusterrolebindings.rbac.authorization.k8s.io	yes	Please
+list externalsecrets.external-secrets.io -n vleague	yes	Please
+list clusters.postgresql.cnpg.io -n vleague	yes	Please
+get secrets -n vleague	no	Please
+list secrets -n vleague	no	Please
+delete pods -n vleague	no	Please
+create deployments.apps -n vleague	no	Please
