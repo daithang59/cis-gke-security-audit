@@ -1,0 +1,2447 @@
+{
+  "schema_version": "1.0",
+  "cluster_info": {
+    "project_id": "cis-gke-vleague-lab",
+    "cluster_name": "vleague-gke-standard",
+    "location": "asia-southeast1-a",
+    "namespace": "vleague",
+    "mode": "STANDARD",
+    "benchmark_version": "2.0.0",
+    "timestamp": "2026-12-09T16:39:09.259818+00:00",
+    "tool_version": "0.1.0"
+  },
+  "summary": {
+    "PASS": 4,
+    "FAIL": 4,
+    "REVIEW": 4,
+    "N/A": 0,
+    "ERROR": 0
+  },
+  "findings": [
+    {
+      "cis_id": "4.1.2",
+      "title": "Ensure access to Secrets is minimized and granted only where required",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "REVIEW",
+      "evidence": {
+        "grants": [
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "cluster-admin",
+              "uid": "d3239c4f-57a9-4d01-9ac9-a9f270faab7a"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "cluster-admin",
+            "subject": {
+              "kind": "Group",
+              "name": "system:masters",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                "*"
+              ],
+              "resources": [
+                "*"
+              ],
+              "verbs": [
+                "*"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "cnpg-cloudnative-pg",
+              "uid": "a74b4bc0-be10-42a4-8d0a-2eda61cafbd5"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "cnpg-cloudnative-pg",
+            "subject": {
+              "kind": "ServiceAccount",
+              "name": "cnpg-cloudnative-pg",
+              "namespace": "cnpg-system"
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "configmaps",
+                "secrets",
+                "services"
+              ],
+              "verbs": [
+                "create",
+                "delete",
+                "get",
+                "list",
+                "patch",
+                "update",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "external-secrets-cert-controller",
+              "uid": "70a1ff07-b275-46f1-bcd3-6d309582765d"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "external-secrets-cert-controller",
+            "subject": {
+              "kind": "ServiceAccount",
+              "name": "external-secrets-cert-controller",
+              "namespace": "external-secrets"
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "get",
+                "list",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "external-secrets-controller",
+              "uid": "46c98310-2ee2-4da9-a1a7-4ce7a8dc8e9e"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "external-secrets-controller",
+            "subject": {
+              "kind": "ServiceAccount",
+              "name": "external-secrets",
+              "namespace": "external-secrets"
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "create",
+                "delete",
+                "get",
+                "list",
+                "patch",
+                "update",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:cloud-controller-manager",
+              "uid": "d2e5de98-cd13-4980-bf56-33bbabc4029a"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:cloud-controller-manager",
+            "subject": {
+              "kind": "User",
+              "name": "system:cloud-controller-manager",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "create",
+                "delete",
+                "get",
+                "update"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:cloud-controller-manager",
+              "uid": "d2e5de98-cd13-4980-bf56-33bbabc4029a"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:cloud-controller-manager",
+            "subject": {
+              "kind": "User",
+              "name": "system:cloud-controller-manager",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                "*"
+              ],
+              "resources": [
+                "*"
+              ],
+              "verbs": [
+                "list",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:controller:generic-garbage-collector",
+              "uid": "7d950edc-3ead-4e5a-aa17-dcfa052caf64"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:controller:generic-garbage-collector",
+            "subject": {
+              "kind": "ServiceAccount",
+              "name": "generic-garbage-collector",
+              "namespace": "kube-system"
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                "*"
+              ],
+              "resources": [
+                "*"
+              ],
+              "verbs": [
+                "delete",
+                "get",
+                "list",
+                "patch",
+                "update",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:controller:namespace-controller",
+              "uid": "854b46a0-5dcb-4edd-9a22-ed2576cd3d81"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:controller:namespace-controller",
+            "subject": {
+              "kind": "ServiceAccount",
+              "name": "namespace-controller",
+              "namespace": "kube-system"
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                "*"
+              ],
+              "resources": [
+                "*"
+              ],
+              "verbs": [
+                "delete",
+                "deletecollection",
+                "get",
+                "list",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:controller:resourcequota-controller",
+              "uid": "61957ea9-c1ba-400c-8eb0-c766dc78fb85"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:controller:resourcequota-controller",
+            "subject": {
+              "kind": "ServiceAccount",
+              "name": "resourcequota-controller",
+              "namespace": "kube-system"
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                "*"
+              ],
+              "resources": [
+                "*"
+              ],
+              "verbs": [
+                "list",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:gcp-controller-manager",
+              "uid": "24dc5690-52ee-470c-9f8a-8125c7d730b0"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:gcp-controller-manager",
+            "subject": {
+              "kind": "User",
+              "name": "system:gcp-controller-manager",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "delete",
+                "get",
+                "list",
+                "patch",
+                "update",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:gke-common-webhooks",
+              "uid": "d28f6b4e-d2eb-4149-999e-4d453d94cdb7"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:gke-common-webhooks",
+            "subject": {
+              "kind": "User",
+              "name": "system:gke-common-webhooks",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                "*"
+              ],
+              "resources": [
+                "*"
+              ],
+              "verbs": [
+                "get",
+                "list",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:gke-common-webhooks",
+              "uid": "d28f6b4e-d2eb-4149-999e-4d453d94cdb7"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:gke-common-webhooks",
+            "subject": {
+              "kind": "User",
+              "name": "system:gke-common-webhooks",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets",
+                "serviceaccounts"
+              ],
+              "verbs": [
+                "get"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:glbc-status",
+              "uid": "684a5dbf-7903-4dc9-b376-1399566aced5"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:glbc-status",
+            "subject": {
+              "kind": "User",
+              "name": "system:controller:glbc",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "get"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:glbc-status",
+              "uid": "684a5dbf-7903-4dc9-b376-1399566aced5"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:glbc-status",
+            "subject": {
+              "kind": "User",
+              "name": "system:l7-lb-controller",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "get"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:glbc-status",
+              "uid": "684a5dbf-7903-4dc9-b376-1399566aced5"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:glbc-status",
+            "subject": {
+              "kind": "User",
+              "name": "system:l7-lb-controller-neg",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "get"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:glbc-status",
+              "uid": "684a5dbf-7903-4dc9-b376-1399566aced5"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:glbc-status",
+            "subject": {
+              "kind": "User",
+              "name": "system:l4-lb-controller",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "get"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:kube-controller-manager",
+              "uid": "79e55a85-ef11-4b28-99cc-3de76a61f766"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:kube-controller-manager",
+            "subject": {
+              "kind": "User",
+              "name": "system:kube-controller-manager",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "configmaps",
+                "namespaces",
+                "secrets",
+                "serviceaccounts"
+              ],
+              "verbs": [
+                "get"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:kube-controller-manager",
+              "uid": "79e55a85-ef11-4b28-99cc-3de76a61f766"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:kube-controller-manager",
+            "subject": {
+              "kind": "User",
+              "name": "system:kube-controller-manager",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                "*"
+              ],
+              "resources": [
+                "*"
+              ],
+              "verbs": [
+                "list",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "system:kubestore-collector",
+              "uid": "c924cda6-d2ec-41e0-a2e9-12e8f78ae7de"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "system:kubestore-collector",
+            "subject": {
+              "kind": "User",
+              "name": "system:kubestore-collector",
+              "namespace": ""
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                "*"
+              ],
+              "resources": [
+                "*"
+              ],
+              "verbs": [
+                "get",
+                "list",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "ClusterRoleBinding",
+              "namespace": "",
+              "name": "traefik-traefik",
+              "uid": "75f5bf36-1927-44a8-b61d-029fce19a72b"
+            },
+            "role_kind": "ClusterRole",
+            "role_name": "traefik-traefik",
+            "subject": {
+              "kind": "ServiceAccount",
+              "name": "traefik",
+              "namespace": "traefik"
+            },
+            "access_namespace": null,
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "get",
+                "list",
+                "watch"
+              ],
+              "resource_names": []
+            },
+            "approval": null
+          },
+          {
+            "binding": {
+              "kind": "RoleBinding",
+              "namespace": "vleague",
+              "name": "vleague-postgres",
+              "uid": "6ec9d190-351b-4d2c-97ff-5f233e03813c"
+            },
+            "role_kind": "Role",
+            "role_name": "vleague-postgres",
+            "subject": {
+              "kind": "ServiceAccount",
+              "name": "vleague-postgres",
+              "namespace": "vleague"
+            },
+            "access_namespace": "vleague",
+            "permission": {
+              "api_groups": [
+                ""
+              ],
+              "resources": [
+                "secrets"
+              ],
+              "verbs": [
+                "get",
+                "watch"
+              ],
+              "resource_names": [
+                "vleague-pg-app-secret",
+                "vleague-postgres-ca",
+                "vleague-postgres-replication",
+                "vleague-postgres-server",
+                "vleague-postgres-superuser"
+              ]
+            },
+            "approval": null
+          }
+        ],
+        "identity_review": null,
+        "violations": [],
+        "review_items": [
+          "ClusterRoleBinding/cluster-admin → system:masters: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/cnpg-cloudnative-pg → cnpg-cloudnative-pg: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/external-secrets-cert-controller → external-secrets-cert-controller: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/external-secrets-controller → external-secrets: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:controller:generic-garbage-collector → generic-garbage-collector: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:controller:namespace-controller → namespace-controller: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:controller:resourcequota-controller → resourcequota-controller: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:gcp-controller-manager → system:gcp-controller-manager: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:glbc-status → system:controller:glbc: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:glbc-status → system:l7-lb-controller: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:glbc-status → system:l7-lb-controller-neg: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:glbc-status → system:l4-lb-controller: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/system:kubestore-collector → system:kubestore-collector: verify the need for this exact Secret read grant.",
+          "ClusterRoleBinding/traefik-traefik → traefik: verify the need for this exact Secret read grant.",
+          "RoleBinding/vleague-postgres → vleague-postgres: verify the need for this exact Secret read grant.",
+          "Confirm membership and need for in-scope groups with Secret access."
+        ],
+        "collection_errors": []
+      },
+      "reason": "Evidence or a reviewer confirmation is still required.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "4.1.4",
+      "title": "Ensure that default service accounts are not actively used",
+      "level": 1,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "FAIL",
+      "evidence": {
+        "default_service_account": {
+          "observed": true,
+          "automount": null,
+          "disable_required": false
+        },
+        "workloads": [
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-api",
+              "uid": "3f3c87d2-da21-4c65-983f-93c76d7965a0"
+            },
+            "declared_service_account": "default",
+            "effective_service_account": "default",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "issues": [
+              "uses_default_service_account",
+              "pod_spec_does_not_disable_token_automount"
+            ],
+            "needs_token_review": false
+          },
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-web",
+              "uid": "4d0ff410-95e4-415a-8f89-354a5faa2a6d"
+            },
+            "declared_service_account": "default",
+            "effective_service_account": "default",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "issues": [
+              "uses_default_service_account",
+              "pod_spec_does_not_disable_token_automount"
+            ],
+            "needs_token_review": false
+          },
+          {
+            "resource": {
+              "kind": "Job",
+              "namespace": "vleague",
+              "name": "vleague-migration",
+              "uid": "fd12ca00-44b3-49a4-8103-04ed247e7403"
+            },
+            "declared_service_account": "default",
+            "effective_service_account": "default",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "issues": [
+              "uses_default_service_account",
+              "pod_spec_does_not_disable_token_automount"
+            ],
+            "needs_token_review": false
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-api-66cfc9494f-qq99c",
+              "uid": "473d0271-c233-4cf2-8f74-5f5feaae7212"
+            },
+            "declared_service_account": "default",
+            "effective_service_account": "default",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "issues": [
+              "uses_default_service_account",
+              "pod_spec_does_not_disable_token_automount"
+            ],
+            "needs_token_review": false
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-postgres-1",
+              "uid": "cea41844-b10a-48d6-9851-b7abe93850f0"
+            },
+            "declared_service_account": "vleague-postgres",
+            "effective_service_account": "vleague-postgres",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": true,
+            "issues": [],
+            "needs_token_review": false
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-web-76fcb8666c-cnxhg",
+              "uid": "32e0da6e-6f9b-4d51-8661-04d1f5b6f01b"
+            },
+            "declared_service_account": "default",
+            "effective_service_account": "default",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "issues": [
+              "uses_default_service_account",
+              "pod_spec_does_not_disable_token_automount"
+            ],
+            "needs_token_review": false
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-api-66cfc9494f",
+              "uid": "5fbe62a3-5e07-48ea-8d7b-6b71a7ca7fc8"
+            },
+            "declared_service_account": "default",
+            "effective_service_account": "default",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "issues": [
+              "uses_default_service_account",
+              "pod_spec_does_not_disable_token_automount"
+            ],
+            "needs_token_review": false
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-web-76fcb8666c",
+              "uid": "784c2235-041e-4690-ba55-5a103b716e03"
+            },
+            "declared_service_account": "default",
+            "effective_service_account": "default",
+            "pod_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "issues": [
+              "uses_default_service_account",
+              "pod_spec_does_not_disable_token_automount"
+            ],
+            "needs_token_review": false
+          }
+        ],
+        "bindings": [],
+        "violations": [
+          "Deployment/vleague-api: uses_default_service_account",
+          "Deployment/vleague-api: pod_spec_does_not_disable_token_automount",
+          "Deployment/vleague-web: uses_default_service_account",
+          "Deployment/vleague-web: pod_spec_does_not_disable_token_automount",
+          "Job/vleague-migration: uses_default_service_account",
+          "Job/vleague-migration: pod_spec_does_not_disable_token_automount",
+          "Pod/vleague-api-66cfc9494f-qq99c: uses_default_service_account",
+          "Pod/vleague-api-66cfc9494f-qq99c: pod_spec_does_not_disable_token_automount",
+          "Pod/vleague-web-76fcb8666c-cnxhg: uses_default_service_account",
+          "Pod/vleague-web-76fcb8666c-cnxhg: pod_spec_does_not_disable_token_automount",
+          "ReplicaSet/vleague-api-66cfc9494f: uses_default_service_account",
+          "ReplicaSet/vleague-api-66cfc9494f: pod_spec_does_not_disable_token_automount",
+          "ReplicaSet/vleague-web-76fcb8666c: uses_default_service_account",
+          "ReplicaSet/vleague-web-76fcb8666c: pod_spec_does_not_disable_token_automount"
+        ],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "One or more workloads or bindings violate the default service account policy.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "4.1.5",
+      "title": "Ensure service account tokens are mounted only when Pods require Kubernetes API access",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "FAIL",
+      "evidence": {
+        "workloads": [
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-api",
+              "uid": "3f3c87d2-da21-4c65-983f-93c76d7965a0"
+            },
+            "service_account": "default",
+            "pod_automount": null,
+            "service_account_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "projected_tokens": [],
+            "unconfirmed_audiences": [],
+            "approval": null
+          },
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-web",
+              "uid": "4d0ff410-95e4-415a-8f89-354a5faa2a6d"
+            },
+            "service_account": "default",
+            "pod_automount": null,
+            "service_account_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "projected_tokens": [],
+            "unconfirmed_audiences": [],
+            "approval": null
+          },
+          {
+            "resource": {
+              "kind": "Job",
+              "namespace": "vleague",
+              "name": "vleague-migration",
+              "uid": "fd12ca00-44b3-49a4-8103-04ed247e7403"
+            },
+            "service_account": "default",
+            "pod_automount": null,
+            "service_account_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "projected_tokens": [],
+            "unconfirmed_audiences": [],
+            "approval": null
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-api-66cfc9494f-qq99c",
+              "uid": "473d0271-c233-4cf2-8f74-5f5feaae7212"
+            },
+            "service_account": "default",
+            "pod_automount": null,
+            "service_account_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "projected_tokens": [
+              {
+                "volume": "kube-api-access-9ssts",
+                "audience": null,
+                "mounted_by": [
+                  "regular/api"
+                ]
+              }
+            ],
+            "unconfirmed_audiences": [],
+            "approval": null
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-postgres-1",
+              "uid": "cea41844-b10a-48d6-9851-b7abe93850f0"
+            },
+            "service_account": "vleague-postgres",
+            "pod_automount": null,
+            "service_account_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": true,
+            "projected_tokens": [
+              {
+                "volume": "kube-api-access-8wwdm",
+                "audience": null,
+                "mounted_by": [
+                  "regular/postgres",
+                  "init/bootstrap-controller"
+                ]
+              }
+            ],
+            "unconfirmed_audiences": [],
+            "approval": null
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-web-76fcb8666c-cnxhg",
+              "uid": "32e0da6e-6f9b-4d51-8661-04d1f5b6f01b"
+            },
+            "service_account": "default",
+            "pod_automount": null,
+            "service_account_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "projected_tokens": [
+              {
+                "volume": "kube-api-access-znkpq",
+                "audience": null,
+                "mounted_by": [
+                  "regular/web"
+                ]
+              }
+            ],
+            "unconfirmed_audiences": [],
+            "approval": null
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-api-66cfc9494f",
+              "uid": "5fbe62a3-5e07-48ea-8d7b-6b71a7ca7fc8"
+            },
+            "service_account": "default",
+            "pod_automount": null,
+            "service_account_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "projected_tokens": [],
+            "unconfirmed_audiences": [],
+            "approval": null
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-web-76fcb8666c",
+              "uid": "784c2235-041e-4690-ba55-5a103b716e03"
+            },
+            "service_account": "default",
+            "pod_automount": null,
+            "service_account_automount": null,
+            "effective_automount": true,
+            "requires_k8s_api_token": false,
+            "projected_tokens": [],
+            "unconfirmed_audiences": [],
+            "approval": null
+          }
+        ],
+        "violations": [
+          "Deployment/vleague-api: Kubernetes API token configured without a documented need.",
+          "Deployment/vleague-web: Kubernetes API token configured without a documented need.",
+          "Job/vleague-migration: Kubernetes API token configured without a documented need.",
+          "Pod/vleague-api-66cfc9494f-qq99c: Kubernetes API token configured without a documented need.",
+          "Pod/vleague-web-76fcb8666c-cnxhg: Kubernetes API token configured without a documented need.",
+          "ReplicaSet/vleague-api-66cfc9494f: Kubernetes API token configured without a documented need.",
+          "ReplicaSet/vleague-web-76fcb8666c: Kubernetes API token configured without a documented need."
+        ],
+        "review_items": [
+          "Pod/vleague-postgres-1: confirm dedicated account and least privilege RBAC."
+        ],
+        "collection_errors": []
+      },
+      "reason": "One or more in-scope resources violate the check.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "4.2.1",
+      "title": "Enforce baseline or restricted Pod Security Standards on workload namespaces",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "FAIL",
+      "evidence": {
+        "labels": {},
+        "cis_enforcement": {
+          "status": "FAIL",
+          "observed": null
+        },
+        "lab_dry_run": {
+          "status": "FAIL",
+          "reason": "Namespace enforcement is below the lab requirement."
+        },
+        "violations": [
+          "Namespace must enforce baseline or restricted."
+        ],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "One or more in-scope resources violate the check.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "4.3.1",
+      "title": "Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico",
+      "level": 1,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "GKE Cluster",
+        "name": "vleague-gke-standard"
+      },
+      "status": "PASS",
+      "evidence": {
+        "cluster": {
+          "datapath": "ADVANCED_DATAPATH",
+          "network_enabled": false,
+          "provider": null,
+          "addon_disabled": true,
+          "workload_pool": "cis-gke-vleague-lab.svc.id.goog"
+        },
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "4.3.2",
+      "title": "Define default deny NetworkPolicies for each workload namespace",
+      "level": 2,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "cis_enforcement": {
+          "status": "PASS",
+          "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+          "cluster": {
+            "datapath": "ADVANCED_DATAPATH",
+            "network_enabled": false,
+            "provider": null,
+            "addon_disabled": true,
+            "workload_pool": "cis-gke-vleague-lab.svc.id.goog"
+          },
+          "violations": [],
+          "review_items": [],
+          "collection_errors": []
+        },
+        "lab_default_deny": {
+          "status": "FAIL",
+          "reason": "One or more in-scope resources violate the check.",
+          "coverage": {
+            "Ingress": [],
+            "Egress": []
+          },
+          "policy_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "manifest_revision": null,
+          "traffic_test": null,
+          "violations": [
+            "Missing namespace-wide default deny for Ingress.",
+            "Missing namespace-wide default deny for Egress."
+          ],
+          "review_items": [
+            "Traffic evidence must match the observed policies and manifest revision."
+          ],
+          "collection_errors": []
+        }
+      },
+      "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "4.4.1",
+      "title": "Prefer using secrets as files over secrets as environment variables",
+      "level": 2,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "FAIL",
+      "evidence": {
+        "containers_checked": 9,
+        "observations": [
+          {
+            "kind": "Deployment",
+            "name": "vleague-api",
+            "container": "api",
+            "category": "regular",
+            "secret_env": [
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "DATABASE_URL",
+                "secret": "vleague-api-secrets"
+              },
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "JWT_ACCESS_SECRET",
+                "secret": "vleague-api-secrets"
+              },
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "JWT_REFRESH_SECRET",
+                "secret": "vleague-api-secrets"
+              }
+            ],
+            "mounted_secrets": [],
+            "lab_sensitive_literals": []
+          },
+          {
+            "kind": "ReplicaSet",
+            "name": "vleague-api-66cfc9494f",
+            "container": "api",
+            "category": "regular",
+            "secret_env": [
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "DATABASE_URL",
+                "secret": "vleague-api-secrets"
+              },
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "JWT_ACCESS_SECRET",
+                "secret": "vleague-api-secrets"
+              },
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "JWT_REFRESH_SECRET",
+                "secret": "vleague-api-secrets"
+              }
+            ],
+            "mounted_secrets": [],
+            "lab_sensitive_literals": []
+          },
+          {
+            "kind": "Job",
+            "name": "vleague-migration",
+            "container": "prisma-migrate",
+            "category": "regular",
+            "secret_env": [
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "DATABASE_URL",
+                "secret": "vleague-api-secrets"
+              }
+            ],
+            "mounted_secrets": [],
+            "lab_sensitive_literals": []
+          },
+          {
+            "kind": "Pod",
+            "name": "vleague-api-66cfc9494f-qq99c",
+            "container": "api",
+            "category": "regular",
+            "secret_env": [
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "DATABASE_URL",
+                "secret": "vleague-api-secrets"
+              },
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "JWT_ACCESS_SECRET",
+                "secret": "vleague-api-secrets"
+              },
+              {
+                "type": "secretKeyRef",
+                "variable_or_prefix": "JWT_REFRESH_SECRET",
+                "secret": "vleague-api-secrets"
+              }
+            ],
+            "mounted_secrets": [],
+            "lab_sensitive_literals": []
+          }
+        ],
+        "violations": [
+          "Deployment/vleague-api/api",
+          "ReplicaSet/vleague-api-66cfc9494f/api",
+          "Job/vleague-migration/prisma-migrate",
+          "Pod/vleague-api-66cfc9494f-qq99c/api"
+        ],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "One or more in-scope resources violate the check.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "4.4.2",
+      "title": "Use Secret Manager for external workload secret storage",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "REVIEW",
+      "evidence": {
+        "workload_pool": "cis-gke-vleague-lab.svc.id.goog",
+        "store": {
+          "project": "cis-gke-vleague-lab",
+          "service_account": "vleague-eso-sa",
+          "cluster": "vleague-gke-standard",
+          "location": "asia-southeast1-a",
+          "cluster_project": null,
+          "static_auth": false,
+          "ready": "True"
+        },
+        "gcp_service_account": "sa-eso-vleague@cis-gke-vleague-lab.iam.gserviceaccount.com",
+        "external_secrets": {
+          "vleague-api-secrets-sync": {
+            "store": "gcpsm-vleague-store",
+            "store_kind": "SecretStore",
+            "target": "vleague-api-secrets",
+            "remote_keys": [
+              "vleague-database-url",
+              "vleague-jwt-access-secret",
+              "vleague-jwt-refresh-secret"
+            ],
+            "other_sources": false,
+            "ready": "True",
+            "refresh_time": "2026-12-09T16:09:28Z",
+            "generation": 1
+          },
+          "vleague-pg-app-secret-sync": {
+            "store": "gcpsm-vleague-store",
+            "store_kind": "SecretStore",
+            "target": "vleague-pg-app-secret",
+            "remote_keys": [
+              "vleague-postgres-password"
+            ],
+            "other_sources": false,
+            "ready": "True",
+            "refresh_time": "2026-12-09T16:09:27Z",
+            "generation": 1
+          }
+        },
+        "consumers": [
+          {
+            "workload": "vleague/Deployment/vleague-api",
+            "expected_secret": "vleague-api-secrets",
+            "references": {
+              "Deployment/vleague-api": [
+                "vleague-api-secrets"
+              ],
+              "ReplicaSet/vleague-api-66cfc9494f": [
+                "vleague-api-secrets"
+              ],
+              "Pod/vleague-api-66cfc9494f-qq99c": [
+                "vleague-api-secrets"
+              ]
+            }
+          },
+          {
+            "workload": "vleague/Job/vleague-migration",
+            "expected_secret": "vleague-api-secrets",
+            "references": {
+              "Job/vleague-migration": [
+                "vleague-api-secrets"
+              ]
+            }
+          }
+        ],
+        "cnpg_bootstrap_secret": "vleague-pg-app-secret",
+        "secret_manager_metadata": {
+          "vleague-database-url": {
+            "name": "projects/263107396048/secrets/vleague-database-url"
+          },
+          "vleague-jwt-access-secret": {
+            "name": "projects/263107396048/secrets/vleague-jwt-access-secret"
+          },
+          "vleague-jwt-refresh-secret": {
+            "name": "projects/263107396048/secrets/vleague-jwt-refresh-secret"
+          },
+          "vleague-postgres-password": {
+            "name": "projects/263107396048/secrets/vleague-postgres-password"
+          }
+        },
+        "chain_fingerprint": "0f75f3510dfaafe17112cf6edeee3647980887c0255476b98b27b39fe975f2d7",
+        "signoff": null,
+        "violations": [],
+        "review_items": [
+          "ESO equivalence and least-privilege review await matching sign-off."
+        ],
+        "collection_errors": []
+      },
+      "reason": "Evidence or a reviewer confirmation is still required.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "4.6.3",
+      "title": "Require hardened security contexts for all workload Pods and containers",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "REVIEW",
+      "evidence": {
+        "workloads": [
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-api",
+              "uid": "3f3c87d2-da21-4c65-983f-93c76d7965a0"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "api",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": null,
+                      "runAsUser": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"runAsNonRoot\":null,\"runAsUser\":null}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": []
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"add\":[],\"drop\":[]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": null,
+                      "localhostProfile": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":null}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-web",
+              "uid": "4d0ff410-95e4-415a-8f89-354a5faa2a6d"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "web",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": null,
+                      "runAsUser": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"runAsNonRoot\":null,\"runAsUser\":null}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": []
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"add\":[],\"drop\":[]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": null,
+                      "localhostProfile": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":null}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "resource": {
+              "kind": "Job",
+              "namespace": "vleague",
+              "name": "vleague-migration",
+              "uid": "fd12ca00-44b3-49a4-8103-04ed247e7403"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "prisma-migrate",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": null,
+                      "runAsUser": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"runAsNonRoot\":null,\"runAsUser\":null}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": []
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"add\":[],\"drop\":[]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": null,
+                      "localhostProfile": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":null}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-api-66cfc9494f-qq99c",
+              "uid": "473d0271-c233-4cf2-8f74-5f5feaae7212"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "api",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": null,
+                      "runAsUser": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"runAsNonRoot\":null,\"runAsUser\":null}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": []
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"add\":[],\"drop\":[]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": null,
+                      "localhostProfile": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":null}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-postgres-1",
+              "uid": "cea41844-b10a-48d6-9851-b7abe93850f0"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "postgres",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": true,
+                      "runAsUser": 26
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"runAsNonRoot\":true,\"runAsUser\":26}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": false,
+                    "status": "PASS",
+                    "approval_value": "false",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": false,
+                    "status": "PASS",
+                    "approval_value": "false",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": [
+                        "ALL"
+                      ]
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"add\":[],\"drop\":[\"ALL\"]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": "RuntimeDefault",
+                      "localhostProfile": null
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":\"RuntimeDefault\"}",
+                    "approval": null
+                  }
+                }
+              },
+              {
+                "category": "init",
+                "name": "bootstrap-controller",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": true,
+                      "runAsUser": 26
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"runAsNonRoot\":true,\"runAsUser\":26}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": false,
+                    "status": "PASS",
+                    "approval_value": "false",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": false,
+                    "status": "PASS",
+                    "approval_value": "false",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": [
+                        "ALL"
+                      ]
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"add\":[],\"drop\":[\"ALL\"]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": "RuntimeDefault",
+                      "localhostProfile": null
+                    },
+                    "status": "PASS",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":\"RuntimeDefault\"}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-web-76fcb8666c-cnxhg",
+              "uid": "32e0da6e-6f9b-4d51-8661-04d1f5b6f01b"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "web",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": null,
+                      "runAsUser": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"runAsNonRoot\":null,\"runAsUser\":null}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": []
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"add\":[],\"drop\":[]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": null,
+                      "localhostProfile": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":null}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-api-66cfc9494f",
+              "uid": "5fbe62a3-5e07-48ea-8d7b-6b71a7ca7fc8"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "api",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": null,
+                      "runAsUser": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"runAsNonRoot\":null,\"runAsUser\":null}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": []
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"add\":[],\"drop\":[]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": null,
+                      "localhostProfile": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":null}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-web-76fcb8666c",
+              "uid": "784c2235-041e-4690-ba55-5a103b716e03"
+            },
+            "containers": [
+              {
+                "category": "regular",
+                "name": "web",
+                "checks": {
+                  "run_as_non_root": {
+                    "value": {
+                      "runAsNonRoot": null,
+                      "runAsUser": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"runAsNonRoot\":null,\"runAsUser\":null}",
+                    "approval": null
+                  },
+                  "privileged": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "allow_privilege_escalation": {
+                    "value": null,
+                    "status": "REVIEW",
+                    "approval_value": "null",
+                    "approval": null
+                  },
+                  "capabilities": {
+                    "value": {
+                      "add": [],
+                      "drop": []
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"add\":[],\"drop\":[]}",
+                    "approval": null
+                  },
+                  "seccomp": {
+                    "value": {
+                      "type": null,
+                      "localhostProfile": null
+                    },
+                    "status": "REVIEW",
+                    "approval_value": "{\"localhostProfile\":null,\"type\":null}",
+                    "approval": null
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "violations": [],
+        "review_items": [
+          "Deployment/vleague-api/regular/api: confirm or harden run_as_non_root.",
+          "Deployment/vleague-api/regular/api: confirm or harden privileged.",
+          "Deployment/vleague-api/regular/api: confirm or harden allow_privilege_escalation.",
+          "Deployment/vleague-api/regular/api: confirm or harden capabilities.",
+          "Deployment/vleague-api/regular/api: confirm or harden seccomp.",
+          "Deployment/vleague-web/regular/web: confirm or harden run_as_non_root.",
+          "Deployment/vleague-web/regular/web: confirm or harden privileged.",
+          "Deployment/vleague-web/regular/web: confirm or harden allow_privilege_escalation.",
+          "Deployment/vleague-web/regular/web: confirm or harden capabilities.",
+          "Deployment/vleague-web/regular/web: confirm or harden seccomp.",
+          "Job/vleague-migration/regular/prisma-migrate: confirm or harden run_as_non_root.",
+          "Job/vleague-migration/regular/prisma-migrate: confirm or harden privileged.",
+          "Job/vleague-migration/regular/prisma-migrate: confirm or harden allow_privilege_escalation.",
+          "Job/vleague-migration/regular/prisma-migrate: confirm or harden capabilities.",
+          "Job/vleague-migration/regular/prisma-migrate: confirm or harden seccomp.",
+          "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden run_as_non_root.",
+          "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden privileged.",
+          "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden allow_privilege_escalation.",
+          "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden capabilities.",
+          "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden seccomp.",
+          "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden run_as_non_root.",
+          "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden privileged.",
+          "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden allow_privilege_escalation.",
+          "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden capabilities.",
+          "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden seccomp.",
+          "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden run_as_non_root.",
+          "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden privileged.",
+          "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden allow_privilege_escalation.",
+          "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden capabilities.",
+          "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden seccomp.",
+          "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden run_as_non_root.",
+          "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden privileged.",
+          "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden allow_privilege_escalation.",
+          "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden capabilities.",
+          "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden seccomp."
+        ],
+        "collection_errors": []
+      },
+      "reason": "Evidence or a reviewer confirmation is still required.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "4.6.4",
+      "title": "Avoid deploying workloads in the default namespace",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "REVIEW",
+      "evidence": {
+        "inspected_namespaces": [
+          "default",
+          "vleague"
+        ],
+        "inventory": [
+          {
+            "resource": {
+              "kind": "RoleBinding",
+              "namespace": "default",
+              "name": "cis-auditor-inventory-read",
+              "uid": "671862a6-8f7c-4ef9-bc01-1204ebca80f0"
+            },
+            "ownership": "unconfirmed"
+          },
+          {
+            "resource": {
+              "kind": "Cluster",
+              "namespace": "vleague",
+              "name": "vleague-postgres",
+              "uid": "341df3f8-d636-4ded-b954-0a405b44d5f7"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "ConfigMap",
+              "namespace": "vleague",
+              "name": "cnpg-default-monitoring",
+              "uid": "0f629803-6370-4dee-a02c-435303f74d1a"
+            },
+            "ownership": "target namespace"
+          },
+          {
+            "resource": {
+              "kind": "ConfigMap",
+              "namespace": "vleague",
+              "name": "kube-root-ca.crt",
+              "uid": "b931776d-804f-48a9-bfb8-8ad9646b1bff"
+            },
+            "ownership": "target namespace"
+          },
+          {
+            "resource": {
+              "kind": "ConfigMap",
+              "namespace": "vleague",
+              "name": "vleague-api-config",
+              "uid": "f1bc3cd1-f31c-4c3b-8fd7-7491a869ab43"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-api",
+              "uid": "3f3c87d2-da21-4c65-983f-93c76d7965a0"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Deployment",
+              "namespace": "vleague",
+              "name": "vleague-web",
+              "uid": "4d0ff410-95e4-415a-8f89-354a5faa2a6d"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "IngressRoute",
+              "namespace": "vleague",
+              "name": "vleague-ingress",
+              "uid": "538aa6af-8f8a-47d5-a18c-17c6e4279537"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Job",
+              "namespace": "vleague",
+              "name": "vleague-migration",
+              "uid": "fd12ca00-44b3-49a4-8103-04ed247e7403"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "PersistentVolumeClaim",
+              "namespace": "vleague",
+              "name": "vleague-postgres-1",
+              "uid": "d3703321-c8d8-4281-bcf9-0f35003b45ff"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-api-66cfc9494f-qq99c",
+              "uid": "473d0271-c233-4cf2-8f74-5f5feaae7212"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-migration-8d2sz",
+              "uid": "aab8aa4b-1112-49e1-98f8-b82e903d5060"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-postgres-1",
+              "uid": "cea41844-b10a-48d6-9851-b7abe93850f0"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Pod",
+              "namespace": "vleague",
+              "name": "vleague-web-76fcb8666c-cnxhg",
+              "uid": "32e0da6e-6f9b-4d51-8661-04d1f5b6f01b"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-api-66cfc9494f",
+              "uid": "5fbe62a3-5e07-48ea-8d7b-6b71a7ca7fc8"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-api-75bcb69c9f",
+              "uid": "8148af6c-b6dc-430b-aebb-559f3c176ad4"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-web-5bd74454b",
+              "uid": "474eeed4-3fc2-4eba-8c56-6f40cf40ebab"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "ReplicaSet",
+              "namespace": "vleague",
+              "name": "vleague-web-76fcb8666c",
+              "uid": "784c2235-041e-4690-ba55-5a103b716e03"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "RoleBinding",
+              "namespace": "vleague",
+              "name": "cis-auditor-inventory-read",
+              "uid": "ef1d8847-5418-4aed-8fb0-c9b53fe2c159"
+            },
+            "ownership": "target namespace"
+          },
+          {
+            "resource": {
+              "kind": "RoleBinding",
+              "namespace": "vleague",
+              "name": "cis-auditor-target-read",
+              "uid": "481b7531-53b0-4b5c-96fa-4b374ee0a54a"
+            },
+            "ownership": "target namespace"
+          },
+          {
+            "resource": {
+              "kind": "RoleBinding",
+              "namespace": "vleague",
+              "name": "vleague-postgres",
+              "uid": "6ec9d190-351b-4d2c-97ff-5f233e03813c"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Service",
+              "namespace": "vleague",
+              "name": "vleague-api-svc",
+              "uid": "2cea52c2-20e3-4e50-8f21-fea12b0c2e4b"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Service",
+              "namespace": "vleague",
+              "name": "vleague-postgres-r",
+              "uid": "0c24a408-78dc-4b67-96a5-6a4c8d082840"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Service",
+              "namespace": "vleague",
+              "name": "vleague-postgres-ro",
+              "uid": "f107e6dc-77ea-4459-a21c-940dda0134bd"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Service",
+              "namespace": "vleague",
+              "name": "vleague-postgres-rw",
+              "uid": "1f91a656-4739-43dd-a84a-7d6f9ad4a9ea"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "Service",
+              "namespace": "vleague",
+              "name": "vleague-web-svc",
+              "uid": "fd7abfc1-5009-4b3a-9594-45c56aaa55cf"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "ServiceAccount",
+              "namespace": "vleague",
+              "name": "default",
+              "uid": "cd43df07-e747-4f8e-ac3c-6f55d9051a1f"
+            },
+            "ownership": "target namespace"
+          },
+          {
+            "resource": {
+              "kind": "ServiceAccount",
+              "namespace": "vleague",
+              "name": "vleague-eso-sa",
+              "uid": "ed0060b6-d8d7-4bc6-8158-cafb0a268fc9"
+            },
+            "ownership": "VLeague"
+          },
+          {
+            "resource": {
+              "kind": "ServiceAccount",
+              "namespace": "vleague",
+              "name": "vleague-postgres",
+              "uid": "35aff00e-82d0-42c5-a019-ce5cd81ec5d6"
+            },
+            "ownership": "VLeague"
+          }
+        ],
+        "secret_inventory": [],
+        "governance": null,
+        "pod_security_labels": {},
+        "violations": [],
+        "review_items": [
+          "default/RoleBinding/cis-auditor-inventory-read: confirm workload ownership.",
+          "default: manual Secret inventory confirmation is missing.",
+          "vleague: manual Secret inventory confirmation is missing.",
+          "vleague: namespace governance confirmation is missing."
+        ],
+        "collection_errors": []
+      },
+      "reason": "Evidence or a reviewer confirmation is still required.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "5.1.1",
+      "title": "Enable Artifact Analysis scanning for Artifact Registry container images",
+      "level": 2,
+      "assessment_type": "Automated",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "images": [
+          {
+            "workload": "vleague/vleague-api",
+            "kind": "Deployment",
+            "resource": "vleague-api",
+            "container": "api",
+            "category": "regular",
+            "image": "asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/api@sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "repository": "projects/cis-gke-vleague-lab/locations/asia-southeast1/repositories/vleague-images",
+            "excluded": false,
+            "artifact": "api@sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "running": false,
+            "digest_pinned": true,
+            "digest_verified": true
+          },
+          {
+            "workload": "vleague/vleague-web",
+            "kind": "Deployment",
+            "resource": "vleague-web",
+            "container": "web",
+            "category": "regular",
+            "image": "asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/web@sha256:b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "repository": "projects/cis-gke-vleague-lab/locations/asia-southeast1/repositories/vleague-images",
+            "excluded": false,
+            "artifact": "web@sha256:b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "running": false,
+            "digest_pinned": true,
+            "digest_verified": true
+          },
+          {
+            "workload": "vleague/vleague-api",
+            "kind": "ReplicaSet",
+            "resource": "vleague-api-66cfc9494f",
+            "container": "api",
+            "category": "regular",
+            "image": "asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/api@sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "repository": "projects/cis-gke-vleague-lab/locations/asia-southeast1/repositories/vleague-images",
+            "excluded": false,
+            "artifact": "api@sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "running": false,
+            "digest_pinned": true,
+            "digest_verified": true
+          },
+          {
+            "workload": "vleague/vleague-web",
+            "kind": "ReplicaSet",
+            "resource": "vleague-web-76fcb8666c",
+            "container": "web",
+            "category": "regular",
+            "image": "asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/web@sha256:b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "repository": "projects/cis-gke-vleague-lab/locations/asia-southeast1/repositories/vleague-images",
+            "excluded": false,
+            "artifact": "web@sha256:b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "running": false,
+            "digest_pinned": true,
+            "digest_verified": true
+          },
+          {
+            "workload": "vleague/vleague-migration",
+            "kind": "Job",
+            "resource": "vleague-migration",
+            "container": "prisma-migrate",
+            "category": "regular",
+            "image": "asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/api@sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "repository": "projects/cis-gke-vleague-lab/locations/asia-southeast1/repositories/vleague-images",
+            "excluded": false,
+            "artifact": "api@sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "running": false,
+            "digest_pinned": true,
+            "digest_verified": true
+          },
+          {
+            "workload": "vleague/vleague-api",
+            "kind": "Pod",
+            "resource": "vleague-api-66cfc9494f-qq99c",
+            "container": "api",
+            "category": "regular",
+            "image": "asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/api@sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "repository": "projects/cis-gke-vleague-lab/locations/asia-southeast1/repositories/vleague-images",
+            "excluded": false,
+            "artifact": "api@sha256:3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "running": true,
+            "digest_pinned": true,
+            "digest_verified": true
+          },
+          {
+            "workload": "vleague/vleague-postgres",
+            "kind": "Pod",
+            "resource": "vleague-postgres-1",
+            "container": "postgres",
+            "category": "regular",
+            "image": "ghcr.io/cloudnative-pg/postgresql:16.4",
+            "repository": null,
+            "excluded": true,
+            "artifact": null,
+            "running": true,
+            "digest_pinned": false
+          },
+          {
+            "workload": "vleague/vleague-postgres",
+            "kind": "Pod",
+            "resource": "vleague-postgres-1",
+            "container": "bootstrap-controller",
+            "category": "init",
+            "image": "ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2",
+            "repository": null,
+            "excluded": true,
+            "artifact": null,
+            "running": true,
+            "digest_pinned": false
+          },
+          {
+            "workload": "vleague/vleague-web",
+            "kind": "Pod",
+            "resource": "vleague-web-76fcb8666c-cnxhg",
+            "container": "web",
+            "category": "regular",
+            "image": "asia-southeast1-docker.pkg.dev/cis-gke-vleague-lab/vleague-images/web@sha256:b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "repository": "projects/cis-gke-vleague-lab/locations/asia-southeast1/repositories/vleague-images",
+            "excluded": false,
+            "artifact": "web@sha256:b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "running": true,
+            "digest_pinned": true,
+            "digest_verified": true
+          }
+        ],
+        "repositories": {
+          "projects/cis-gke-vleague-lab/locations/asia-southeast1/repositories/vleague-images": {
+            "services": {
+              "artifactregistry.googleapis.com": "ENABLED",
+              "containerscanning.googleapis.com": "ENABLED"
+            },
+            "repository": {
+              "format": "DOCKER",
+              "scanning": "SCANNING_ACTIVE"
+            }
+          }
+        },
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "The Artifact Registry repositories used by in-scope images have active scanning.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    },
+    {
+      "cis_id": "5.9.1",
+      "title": "Use CMEK protected StorageClasses for GKE Persistent Disk volumes",
+      "level": 2,
+      "assessment_type": "Manual",
+      "resource": {
+        "kind": "Namespace",
+        "name": "vleague"
+      },
+      "status": "PASS",
+      "evidence": {
+        "database": "vleague-postgres",
+        "storage_classes": {
+          "pd-cmek": {
+            "driver": "pd.csi.storage.gke.io",
+            "key": "projects/cis-gke-vleague-lab/locations/asia-southeast1/keyRings/vleague-cmek-ring/cryptoKeys/vleague-pd-cmek"
+          }
+        },
+        "volumes": [
+          {
+            "pvc": "vleague-postgres-1",
+            "pvc_class": "pd-cmek",
+            "phase": "Bound",
+            "pv": "pvc-d3703321-c8d8-4281-bcf9-0f35003b45ff",
+            "class": "pd-cmek",
+            "driver": "pd.csi.storage.gke.io",
+            "handle": "projects/cis-gke-vleague-lab/zones/asia-southeast1-a/disks/pvc-d3703321-c8d8-4281-bcf9-0f35003b45ff",
+            "claim_name": "vleague-postgres-1",
+            "claim_namespace": "vleague",
+            "claim_uid": "d3703321-c8d8-4281-bcf9-0f35003b45ff",
+            "disk_key": "projects/cis-gke-vleague-lab/locations/asia-southeast1/keyRings/vleague-cmek-ring/cryptoKeys/vleague-pd-cmek/cryptoKeyVersions/1"
+          }
+        ],
+        "violations": [],
+        "review_items": [],
+        "collection_errors": []
+      },
+      "reason": "All observed PostgreSQL Persistent Disks use the approved StorageClass and CMEK.",
+      "timestamp": "2026-12-09T16:39:09.259818+00:00"
+    }
+  ]
+}

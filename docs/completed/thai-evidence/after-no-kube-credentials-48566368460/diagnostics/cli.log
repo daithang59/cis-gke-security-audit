@@ -1,0 +1,68 @@
+CIS 4.1.2: ERROR
+CIS 4.1.4: ERROR
+CIS 4.1.5: ERROR
+CIS 4.2.1: ERROR
+CIS 4.3.1: PASS
+CIS 4.3.2: PASS
+CIS 4.4.1: ERROR
+CIS 4.4.2: ERROR
+CIS 4.6.3: ERROR
+CIS 4.6.4: ERROR
+CIS 5.1.1: ERROR
+CIS 5.9.1: ERROR
+Reports saved to out/report.
+list Deployment (vleague): HTTP 403
+list StatefulSet (vleague): HTTP 403
+list DaemonSet (vleague): HTTP 403
+list ReplicaSet (vleague): HTTP 403
+list ReplicationController (vleague): HTTP 403
+list Job (vleague): HTTP 403
+list CronJob (vleague): HTTP 403
+list Pod (vleague): HTTP 403
+list ServiceAccount (vleague): HTTP 403
+read Namespace (vleague): HTTP 403
+list Role (vleague): HTTP 403
+list ClusterRole: HTTP 403
+list RoleBinding (vleague): HTTP 403
+list ClusterRoleBinding: HTTP 403
+inventory Pod (vleague): HTTP 403
+inventory ReplicationController (vleague): HTTP 403
+inventory Service (vleague): HTTP 403
+inventory ConfigMap (vleague): HTTP 403
+inventory PersistentVolumeClaim (vleague): HTTP 403
+inventory ServiceAccount (vleague): HTTP 403
+inventory ResourceQuota (vleague): HTTP 403
+inventory Deployment (vleague): HTTP 403
+inventory ReplicaSet (vleague): HTTP 403
+inventory StatefulSet (vleague): HTTP 403
+inventory DaemonSet (vleague): HTTP 403
+inventory Job (vleague): HTTP 403
+inventory CronJob (vleague): HTTP 403
+inventory Ingress (vleague): HTTP 403
+inventory NetworkPolicy (vleague): HTTP 403
+inventory RoleBinding (vleague): HTTP 403
+inventory IngressRoute (vleague): HTTP 403
+inventory Cluster (vleague): HTTP 403
+inventory Pod (default): HTTP 403
+inventory ReplicationController (default): HTTP 403
+inventory Service (default): HTTP 403
+inventory ConfigMap (default): HTTP 403
+inventory PersistentVolumeClaim (default): HTTP 403
+inventory ServiceAccount (default): HTTP 403
+inventory ResourceQuota (default): HTTP 403
+inventory Deployment (default): HTTP 403
+inventory ReplicaSet (default): HTTP 403
+inventory StatefulSet (default): HTTP 403
+inventory DaemonSet (default): HTTP 403
+inventory Job (default): HTTP 403
+inventory CronJob (default): HTTP 403
+inventory Ingress (default): HTTP 403
+inventory NetworkPolicy (default): HTTP 403
+inventory RoleBinding (default): HTTP 403
+inventory IngressRoute (default): HTTP 403
+inventory Cluster (default): HTTP 403
+list NetworkPolicy (vleague): HTTP 403
+list SecretStore (vleague): HTTP 403
+list ExternalSecret (vleague): HTTP 403
+list CNPG Cluster (vleague): HTTP 403
+list database PVC (vleague): HTTP 403

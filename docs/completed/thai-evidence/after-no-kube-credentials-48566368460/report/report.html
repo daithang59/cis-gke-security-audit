@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIS GKE Audit</title>
+<style>
+:root { color-scheme:light; font:15px/1.5 system-ui,sans-serif; color:#171717; background:#fafafa }
+* { box-sizing:border-box }
+body { margin:0 }
+main { max-width:72rem; margin:auto; padding:3rem 1.5rem }
+h1 { font-size:2rem; line-height:1.15; margin:0 }
+h2 { font-size:1.2rem; margin:0 0 1rem }
+p { margin:.6rem 0; color:#525252 }
+.metadata { overflow-wrap:anywhere }
+.summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.75rem; margin:1.5rem 0 }
+.summary div, section { border:1px solid #dedede; background:#fff; border-radius:.65rem; padding:1rem }
+.summary strong { display:block; font-size:1.5rem }
+table { border-collapse:collapse; table-layout:fixed; width:100%; text-align:left }
+.cis-id-column { width:4.75rem }
+.status-column { width:6.25rem }
+th, td { padding:.75rem .5rem; border-bottom:1px solid #eaeaea; vertical-align:top }
+th { color:#525252; font-weight:600 }
+th:first-child, td:first-child { white-space:nowrap }
+td:nth-child(2) { overflow-wrap:anywhere }
+.scroll { overflow-x:auto }
+.badge { display:inline-block; font-weight:650; font-size:.8rem; padding:.1rem .5rem; border-radius:1rem; background:#eee }
+.PASS { color:#13613b; background:#e8f7ee }
+.FAIL, .ERROR { color:#941d24; background:#feecec }
+.REVIEW { color:#7e4b08; background:#fff4dd }
+details { margin-top:.65rem }
+summary { cursor:pointer; font-weight:600 }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:#f6f6f6; border-radius:.4rem }
+.diagnostics { margin:.5rem 0; padding-left:1.25rem; color:#444 }
+.resources { color:#525252; font-size:.9rem }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>CIS GKE Audit</h1>
+    <p class="metadata">vleague-gke-standard - asia-southeast1-a - vleague</p>
+    <p>GKE Standard v2.0.0 - 2026-12-10T14:22:16.140949+00:00</p>
+    <p>Execution - Remote CLI</p>
+  </header>
+  <div class="summary" aria-label="Finding counts">
+    
+    <div><span>PASS</span><strong>2</strong></div>
+    
+    <div><span>FAIL</span><strong>0</strong></div>
+    
+    <div><span>REVIEW</span><strong>0</strong></div>
+    
+    <div><span>N/A</span><strong>0</strong></div>
+    
+    <div><span>ERROR</span><strong>10</strong></div>
+    
+  </div>
+  <section>
+    <h2>Evaluated controls</h2>
+    <div class="scroll">
+    <table>
+      <colgroup>
+        <col class="cis-id-column">
+        <col>
+        <col class="status-column">
+      </colgroup>
+      <thead><tr><th scope="col">CIS ID</th><th scope="col">Control</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>4.1.2</td>
+        <td><strong>Ensure access to Secrets is minimized and granted only where required</strong>
+          <p>Level 1 - CIS Manual - Namespace/vleague</p>
+          <p>Required audit evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  
+  
+  
+  <li>list Deployment - HTTP 403 (vleague)</li>
+  
+  <li>list StatefulSet - HTTP 403 (vleague)</li>
+  
+  <li>list DaemonSet - HTTP 403 (vleague)</li>
+  
+  
+  <li>See Evidence for the remaining details.</li>
+  
+</ul>
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Deployment"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list StatefulSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list DaemonSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicaSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicationController"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Job"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list CronJob"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Pod"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Role"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "",
+      "operation": "list ClusterRole"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list RoleBinding"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "",
+      "operation": "list ClusterRoleBinding"
+    }
+  ],
+  "grants": [],
+  "identity_review": null,
+  "review_items": [],
+  "violations": []
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.1.4</td>
+        <td><strong>Ensure that default service accounts are not actively used</strong>
+          <p>Level 1 - CIS Automated - Namespace/vleague</p>
+          <p>Required Kubernetes evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  
+  <li>No workload was found in the audit namespace.</li>
+  
+  <li>list Deployment - HTTP 403 (vleague)</li>
+  
+  <li>list StatefulSet - HTTP 403 (vleague)</li>
+  
+  <li>list DaemonSet - HTTP 403 (vleague)</li>
+  
+  
+  <li>See Evidence for the remaining details.</li>
+  
+</ul>
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "bindings": [],
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Deployment"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list StatefulSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list DaemonSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicaSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicationController"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Job"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list CronJob"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Pod"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ServiceAccount"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list RoleBinding"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "",
+      "operation": "list ClusterRoleBinding"
+    }
+  ],
+  "default_service_account": {
+    "automount": null,
+    "disable_required": false,
+    "observed": false
+  },
+  "review_items": [
+    "No workload was found in the audit namespace."
+  ],
+  "violations": [],
+  "workloads": []
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.1.5</td>
+        <td><strong>Ensure service account tokens are mounted only when Pods require Kubernetes API access</strong>
+          <p>Level 1 - CIS Manual - Namespace/vleague</p>
+          <p>Required audit evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  
+  <li>No in-scope workload was found.</li>
+  
+  <li>list Deployment - HTTP 403 (vleague)</li>
+  
+  <li>list StatefulSet - HTTP 403 (vleague)</li>
+  
+  <li>list DaemonSet - HTTP 403 (vleague)</li>
+  
+  
+  <li>See Evidence for the remaining details.</li>
+  
+</ul>
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Deployment"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list StatefulSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list DaemonSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicaSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicationController"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Job"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list CronJob"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Pod"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ServiceAccount"
+    }
+  ],
+  "review_items": [
+    "No in-scope workload was found."
+  ],
+  "violations": [],
+  "workloads": []
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.2.1</td>
+        <td><strong>Enforce baseline or restricted Pod Security Standards on workload namespaces</strong>
+          <p>Level 1 - CIS Manual - Namespace/vleague</p>
+          <p>Required audit evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  <li>Namespace must enforce baseline or restricted.</li>
+  
+  
+  <li>read Namespace - HTTP 403 (vleague)</li>
+  
+  
+</ul>
+
+          
+          
+          
+          <p><strong>Lab dry-run</strong> <span class="badge ERROR">ERROR</span> Namespace labels could not be verified.</p>
+          
+          <details><summary>Evidence</summary><pre>{
+  "cis_enforcement": {
+    "observed": null,
+    "status": "ERROR"
+  },
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "read Namespace"
+    }
+  ],
+  "lab_dry_run": {
+    "reason": "Namespace labels could not be verified.",
+    "status": "ERROR"
+  },
+  "labels": {},
+  "review_items": [],
+  "violations": [
+    "Namespace must enforce baseline or restricted."
+  ]
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.3.1</td>
+        <td><strong>Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico</strong>
+          <p>Level 1 - CIS Manual - GKE Cluster/vleague-gke-standard</p>
+          <p>A supported GKE NetworkPolicy enforcement mechanism is enabled.</p>
+          
+          
+          
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "cluster": {
+    "addon_disabled": true,
+    "datapath": "ADVANCED_DATAPATH",
+    "network_enabled": false,
+    "provider": null,
+    "workload_pool": "cis-gke-vleague-lab.svc.id.goog"
+  },
+  "collection_errors": [],
+  "review_items": [],
+  "violations": []
+}</pre></details>
+        </td>
+        <td><span class="badge PASS">PASS</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.3.2</td>
+        <td><strong>Define default deny NetworkPolicies for each workload namespace</strong>
+          <p>Level 2 - CIS Automated - Namespace/vleague</p>
+          <p>A supported GKE NetworkPolicy enforcement mechanism is enabled.</p>
+          
+          
+          
+
+          
+          
+          
+          
+          <p><strong>CIS enforcement</strong> <span class="badge PASS">PASS</span> A supported GKE NetworkPolicy enforcement mechanism is enabled.</p>
+          
+
+          
+          
+          
+          
+          <p><strong>Lab default-deny</strong> <span class="badge ERROR">ERROR</span> Required audit evidence could not be collected.</p>
+          
+
+<ul class="diagnostics">
+  <li>Missing namespace-wide default deny for Ingress.</li><li>Missing namespace-wide default deny for Egress.</li>
+  <li>Traffic evidence must match the observed policies and manifest revision.</li>
+  
+  <li>list NetworkPolicy - HTTP 403 (vleague)</li>
+  
+  
+</ul>
+
+          
+          
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "cis_enforcement": {
+    "cluster": {
+      "addon_disabled": true,
+      "datapath": "ADVANCED_DATAPATH",
+      "network_enabled": false,
+      "provider": null,
+      "workload_pool": "cis-gke-vleague-lab.svc.id.goog"
+    },
+    "collection_errors": [],
+    "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+    "review_items": [],
+    "status": "PASS",
+    "violations": []
+  },
+  "lab_default_deny": {
+    "collection_errors": [
+      {
+        "category": "HTTP 403",
+        "namespace": "vleague",
+        "operation": "list NetworkPolicy"
+      }
+    ],
+    "coverage": {
+      "Egress": [],
+      "Ingress": []
+    },
+    "manifest_revision": null,
+    "policy_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reason": "Required audit evidence could not be collected.",
+    "review_items": [
+      "Traffic evidence must match the observed policies and manifest revision."
+    ],
+    "status": "ERROR",
+    "traffic_test": null,
+    "violations": [
+      "Missing namespace-wide default deny for Ingress.",
+      "Missing namespace-wide default deny for Egress."
+    ]
+  }
+}</pre></details>
+        </td>
+        <td><span class="badge PASS">PASS</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.4.1</td>
+        <td><strong>Prefer using secrets as files over secrets as environment variables</strong>
+          <p>Level 2 - CIS Automated - Namespace/vleague</p>
+          <p>Required audit evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  
+  <li>No workload containers were available for inspection.</li>
+  
+  <li>list Deployment - HTTP 403 (vleague)</li>
+  
+  <li>list StatefulSet - HTTP 403 (vleague)</li>
+  
+  <li>list DaemonSet - HTTP 403 (vleague)</li>
+  
+  
+  <li>See Evidence for the remaining details.</li>
+  
+</ul>
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Deployment"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list StatefulSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list DaemonSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicaSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicationController"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Job"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list CronJob"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Pod"
+    }
+  ],
+  "containers_checked": 0,
+  "observations": [],
+  "review_items": [
+    "No workload containers were available for inspection."
+  ],
+  "violations": []
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.4.2</td>
+        <td><strong>Use Secret Manager for external workload secret storage</strong>
+          <p>Level 2 - CIS Manual - Namespace/vleague</p>
+          <p>Required audit evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  <li>The expected SecretStore is missing.</li><li>ExternalSecret vleague-api-secrets-sync is missing.</li><li>ExternalSecret vleague-pg-app-secret-sync is missing.</li>
+  <li>vleague/Deployment/vleague-api has no observed Pod or workload template.</li><li>vleague/Job/vleague-migration has no observed Pod or workload template.</li><li>The CNPG bootstrap Secret reference could not be verified.</li>
+  
+  <li>list Deployment - HTTP 403 (vleague)</li>
+  
+  <li>list StatefulSet - HTTP 403 (vleague)</li>
+  
+  <li>list DaemonSet - HTTP 403 (vleague)</li>
+  
+  
+  <li>See Evidence for the remaining details.</li>
+  
+</ul>
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "chain_fingerprint": "db8f471740c6b6a0a338fce8c3136d7487e4498891b3daea14c6814d89999aa3",
+  "cnpg_bootstrap_secret": null,
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Deployment"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list StatefulSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list DaemonSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicaSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicationController"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Job"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list CronJob"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Pod"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ServiceAccount"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list SecretStore"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ExternalSecret"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list CNPG Cluster"
+    }
+  ],
+  "consumers": [
+    {
+      "expected_secret": "vleague-api-secrets",
+      "references": {},
+      "workload": "vleague/Deployment/vleague-api"
+    },
+    {
+      "expected_secret": "vleague-api-secrets",
+      "references": {},
+      "workload": "vleague/Job/vleague-migration"
+    }
+  ],
+  "external_secrets": {},
+  "gcp_service_account": null,
+  "review_items": [
+    "vleague/Deployment/vleague-api has no observed Pod or workload template.",
+    "vleague/Job/vleague-migration has no observed Pod or workload template.",
+    "The CNPG bootstrap Secret reference could not be verified.",
+    "ESO equivalence and least-privilege review await matching sign-off."
+  ],
+  "secret_manager_metadata": {},
+  "signoff": null,
+  "store": null,
+  "violations": [
+    "The expected SecretStore is missing.",
+    "ExternalSecret vleague-api-secrets-sync is missing.",
+    "ExternalSecret vleague-pg-app-secret-sync is missing.",
+    "vleague/Deployment/vleague-api has no matching ExternalSecret target.",
+    "vleague/Job/vleague-migration has no matching ExternalSecret target."
+  ],
+  "workload_pool": "cis-gke-vleague-lab.svc.id.goog"
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.6.3</td>
+        <td><strong>Require hardened security contexts for all workload Pods and containers</strong>
+          <p>Level 2 - CIS Manual - Namespace/vleague</p>
+          <p>Required audit evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  
+  <li>No in-scope workload was found.</li>
+  
+  <li>list Deployment - HTTP 403 (vleague)</li>
+  
+  <li>list StatefulSet - HTTP 403 (vleague)</li>
+  
+  <li>list DaemonSet - HTTP 403 (vleague)</li>
+  
+  
+  <li>See Evidence for the remaining details.</li>
+  
+</ul>
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Deployment"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list StatefulSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list DaemonSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicaSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicationController"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Job"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list CronJob"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Pod"
+    }
+  ],
+  "review_items": [
+    "No in-scope workload was found."
+  ],
+  "violations": [],
+  "workloads": []
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      <tr>
+        <td>4.6.4</td>
+        <td><strong>Avoid deploying workloads in the default namespace</strong>
+          <p>Level 2 - CIS Manual - Namespace/vleague</p>
+          <p>Required audit evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  
+  <li>No VLeague resource could be identified in the inspected namespaces.</li><li>default: manual Secret inventory confirmation is missing.</li><li>vleague: manual Secret inventory confirmation is missing.</li>
+  
+  <li>read Namespace - HTTP 403 (vleague)</li>
+  
+  <li>inventory Pod - HTTP 403 (vleague)</li>
+  
+  <li>inventory ReplicationController - HTTP 403 (vleague)</li>
+  
+  
+  <li>See Evidence for the remaining details.</li>
+  
+</ul>
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "read Namespace"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory Pod"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory ReplicationController"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory Service"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory ConfigMap"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory PersistentVolumeClaim"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory ServiceAccount"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory ResourceQuota"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory Deployment"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory ReplicaSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory StatefulSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory DaemonSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory Job"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory CronJob"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory Ingress"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory NetworkPolicy"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory RoleBinding"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory IngressRoute"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "inventory Cluster"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory Pod"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory ReplicationController"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory Service"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory ConfigMap"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory PersistentVolumeClaim"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory ServiceAccount"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory ResourceQuota"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory Deployment"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory ReplicaSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory StatefulSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory DaemonSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory Job"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory CronJob"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory Ingress"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory NetworkPolicy"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory RoleBinding"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory IngressRoute"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "default",
+      "operation": "inventory Cluster"
+    }
+  ],
+  "governance": null,
+  "inspected_namespaces": [
+    "default",
+    "vleague"
+  ],
+  "inventory": [],
+  "pod_security_labels": {},
+  "review_items": [
+    "No VLeague resource could be identified in the inspected namespaces.",
+    "default: manual Secret inventory confirmation is missing.",
+    "vleague: manual Secret inventory confirmation is missing.",
+    "vleague: namespace governance confirmation is missing."
+  ],
+  "secret_inventory": [],
+  "violations": []
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      <tr>
+        <td>5.1.1</td>
+        <td><strong>Enable Artifact Analysis scanning for Artifact Registry container images</strong>
+          <p>Level 2 - CIS Automated - Namespace/vleague</p>
+          <p>Required audit evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  
+  <li>No image observations for vleague/vleague-api.</li><li>No image observations for vleague/vleague-migration.</li><li>No image observations for vleague/vleague-web.</li>
+  
+  <li>list Deployment - HTTP 403 (vleague)</li>
+  
+  <li>list StatefulSet - HTTP 403 (vleague)</li>
+  
+  <li>list DaemonSet - HTTP 403 (vleague)</li>
+  
+  
+  <li>See Evidence for the remaining details.</li>
+  
+</ul>
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Deployment"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list StatefulSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list DaemonSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicaSet"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list ReplicationController"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Job"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list CronJob"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Pod"
+    }
+  ],
+  "images": [],
+  "repositories": {},
+  "review_items": [
+    "No image observations for vleague/vleague-api.",
+    "No image observations for vleague/vleague-migration.",
+    "No image observations for vleague/vleague-web.",
+    "No in-scope images were observed."
+  ],
+  "violations": []
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      <tr>
+        <td>5.9.1</td>
+        <td><strong>Use CMEK protected StorageClasses for GKE Persistent Disk volumes</strong>
+          <p>Level 2 - CIS Manual - Namespace/vleague</p>
+          <p>Required audit evidence could not be collected.</p>
+          
+          
+          
+
+<ul class="diagnostics">
+  
+  <li>No complete CNPG Cluster and PVC inventory was observed.</li><li>No StorageClass was observed for PostgreSQL storage.</li>
+  
+  <li>list Pod - HTTP 403 (vleague)</li>
+  
+  <li>list CNPG Cluster - HTTP 403 (vleague)</li>
+  
+  <li>list database PVC - HTTP 403 (vleague)</li>
+  
+  
+</ul>
+
+          
+          
+          <details><summary>Evidence</summary><pre>{
+  "collection_errors": [
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list Pod"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list CNPG Cluster"
+    },
+    {
+      "category": "HTTP 403",
+      "namespace": "vleague",
+      "operation": "list database PVC"
+    }
+  ],
+  "database": "vleague-postgres",
+  "review_items": [
+    "No complete CNPG Cluster and PVC inventory was observed.",
+    "No StorageClass was observed for PostgreSQL storage."
+  ],
+  "storage_classes": {},
+  "violations": [],
+  "volumes": []
+}</pre></details>
+        </td>
+        <td><span class="badge ERROR">ERROR</span></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

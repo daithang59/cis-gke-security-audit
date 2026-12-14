@@ -1,0 +1,20 @@
+{
+  "phase": "after",
+  "fault_injection": "no-kube-credentials",
+  "run_url": "https://github.com/daithang59/cis-gke-security-audit/actions/runs/48566368460",
+  "identity": "sa-cis-auditor@cis-gke-vleague-lab.iam.gserviceaccount.com",
+  "endpoint": "dns",
+  "remote": {
+    "path": "report.json",
+    "measurement": {
+      "measured_at": "2026-12-10T21:21:16+07:00",
+      "confirmed_by": "Nashitaz13 (GitHub Actions run 48566368460)",
+      "cli_commit": "38ecb965983ed1709079721386d47fda2667c62b",
+      "manifest_revision": "hardened@2e2fff8",
+      "app_commit": "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52",
+      "web_digest": "",
+      "api_digest": "",
+      "policy_sha256": "06dd0f14911f7cca6f273771c5e222003ff680b2225300301db0cbd3d4c77c78"
+    }
+  }
+}
