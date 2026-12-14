@@ -29,7 +29,7 @@ Phương pháp thủ công rút gọn việc kiểm tra trên terminal thành ha
 \section{Phương pháp tự động (Automated)}
 \label{sec:automated-method}
 
-Để chuẩn hóa thu thập và tránh sai sót khi kiểm tra lặp lại trước/sau hardening, nhóm phát triển công cụ Python CLI \texttt{cis-gke-audit} sử dụng Google Cloud API (\texttt{GcpCollector}) và Kubernetes Python Client (\texttt{K8sCollector}). Mỗi phiên nhận một nguồn dữ liệu (\texttt{live\_gke} hoặc \texttt{fixture} ngoại tuyến) cùng tệp ngữ cảnh \texttt{policy-context.yaml} và chạy qua chu trình năm tác vụ ở Hình \ref{fig:automated-workflow}.
+Để chuẩn hóa thu thập và tránh sai sót khi kiểm tra lặp lại trước/sau hardening, nhóm phát triển công cụ Python CLI \texttt{cis-gke-audit} sử dụng Google Cloud API (\texttt{GcpCollector})~\mbox{\parencite{gke-cluster-api}} và Kubernetes Python Client (\texttt{K8sCollector}). Mỗi phiên nhận một nguồn dữ liệu (\texttt{live\_gke} hoặc \texttt{fixture} ngoại tuyến) cùng tệp ngữ cảnh \texttt{policy-context.yaml} và chạy qua chu trình năm tác vụ ở Hình \ref{fig:automated-workflow}.
 
 \begin{center}
   \vspace{-2pt}
@@ -70,7 +70,7 @@ Phương pháp Remote triển khai cùng công cụ \texttt{cis-gke-audit} trên
 {\small\setstretch{1.11}
 \begin{enumerate}[leftmargin=0.9cm,itemsep=0.5pt,topsep=2pt,parsep=0pt]
   \item \textbf{Kích hoạt và chọn mục tiêu.} Chọn danh sách cụm (\texttt{matrix}), mốc đo (\texttt{before}/\texttt{after}/\texttt{adhoc}) và tệp \texttt{policy-context.yaml} dùng chung giữa Local và Remote.
-  \item \textbf{Xác thực không khóa tĩnh (Keyless).} Runner trao đổi GitHub OIDC JWT qua Workload Identity Federation (WIF) để mạo danh \texttt{sa-cis-auditor}; ràng buộc chặt theo kho mã nguồn và nhánh \texttt{refs/heads/main}.
+  \item \textbf{Xác thực không khóa tĩnh (Keyless).} Runner trao đổi GitHub OIDC JWT qua Workload Identity Federation (WIF) để mạo danh \texttt{sa-cis-auditor}; ràng buộc chặt theo kho mã nguồn và nhánh \texttt{refs/heads/main}~\mbox{\parencite{github-workflow-jobs,gke-wif}}.
   \item \textbf{Kết nối chỉ đọc qua GKE DNS endpoint.} \texttt{sa-cis-auditor} chỉ có 5 vai trò đọc metadata GCP, quyền \texttt{roles/secretmanager.viewer} trên 4 secret VLeague (không có \texttt{secretAccessor}) và RBAC chỉ đọc (\texttt{k8s/ci-rbac/}), kết nối qua GKE DNS-based endpoint (\texttt{*.gke.goog}, kiểm soát IAM + RBAC).
   \item \textbf{Thực thi ma trận cụm độc lập.} Mỗi cụm chạy một job riêng (\texttt{fail-fast: false}), tự kiểm tra \texttt{kubectl auth can-i} bị chặn đọc Secret/ghi tài nguyên trước khi chạy đủ 12 rule CIS và tải lên artifact riêng.
   \item \textbf{Tổng hợp kết quả.} Job tổng hợp chạy kể cả khi có job nhánh lỗi, đối chiếu đủ danh sách cụm với artifact thu được để xuất các đầu ra ở Bảng \ref{tab:remote-outputs}.

@@ -33,3 +33,27 @@ Công cụ \texttt{cis-gke-audit} thu thập và chuẩn hóa toàn bộ bằng 
 Bảng \ref{tab:selected-automated} liệt kê bốn khuyến nghị Automated trong phạm vi đề tài. Công cụ đối chiếu trực tiếp bằng chứng đã chuẩn hóa với điều kiện kỹ thuật để kết luận tự động kèm độ phủ đánh giá. Riêng mục 4.3.2, ngoài bước \emph{Audit Procedure} của CIS kiểm tra cơ chế thực thi NetworkPolicy, đề tài mở rộng kiểm tra độ phủ chính sách \texttt{default-deny} hai chiều trên namespace \texttt{vleague} và ghi tách bạch hai kết quả~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}.
 
 \input{tables/selected-automated}
+
+\section{Phân công công việc nhóm thực hiện}
+\label{sec:team-allocation}
+
+Để bảo đảm tiến độ song song giữa hạ tầng đám mây, công cụ kiểm toán và đường ống tự động hóa từ xa, nhóm phân tách rõ trách nhiệm và điểm bàn giao theo ba mảng chuyên biệt tại Bảng \ref{tab:team-allocation}.
+
+{\footnotesize\setstretch{1.08}\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{3.5cm} L{2.0cm} L{9.1cm}@{}}
+\caption{Phân công trách nhiệm các thành viên Nhóm 03}\label{tab:team-allocation}\\
+\toprule
+\tablehead Thành viên & \tablehead MSSV & \tablehead Phạm vi phụ trách và sản phẩm bàn giao chính \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Thành viên & \tablehead MSSV & \tablehead Phạm vi phụ trách và sản phẩm bàn giao chính \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Huỳnh Lê Đại Thắng & \texttt{23521422} & Thiết kế và khởi tạo hạ tầng GCP bằng Terraform (VPC, GKE Standard, KMS CMEK, Artifact Registry, Secret Manager, WIF, DNS endpoint); triển khai ứng dụng fullstack VLeague 4 tầng; thực hiện lộ trình Hardening cuốn chiếu 3 đợt, kiểm thử chức năng đầu cuối, xử lý sự cố \texttt{node-local-dns}, quay video demo và dọn hạ tầng. \\
+Trần Nguyễn Việt Hoàng & \texttt{23520541} & Kiến trúc và phát triển công cụ Python CLI \texttt{cis-gke-audit} (collectors, normalizers, 12 quy tắc CIS v2.0.0, 50 unit tests, bộ xuất JSON/HTML và lệnh \texttt{compare}); biên soạn tệp ngữ cảnh \texttt{policy-context.yaml}; cấu hình tên miền Cloudflare HTTPS và thực hiện Manual + Local Audit. \\
+Bùi Ngọc Thái & \texttt{23521412} & Thiết kế và vận hành các workflow GitHub Actions (\texttt{ci.yml}, \texttt{build-push-vleague.yml}, \texttt{remote-audit.yml}) dùng OIDC/WIF không khóa tĩnh; xây dựng RBAC chỉ đọc \texttt{k8s/ci-rbac/}; chạy Remote CIS Audit mốc Before, After và ca kiểm thử lỗi \texttt{no-kube-credentials}. \\
+\end{longtable}
+}

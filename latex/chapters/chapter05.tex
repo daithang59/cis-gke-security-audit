@@ -1,0 +1,38 @@
+% ==========================================================================
+% Chương 5 — Kết luận và Hướng phát triển
+% ==========================================================================
+\chapter{Kết luận và Hướng phát triển}
+\label{chap:conclusion}
+
+\section{Kết quả đạt được}
+\label{sec:concl-achievements}
+
+Đồ án đã xây dựng và kiểm chứng thành công hệ thống đánh giá và tăng cường bảo mật cho cụm Google Kubernetes Engine (GKE Standard) theo \textbf{CIS GKE Standard Benchmark v2.0.0} trên ứng dụng fullstack thực tế \textbf{VLeague} (\texttt{https://tnvhoang.id.vn}), đạt đầy đủ các mục tiêu đề ra:
+
+\begin{itemize}[leftmargin=1.0cm,itemsep=2pt,topsep=3pt]
+  \item \textbf{Hạ tầng đám mây lặp lại bằng mã (IaC) và ứng dụng 4 tầng hoàn chỉnh:} Khởi tạo toàn bộ hạ tầng Google Cloud qua 3 root modules Terraform (\texttt{bootstrap}, \texttt{shared}, \texttt{standard}) với Private Nodes, VPC-native, GKE Dataplane V2, Cloud KMS CMEK (\texttt{vleague-pd-cmek}), Artifact Registry bật quét lỗ hổng (\texttt{SCANNING\_ACTIVE}), Google Cloud Secret Manager đồng bộ qua ESO/WIF và bốn tài khoản dịch vụ tách quyền không dùng khóa tĩnh JSON. Ứng dụng VLeague vận hành ổn định qua Cloudflare SSL/TLS Full Strict và Traefik Ingress cùng dữ liệu 9/9 kịch bản seed trên PostgreSQL 16 (CloudNativePG).
+  \item \textbf{Công cụ kiểm toán tự động \texttt{cis-gke-audit} và đối chiếu nhất quán 3 phương pháp:} Cài đặt đầy đủ 12 quy tắc trọng tâm (4 Automated + 8 Manual) với 50 kiểm thử đơn vị (\texttt{pytest}), mô hình 5 trạng thái chuẩn (\texttt{PASS}, \texttt{FAIL}, \texttt{REVIEW}, \texttt{N/A}, \texttt{ERROR}) và báo cáo JSON/HTML kèm lệnh \texttt{compare}. Ba phương pháp đánh giá (Manual, Local CLI và Remote CLI qua GitHub Actions OIDC/WIF kết nối GKE DNS endpoint) cho kết quả khớp tuyệt đối \textbf{12/12 tiêu chí} ở mốc \emph{After}; đồng thời ca kiểm thử lỗi có kiểm soát (\texttt{no-kube-credentials}, run \texttt{48566368460}) chứng minh công cụ tách bạch hoàn toàn \textbf{10 \texttt{ERROR}} (\texttt{HTTP 403}) khỏi \textbf{0 \texttt{FAIL}} và vẫn bảo toàn hai mục chỉ phụ thuộc GCP API (\texttt{4.3.1}, \texttt{4.3.2}).
+  \item \textbf{Tăng cường bảo mật cuốn chiếu 3 đợt không gián đoạn dịch vụ:} Đưa trạng thái tuân thủ từ \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR} (mốc \emph{Before}) lên \textbf{8 PASS / 0 FAIL / 4 REVIEW / 0 ERROR} (mốc \emph{After}), xử lý dứt điểm 4/4 vi phạm \texttt{FAIL} (\texttt{4.1.4}, \texttt{4.1.5}, \texttt{4.2.1}, \texttt{4.4.1}) và nâng \texttt{4.6.3} lên \texttt{PASS} trong khi duy trì \texttt{0 downtime} và bảo toàn toàn bộ dữ liệu trên đĩa CMEK. Quá trình thực nghiệm cũng phát hiện và khắc phục triệt để lỗi phân giải DNS với \texttt{node-local-dns} khi áp dụng \texttt{default-deny-all} trên GKE Dataplane V2, đồng thời xác nhận Pod \texttt{netpol-probe} ngoài chính sách bị chặn hoàn toàn khi chạm cổng PostgreSQL \texttt{5432}.
+\end{itemize}
+
+\section{Hạn chế của đề tài}
+\label{sec:concl-limitations}
+
+Bên cạnh các kết quả đạt được, đồ án vẫn còn một số giới hạn khách quan do phạm vi lab và đặc thù của chuẩn CIS:
+
+\begin{itemize}[leftmargin=0.95cm,itemsep=1pt,topsep=2pt,parsep=0pt]
+  \item \textbf{Phạm vi kiểm tra cấp hệ điều hành node:} Bốn tiêu chí Mục 3 (\texttt{3.1.1}--\texttt{3.1.4}) và mục \texttt{5.7.2} (\texttt{auditd}) đòi hỏi truy cập trực tiếp tệp cấu hình trên hệ điều hành worker node nên nằm ngoài phạm vi kiểm toán chỉ đọc từ xa qua Google Cloud API và Kubernetes API.
+  \item \textbf{Giới hạn dịch vụ có chi phí cao hoặc yêu cầu tổ chức:} Các khuyến nghị nâng cao như Binary Authorization (\texttt{4.5.1}, \texttt{5.1.3}), mã hóa etcd tầng ứng dụng bằng KMS (\texttt{5.3.1}), Google Groups RBAC yêu cầu Google Workspace (\texttt{5.8.2}) và GKE Sandbox gVisor (\texttt{5.10.2}) chưa triển khai trong ngân sách lab.
+  \item \textbf{Trạng thái thẩm định thủ công và quy mô cụm:} Bốn mục Manual (\texttt{4.1.2}, \texttt{4.1.5}, \texttt{4.4.2}, \texttt{4.6.4}) cùng phần mở rộng lab \texttt{4.3.2} ghi nhận 0 vi phạm nhưng giữ trạng thái \texttt{REVIEW} đúng nguyên tắc CIS chờ phê duyệt độc lập trong \texttt{policy-context.yaml}. Thực nghiệm live mới triển khai trên một cụm Zonal GKE Standard thay vì đa cụm hoặc GKE Autopilot~\mbox{\parencite{cis-gke-autopilot-v2}}.
+\end{itemize}
+
+\section{Hướng phát triển}
+\label{sec:concl-future}
+
+Từ nền tảng mã nguồn, hạ tầng Terraform và quy trình CI/CD hiện có, hệ thống có thể mở rộng theo ba hướng chính:
+
+\begin{enumerate}[leftmargin=0.95cm,itemsep=1pt,topsep=2pt,parsep=0pt]
+  \item \textbf{Giám sát tuân thủ liên tục (Continuous Compliance):} Bật lịch chạy định kỳ (\texttt{schedule}) trong \texttt{remote-audit.yml} trên nhánh \texttt{main}, tự động đối chiếu mốc chuẩn và cảnh báo qua Slack/Email hoặc GitHub Issue khi xuất hiện \emph{configuration drift} hay hồi quy trạng thái (\texttt{PASS} $\rightarrow$ \texttt{FAIL}/\texttt{ERROR}).
+  \item \textbf{Mở rộng độ phủ CIS và hỗ trợ đa cụm / GKE Autopilot:} Bổ sung quy tắc tự động cho nhóm Mục 5 đọc trực tiếp qua GKE API (\texttt{5.2.1}, \texttt{5.4.1}, \texttt{5.5.x}, \texttt{5.6.x}), xây dựng bộ quy tắc riêng cho \textbf{GKE Autopilot} theo CIS v2.0.0~\mbox{\parencite{cis-gke-autopilot-v2}} và tận dụng chạy song song \texttt{matrix} cho nhiều cụm đồng thời.
+  \item \textbf{Kết hợp kiểm soát phòng ngừa (Preventive Controls):} Tích hợp thêm Admission Policy Controller (Kyverno hoặc OPA Gatekeeper) và Google Cloud Binary Authorization nhằm chặn tự động manifest vi phạm bảo mật hoặc container image chưa được ký/quét lỗ hổng ngay tại bước triển khai.
+\end{enumerate}

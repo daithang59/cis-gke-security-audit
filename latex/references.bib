@@ -4,7 +4,7 @@
   edition      = {Version 2.0.0},
   date         = {2026-06-30},
   organization = {Center for Internet Security},
-  note         = {Tài liệu tham chiếu nội bộ của dự án, áp dụng cho GKE Standard}
+  note         = {Áp dụng cho cụm Google Kubernetes Engine chế độ Standard}
 }
 
 @manual{cis-gke-autopilot-v2,
@@ -13,54 +13,89 @@
   edition      = {Version 2.0.0},
   date         = {2026-06-30},
   organization = {Center for Internet Security},
-  note         = {Tài liệu tham chiếu nội bộ của dự án, áp dụng cho GKE Autopilot}
-}
-
-@online{gke-vpc-native,
-  author       = {{Google Cloud}},
-  title        = {VPC-native clusters},
-  url          = {https://docs.cloud.google.com/kubernetes-engine/docs/concepts/alias-ips},
-  urldate      = {2026-11-18}
+  note         = {Áp dụng cho cụm Google Kubernetes Engine chế độ Autopilot}
 }
 
 @online{gke-shared-responsibility,
   author       = {{Google Cloud}},
   title        = {Shared responsibility in GKE},
-  url          = {https://docs.cloud.google.com/kubernetes-engine/docs/concepts/shared-responsibility},
-  urldate      = {2026-11-18}
+  url          = {https://cloud.google.com/kubernetes-engine/docs/concepts/shared-responsibility},
+  urldate      = {2026-12-10}
+}
+
+@online{gke-vpc-native,
+  author       = {{Google Cloud}},
+  title        = {VPC-native clusters},
+  url          = {https://cloud.google.com/kubernetes-engine/docs/concepts/alias-ips},
+  urldate      = {2026-12-10}
 }
 
 @online{gke-cluster-api,
   author       = {{Google Cloud}},
   title        = {GKE REST resource: projects.locations.clusters},
-  url          = {https://docs.cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters},
-  urldate      = {2026-11-18}
+  url          = {https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters},
+  urldate      = {2026-12-10}
+}
+
+@online{gke-dataplane-v2,
+  author       = {{Google Cloud}},
+  title        = {About GKE Dataplane V2},
+  url          = {https://cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2},
+  urldate      = {2026-12-10}
+}
+
+@online{gke-wif,
+  author       = {{Google Cloud}},
+  title        = {Workload Identity Federation for GKE and GitHub Actions},
+  url          = {https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity},
+  urldate      = {2026-12-10}
+}
+
+@online{gcp-artifact-analysis,
+  author       = {{Google Cloud}},
+  title        = {Artifact Analysis vulnerability scanning overview},
+  url          = {https://cloud.google.com/artifact-analysis/docs/vulnerability-scanning-overview},
+  urldate      = {2026-12-10}
+}
+
+@online{gcp-cmek,
+  author       = {{Google Cloud}},
+  title        = {Using customer-managed encryption keys (CMEK) in GKE},
+  url          = {https://cloud.google.com/kubernetes-engine/docs/how-to/using-cmek},
+  urldate      = {2026-12-10}
+}
+
+@online{k8s-pss,
+  author       = {{Kubernetes Authors}},
+  title        = {Pod Security Standards and Pod Security Admission},
+  url          = {https://kubernetes.io/docs/concepts/security/pod-security-standards/},
+  urldate      = {2026-12-10}
+}
+
+@online{k8s-netpol,
+  author       = {{Kubernetes Authors}},
+  title        = {Network Policies},
+  url          = {https://kubernetes.io/docs/concepts/services-networking/network-policies/},
+  urldate      = {2026-12-10}
+}
+
+@online{eso-docs,
+  author       = {{External Secrets Operator Maintainers}},
+  title        = {External Secrets Operator Documentation (Google Cloud Secret Manager Provider)},
+  url          = {https://external-secrets.io/latest/provider/google-secrets-manager/},
+  urldate      = {2026-12-10}
+}
+
+@online{cnpg-docs,
+  author       = {{CloudNativePG Contributors}},
+  title        = {CloudNativePG Documentation: PostgreSQL Operator for Kubernetes},
+  url          = {https://cloudnative-pg.io/documentation/current/},
+  urldate      = {2026-12-10}
 }
 
 @online{github-workflow-jobs,
   author       = {{GitHub}},
-  title        = {REST API endpoints for workflow jobs},
-  url          = {https://docs.github.com/en/rest/actions/workflow-jobs},
-  urldate      = {2026-11-18}
-}
-
-@misc{project-overview,
-  author       = {{Nhóm đồ án}},
-  title        = {Tài liệu 01 — Tổng quan và kế hoạch triển khai dự án CIS GKE},
-  year         = {2026},
-  howpublished = {Tài liệu nội bộ trong workspace}
-}
-
-@misc{project-collaboration,
-  author       = {{Nhóm đồ án}},
-  title        = {Tài liệu 02 — Phân công công việc và cách phối hợp},
-  year         = {2026},
-  howpublished = {Tài liệu nội bộ trong workspace}
-}
-
-@misc{project-controls,
-  author       = {{Nhóm đồ án}},
-  title        = {Tài liệu 03 — Đặc tả CIS Controls v2.0.0 và phân công triển khai},
-  year         = {2026},
-  howpublished = {Tài liệu nội bộ trong workspace}
+  title        = {Configuring OpenID Connect in Google Cloud Platform and Workflow Jobs},
+  url          = {https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-google-cloud-platform},
+  urldate      = {2026-12-10}
 }
