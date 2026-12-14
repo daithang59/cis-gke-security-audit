@@ -62,6 +62,8 @@ Thumbs.db
 !/report/figures/ch3-*.pdf
 !/latex/figures/ch3-*.pdf
 !/latex/figures/vleague-*.pdf
+!/latex/main.pdf
+!/docs/TongHop_DuAn_CIS_GKE_TomTat.pdf
 
 # XeLaTeX report build artifacts
 latex/build/

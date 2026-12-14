@@ -1,0 +1,1277 @@
+{
+  "schema_version": "1.0",
+  "purpose": "experiment",
+  "target": {
+    "project_id": "cis-gke-vleague-lab",
+    "cluster_name": "vleague-gke-standard",
+    "location": "asia-southeast1-a",
+    "namespace": "vleague",
+    "benchmark_version": "2.0.0",
+    "mode": "STANDARD"
+  },
+  "milestones": {
+    "before": {
+      "confirmed_by": "Nhóm 03 (Thắng, Hoàng, Thái)",
+      "operation_evidence_refs": [
+        "../docs/completed/thang-evidence/before-20261210-164305/08-app-health-http.txt"
+      ],
+      "sources": {
+        "remote": {
+          "measurement": {
+            "measured_at": "2026-12-09T23:37:39+07:00",
+            "confirmed_by": "Bùi Ngọc Thái (GitHub Actions run 48351388743)",
+            "cli_commit": "eeb26717a361340a7a3e337e2608092b6842f354",
+            "manifest_revision": "baseline@6bae343",
+            "app_commit": "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52",
+            "web_digest": "b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "api_digest": "3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "policy_sha256": "06dd0f14911f7cca6f273771c5e222003ff680b2225300301db0cbd3d4c77c78"
+          },
+          "target": {
+            "project_id": "cis-gke-vleague-lab",
+            "cluster_name": "vleague-gke-standard",
+            "location": "asia-southeast1-a",
+            "namespace": "vleague",
+            "benchmark_version": "2.0.0",
+            "mode": "STANDARD"
+          },
+          "matches_target": true
+        }
+      }
+    },
+    "after": {
+      "confirmed_by": "Nhóm 03 (Thắng, Hoàng, Thái)",
+      "operation_evidence_refs": [
+        "../docs/completed/thang-evidence/after-20261210-165103/08-app-health-http.txt",
+        "../docs/completed/thang-evidence/wave3-verify-netpol.txt"
+      ],
+      "sources": {
+        "manual": {
+          "measurement": {
+            "measured_at": "2026-12-10T20:56:15+07:00",
+            "confirmed_by": "Trần Nguyễn Việt Hoàng (Manual Audit)",
+            "cli_commit": "38ecb965983ed1709079721386d47fda2667c62b",
+            "manifest_revision": "hardened@2e2fff8",
+            "app_commit": "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52",
+            "web_digest": "b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "api_digest": "3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "policy_sha256": "06dd0f14911f7cca6f273771c5e222003ff680b2225300301db0cbd3d4c77c78"
+          },
+          "target": {
+            "project_id": "cis-gke-vleague-lab",
+            "cluster_name": "vleague-gke-standard",
+            "location": "asia-southeast1-a",
+            "namespace": "vleague",
+            "benchmark_version": "2.0.0",
+            "mode": "STANDARD"
+          },
+          "matches_target": true
+        },
+        "local": {
+          "measurement": {
+            "measured_at": "2026-12-10T20:56:33+07:00",
+            "confirmed_by": "Trần Nguyễn Việt Hoàng (Local CLI)",
+            "cli_commit": "38ecb965983ed1709079721386d47fda2667c62b",
+            "manifest_revision": "hardened@2e2fff8",
+            "app_commit": "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52",
+            "web_digest": "b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "api_digest": "3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "policy_sha256": "06dd0f14911f7cca6f273771c5e222003ff680b2225300301db0cbd3d4c77c78"
+          },
+          "target": {
+            "project_id": "cis-gke-vleague-lab",
+            "cluster_name": "vleague-gke-standard",
+            "location": "asia-southeast1-a",
+            "namespace": "vleague",
+            "benchmark_version": "2.0.0",
+            "mode": "STANDARD"
+          },
+          "matches_target": true
+        },
+        "remote": {
+          "measurement": {
+            "measured_at": "2026-12-10T21:19:30+07:00",
+            "confirmed_by": "Bùi Ngọc Thái (GitHub Actions run 48566350258)",
+            "cli_commit": "38ecb965983ed1709079721386d47fda2667c62b",
+            "manifest_revision": "hardened@2e2fff8",
+            "app_commit": "94a2bb7a41d6d5fcb160f9ef14d2aa267184af52",
+            "web_digest": "b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd",
+            "api_digest": "3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475",
+            "policy_sha256": "06dd0f14911f7cca6f273771c5e222003ff680b2225300301db0cbd3d4c77c78"
+          },
+          "target": {
+            "project_id": "cis-gke-vleague-lab",
+            "cluster_name": "vleague-gke-standard",
+            "location": "asia-southeast1-a",
+            "namespace": "vleague",
+            "benchmark_version": "2.0.0",
+            "mode": "STANDARD"
+          },
+          "matches_target": true
+        }
+      }
+    }
+  },
+  "configuration_changes": {},
+  "control_count": 12,
+  "rows": [
+    {
+      "cis_id": "4.1.2",
+      "title": "Ensure access to Secrets is minimized and granted only where required",
+      "level": 1,
+      "assessment_type": "Manual",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "a2300577eabf0454b64e93ea5bd0560cd856e726e9fc2a2b34a1a6dc0549a2ca",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "ClusterRoleBinding/cluster-admin → system:masters: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/cnpg-cloudnative-pg → cnpg-cloudnative-pg: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/external-secrets-cert-controller → external-secrets-cert-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/external-secrets-controller → external-secrets: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:controller:generic-garbage-collector → generic-garbage-collector: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:controller:namespace-controller → namespace-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:controller:resourcequota-controller → resourcequota-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:gcp-controller-manager → system:gcp-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:controller:glbc: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:l7-lb-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:l7-lb-controller-neg: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:l4-lb-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:kubestore-collector → system:kubestore-collector: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/traefik-traefik → traefik: verify the need for this exact Secret read grant.",
+                "RoleBinding/vleague-postgres → vleague-postgres: verify the need for this exact Secret read grant.",
+                "Confirm membership and need for in-scope groups with Secret access."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "RBAC ghi nhận quyền đọc Secret qua cluster-admin và RoleBinding của CloudNativePG. Quyền CNPG giới hạn theo tên Secret. Còn thiếu xác nhận nhu cầu và danh tính của các grant trong phạm vi.",
+            "evidence_ref": "evidence/rbac-reviewed.txt",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "a2300577eabf0454b64e93ea5bd0560cd856e726e9fc2a2b34a1a6dc0549a2ca",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "ClusterRoleBinding/cluster-admin → system:masters: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/cnpg-cloudnative-pg → cnpg-cloudnative-pg: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/external-secrets-cert-controller → external-secrets-cert-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/external-secrets-controller → external-secrets: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:controller:generic-garbage-collector → generic-garbage-collector: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:controller:namespace-controller → namespace-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:controller:resourcequota-controller → resourcequota-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:gcp-controller-manager → system:gcp-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:controller:glbc: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:l7-lb-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:l7-lb-controller-neg: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:l4-lb-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:kubestore-collector → system:kubestore-collector: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/traefik-traefik → traefik: verify the need for this exact Secret read grant.",
+                "RoleBinding/vleague-postgres → vleague-postgres: verify the need for this exact Secret read grant.",
+                "Confirm membership and need for in-scope groups with Secret access."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "a2300577eabf0454b64e93ea5bd0560cd856e726e9fc2a2b34a1a6dc0549a2ca",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "ClusterRoleBinding/cluster-admin → system:masters: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/cnpg-cloudnative-pg → cnpg-cloudnative-pg: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/external-secrets-cert-controller → external-secrets-cert-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/external-secrets-controller → external-secrets: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:controller:generic-garbage-collector → generic-garbage-collector: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:controller:namespace-controller → namespace-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:controller:resourcequota-controller → resourcequota-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:gcp-controller-manager → system:gcp-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:controller:glbc: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:l7-lb-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:l7-lb-controller-neg: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:glbc-status → system:l4-lb-controller: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/system:kubestore-collector → system:kubestore-collector: verify the need for this exact Secret read grant.",
+                "ClusterRoleBinding/traefik-traefik → traefik: verify the need for this exact Secret read grant.",
+                "RoleBinding/vleague-postgres → vleague-postgres: verify the need for this exact Secret read grant.",
+                "Confirm membership and need for in-scope groups with Secret access."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "4.1.4",
+      "title": "Ensure that default service accounts are not actively used",
+      "level": 1,
+      "assessment_type": "Automated",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "FAIL",
+            "scope": "Namespace/vleague",
+            "reason": "One or more workloads or bindings violate the default service account policy.",
+            "evidence_sha256": "7a9a4abc0818816bf4ab4111cf2099707da6d0e215b89a3190da1421ef8e13ec",
+            "diagnostics": {
+              "violations": [
+                "Deployment/vleague-api: uses_default_service_account",
+                "Deployment/vleague-api: pod_spec_does_not_disable_token_automount",
+                "Deployment/vleague-web: uses_default_service_account",
+                "Deployment/vleague-web: pod_spec_does_not_disable_token_automount",
+                "Job/vleague-migration: uses_default_service_account",
+                "Job/vleague-migration: pod_spec_does_not_disable_token_automount",
+                "Pod/vleague-api-66cfc9494f-qq99c: uses_default_service_account",
+                "Pod/vleague-api-66cfc9494f-qq99c: pod_spec_does_not_disable_token_automount",
+                "Pod/vleague-web-76fcb8666c-cnxhg: uses_default_service_account",
+                "Pod/vleague-web-76fcb8666c-cnxhg: pod_spec_does_not_disable_token_automount",
+                "ReplicaSet/vleague-api-66cfc9494f: uses_default_service_account",
+                "ReplicaSet/vleague-api-66cfc9494f: pod_spec_does_not_disable_token_automount",
+                "ReplicaSet/vleague-web-76fcb8666c: uses_default_service_account",
+                "ReplicaSet/vleague-web-76fcb8666c: pod_spec_does_not_disable_token_automount"
+              ],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Web, API, Job migration và Pod PostgreSQL đang dùng ServiceAccount riêng. Các ReplicaSet lịch sử dùng default có 0 replica. Không thấy binding tới ServiceAccount default của namespace vleague trong tài liệu RBAC đã đọc.",
+            "evidence_ref": "evidence/controllers.txt",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Workloads and direct bindings meet the checks in the selected namespace.",
+            "evidence_sha256": "e351d63d2131cd2d8153a9834a76653959b043f526eecf9b5be6a7d215f4738c",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Workloads and direct bindings meet the checks in the selected namespace.",
+            "evidence_sha256": "e351d63d2131cd2d8153a9834a76653959b043f526eecf9b5be6a7d215f4738c",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "4.1.5",
+      "title": "Ensure service account tokens are mounted only when Pods require Kubernetes API access",
+      "level": 1,
+      "assessment_type": "Manual",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "FAIL",
+            "scope": "Namespace/vleague",
+            "reason": "One or more in-scope resources violate the check.",
+            "evidence_sha256": "19f54c0859eed5270e07b994e066e3b96ffe5e6515ce57142cfa9004b24f6fd4",
+            "diagnostics": {
+              "violations": [
+                "Deployment/vleague-api: Kubernetes API token configured without a documented need.",
+                "Deployment/vleague-web: Kubernetes API token configured without a documented need.",
+                "Job/vleague-migration: Kubernetes API token configured without a documented need.",
+                "Pod/vleague-api-66cfc9494f-qq99c: Kubernetes API token configured without a documented need.",
+                "Pod/vleague-web-76fcb8666c-cnxhg: Kubernetes API token configured without a documented need.",
+                "ReplicaSet/vleague-api-66cfc9494f: Kubernetes API token configured without a documented need.",
+                "ReplicaSet/vleague-web-76fcb8666c: Kubernetes API token configured without a documented need."
+              ],
+              "review_items": [
+                "Pod/vleague-postgres-1: confirm dedicated account and least privilege RBAC."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Web, API và Job migration đã tắt automount và không có projected API token. PostgreSQL có token để dùng Kubernetes API và RoleBinding riêng. Còn thiếu phê duyệt quyền API của CNPG.",
+            "evidence_ref": "evidence/workload-projection.json",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "978709717cde00deded6ff242079ca4acc1930b188641eda5dd4c7964f3a5f96",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "Pod/vleague-postgres-1: confirm dedicated account and least privilege RBAC."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "978709717cde00deded6ff242079ca4acc1930b188641eda5dd4c7964f3a5f96",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "Pod/vleague-postgres-1: confirm dedicated account and least privilege RBAC."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "4.2.1",
+      "title": "Enforce baseline or restricted Pod Security Standards on workload namespaces",
+      "level": 1,
+      "assessment_type": "Manual",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "FAIL",
+            "scope": "Namespace/vleague",
+            "reason": "One or more in-scope resources violate the check.",
+            "evidence_sha256": "143af3214f4c4589a0668d9a2bced3b7fd00f30fb88ca69e892dd606e238f1ec",
+            "diagnostics": {
+              "violations": [
+                "Namespace must enforce baseline or restricted."
+              ],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {
+              "cis_enforcement": "FAIL",
+              "lab_dry_run": "FAIL"
+            }
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Namespace vleague có nhãn pod-security.kubernetes.io/enforce=baseline. Bằng chứng bổ sung server-side dry-run đang chờ.",
+            "evidence_ref": "evidence/after-20261210-205328/05-identity-pss-securitycontext.txt",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Namespace enforces a CIS-compliant Pod Security Standards profile.",
+            "evidence_sha256": "d170f52ed25b1269469ab9bcf167ee565ef865d25712406d58fcd168ecb4128e",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {
+              "cis_enforcement": "PASS",
+              "lab_dry_run": "REVIEW"
+            }
+          },
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Namespace enforces a CIS-compliant Pod Security Standards profile.",
+            "evidence_sha256": "d170f52ed25b1269469ab9bcf167ee565ef865d25712406d58fcd168ecb4128e",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {
+              "cis_enforcement": "PASS",
+              "lab_dry_run": "REVIEW"
+            }
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "4.3.1",
+      "title": "Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico",
+      "level": 1,
+      "assessment_type": "Manual",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "PASS",
+            "scope": "GKE Cluster/vleague-gke-standard",
+            "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+            "evidence_sha256": "d96040ea0a6ff8f2fced56ba6a7a32267e835ef3ed09f49547aa45e0b715608b",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "PASS",
+            "scope": "GKE Cluster/vleague-gke-standard",
+            "reason": "GKE dùng ADVANCED_DATAPATH (Dataplane V2), có cơ chế thực thi NetworkPolicy.",
+            "evidence_ref": "evidence/after-20261210-205328/01-cluster-dataplane-wif.yaml",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "PASS",
+            "scope": "GKE Cluster/vleague-gke-standard",
+            "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+            "evidence_sha256": "d96040ea0a6ff8f2fced56ba6a7a32267e835ef3ed09f49547aa45e0b715608b",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "PASS",
+            "scope": "GKE Cluster/vleague-gke-standard",
+            "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+            "evidence_sha256": "d96040ea0a6ff8f2fced56ba6a7a32267e835ef3ed09f49547aa45e0b715608b",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "4.3.2",
+      "title": "Define default deny NetworkPolicies for each workload namespace",
+      "level": 2,
+      "assessment_type": "Automated",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+            "evidence_sha256": "b2eba5dcc44d274f1fc8f0b2f21aea793fe6d08e536ac59d97260d18e2747e51",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {
+              "cis_enforcement": "PASS",
+              "lab_default_deny": "FAIL"
+            }
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Dataplane V2 thực thi NetworkPolicy. Có default-deny toàn namespace cho Ingress/Egress, các allow policy và HTTP 200 ở Web/API. Còn thiếu phép thử luồng bị chặn nên phần kiểm chứng lab là REVIEW.",
+            "evidence_ref": "evidence/after-20261210-205328/07-networkpolicies.txt",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {
+              "cis_enforcement": "PASS",
+              "lab_default_deny": "REVIEW"
+            },
+            "check_refs": {
+              "cis_enforcement": "evidence/after-20261210-205328/01-cluster-dataplane-wif.yaml",
+              "lab_default_deny": "evidence/after-20261210-205328/07-networkpolicies.txt"
+            }
+          },
+          "local": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+            "evidence_sha256": "92b6182293c1cbc2510da7a54e50ce063a72b614e2b777734256c3efd1f863c3",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {
+              "cis_enforcement": "PASS",
+              "lab_default_deny": "REVIEW"
+            }
+          },
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "A supported GKE NetworkPolicy enforcement mechanism is enabled.",
+            "evidence_sha256": "92b6182293c1cbc2510da7a54e50ce063a72b614e2b777734256c3efd1f863c3",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {
+              "cis_enforcement": "PASS",
+              "lab_default_deny": "REVIEW"
+            }
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "4.4.1",
+      "title": "Prefer using secrets as files over secrets as environment variables",
+      "level": 2,
+      "assessment_type": "Automated",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "FAIL",
+            "scope": "Namespace/vleague",
+            "reason": "One or more in-scope resources violate the check.",
+            "evidence_sha256": "4319177dd739c8c0d85c0536ce635af41d634d6bce5ab4947d5b9f8ebc661897",
+            "diagnostics": {
+              "violations": [
+                "Deployment/vleague-api/api",
+                "ReplicaSet/vleague-api-66cfc9494f/api",
+                "Job/vleague-migration/prisma-migrate",
+                "Pod/vleague-api-66cfc9494f-qq99c/api"
+              ],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "API và Job migration mount Secret chỉ đọc tại /run/secrets/vleague. Các Pod hiện hành không truyền Secret qua secretKeyRef hoặc secretRef dưới dạng biến môi trường. SECRETS_DIR là tên cấu hình đường dẫn.",
+            "evidence_ref": "evidence/workload-projection.json",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "No Secret environment references or known sensitive literals were found.",
+            "evidence_sha256": "963b4e476a36b6197b3b07dc8c64ec80004a535808f78c1646ed2312121c45f3",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "No Secret environment references or known sensitive literals were found.",
+            "evidence_sha256": "963b4e476a36b6197b3b07dc8c64ec80004a535808f78c1646ed2312121c45f3",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "4.4.2",
+      "title": "Use Secret Manager for external workload secret storage",
+      "level": 2,
+      "assessment_type": "Manual",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "8fc88ecd3dbd14cd001562664f9e7b4749217235bb8da8b49ce5daae89193e92",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "ESO equivalence and least-privilege review await matching sign-off."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Hai ExternalSecret đang SecretSynced qua SecretStore hợp lệ. SecretStore dùng vleague-eso-sa ánh xạ sang sa-eso-vleague, API/migration mount Secret đích. Còn thiếu xác nhận giải pháp tương đương của nhóm.",
+            "evidence_ref": "evidence/eso-workloadidentity.txt",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "275f55ad1e866774cdf60640e0089337783877526b7e71dff2858f0778ba8a50",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "ESO equivalence and least-privilege review await matching sign-off."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "275f55ad1e866774cdf60640e0089337783877526b7e71dff2858f0778ba8a50",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "ESO equivalence and least-privilege review await matching sign-off."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "4.6.3",
+      "title": "Require hardened security contexts for all workload Pods and containers",
+      "level": 2,
+      "assessment_type": "Manual",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "9385a21536531d9322dc1be5c5f54554491f7d4752c73d56b268752e9760fce8",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "Deployment/vleague-api/regular/api: confirm or harden run_as_non_root.",
+                "Deployment/vleague-api/regular/api: confirm or harden privileged.",
+                "Deployment/vleague-api/regular/api: confirm or harden allow_privilege_escalation.",
+                "Deployment/vleague-api/regular/api: confirm or harden capabilities.",
+                "Deployment/vleague-api/regular/api: confirm or harden seccomp.",
+                "Deployment/vleague-web/regular/web: confirm or harden run_as_non_root.",
+                "Deployment/vleague-web/regular/web: confirm or harden privileged.",
+                "Deployment/vleague-web/regular/web: confirm or harden allow_privilege_escalation.",
+                "Deployment/vleague-web/regular/web: confirm or harden capabilities.",
+                "Deployment/vleague-web/regular/web: confirm or harden seccomp.",
+                "Job/vleague-migration/regular/prisma-migrate: confirm or harden run_as_non_root.",
+                "Job/vleague-migration/regular/prisma-migrate: confirm or harden privileged.",
+                "Job/vleague-migration/regular/prisma-migrate: confirm or harden allow_privilege_escalation.",
+                "Job/vleague-migration/regular/prisma-migrate: confirm or harden capabilities.",
+                "Job/vleague-migration/regular/prisma-migrate: confirm or harden seccomp.",
+                "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden run_as_non_root.",
+                "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden privileged.",
+                "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden allow_privilege_escalation.",
+                "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden capabilities.",
+                "Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden seccomp.",
+                "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden run_as_non_root.",
+                "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden privileged.",
+                "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden allow_privilege_escalation.",
+                "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden capabilities.",
+                "Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden seccomp.",
+                "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden run_as_non_root.",
+                "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden privileged.",
+                "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden allow_privilege_escalation.",
+                "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden capabilities.",
+                "ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden seccomp.",
+                "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden run_as_non_root.",
+                "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden privileged.",
+                "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden allow_privilege_escalation.",
+                "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden capabilities.",
+                "ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden seccomp."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Đọc securityContext hiệu lực của Pod và container hiện hành, kể cả init container của CNPG. Đều non-root, privileged=false, allowPrivilegeEscalation=false, drop ALL và seccomp RuntimeDefault.",
+            "evidence_ref": "evidence/workload-projection.json",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Observed Pod and container security contexts satisfy the lab hardening checks.",
+            "evidence_sha256": "6f90c87bc6f8c7f6ff7f67e386bda3cfc8238e7c01f936504f1b8b8da8c4d863",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Observed Pod and container security contexts satisfy the lab hardening checks.",
+            "evidence_sha256": "6f90c87bc6f8c7f6ff7f67e386bda3cfc8238e7c01f936504f1b8b8da8c4d863",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "4.6.4",
+      "title": "Avoid deploying workloads in the default namespace",
+      "level": 2,
+      "assessment_type": "Manual",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "f0efeee9221276f106cc392fb0cb8e42a10d31263c8506b647f3035df8798903",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "default/RoleBinding/cis-auditor-inventory-read: confirm workload ownership.",
+                "default: manual Secret inventory confirmation is missing.",
+                "vleague: manual Secret inventory confirmation is missing.",
+                "vleague: namespace governance confirmation is missing."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Workload VLeague quan sát được nằm ở namespace vleague. Kiểm kê default chỉ thấy Service kubernetes trong các loại đã đối chiếu. Còn thiếu bằng chứng quản trị namespace và kiểm kê metadata Secret.",
+            "evidence_ref": "evidence/default-inventory.txt",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "866903a8f326c9ffd1d88063158303e6eca847372a68c86353b046363495a66c",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "default/RoleBinding/cis-auditor-inventory-read: confirm workload ownership.",
+                "default: manual Secret inventory confirmation is missing.",
+                "vleague: manual Secret inventory confirmation is missing.",
+                "vleague: namespace governance confirmation is missing."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "REVIEW",
+            "scope": "Namespace/vleague",
+            "reason": "Evidence or a reviewer confirmation is still required.",
+            "evidence_sha256": "866903a8f326c9ffd1d88063158303e6eca847372a68c86353b046363495a66c",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [
+                "default/RoleBinding/cis-auditor-inventory-read: confirm workload ownership.",
+                "default: manual Secret inventory confirmation is missing.",
+                "vleague: manual Secret inventory confirmation is missing.",
+                "vleague: namespace governance confirmation is missing."
+              ],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "5.1.1",
+      "title": "Enable Artifact Analysis scanning for Artifact Registry container images",
+      "level": 2,
+      "assessment_type": "Automated",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "The Artifact Registry repositories used by in-scope images have active scanning.",
+            "evidence_sha256": "d620d74fc8aee0b371e065f8eba96161f45d39bc6706834295a8eaf7cf3f7bf9",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "Artifact Registry của image VLeague báo SCANNING_ACTIVE. Digest FE và API khớp image đang deploy. Scanning là trạng thái bật kiểm tra, không phải kết luận về CVE.",
+            "evidence_ref": "evidence/scanning-repo.txt",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "The Artifact Registry repositories used by in-scope images have active scanning.",
+            "evidence_sha256": "55a6020e1bcf8154409773f912c3df3e306314a705bd0cb35a53fa0e27a9b172",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "The Artifact Registry repositories used by in-scope images have active scanning.",
+            "evidence_sha256": "55a6020e1bcf8154409773f912c3df3e306314a705bd0cb35a53fa0e27a9b172",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    },
+    {
+      "cis_id": "5.9.1",
+      "title": "Use CMEK protected StorageClasses for GKE Persistent Disk volumes",
+      "level": 2,
+      "assessment_type": "Manual",
+      "before": {
+        "results": {
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "All observed PostgreSQL Persistent Disks use the approved StorageClass and CMEK.",
+            "evidence_sha256": "40ed1b65a94191fef0f30724f65712e853a5ca80af0a39ff2a03fce18a3aa14b",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          },
+          "remote": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần xác nhận mốc đo và có kết quả từ cả hai nguồn."
+          }
+        }
+      },
+      "after": {
+        "results": {
+          "manual": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "PVC PostgreSQL Bound qua StorageClass pd-cmek. Compute Disk dùng khóa vleague-pd-cmek, phiên bản 1.",
+            "evidence_ref": "evidence/after-20261210-205328/03-cmek-chain.txt",
+            "checked_by": "Codex (kiểm tra theo yêu cầu của Hoàng)",
+            "evidence_review": null,
+            "checks": {},
+            "check_refs": {}
+          },
+          "local": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "All observed PostgreSQL Persistent Disks use the approved StorageClass and CMEK.",
+            "evidence_sha256": "40ed1b65a94191fef0f30724f65712e853a5ca80af0a39ff2a03fce18a3aa14b",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          },
+          "remote": {
+            "status": "PASS",
+            "scope": "Namespace/vleague",
+            "reason": "All observed PostgreSQL Persistent Disks use the approved StorageClass and CMEK.",
+            "evidence_sha256": "40ed1b65a94191fef0f30724f65712e853a5ca80af0a39ff2a03fce18a3aa14b",
+            "diagnostics": {
+              "violations": [],
+              "review_items": [],
+              "collection_errors": []
+            },
+            "checks": {}
+          }
+        },
+        "agreement": {
+          "manual": {
+            "status": "Chưa đủ bằng chứng",
+            "note": "Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local."
+          },
+          "remote": {
+            "status": "Khớp",
+            "note": "Cùng cấu hình, phạm vi, trạng thái và bằng chứng."
+          }
+        }
+      },
+      "change": "Cần kết quả Local đúng phạm vi tại cả hai mốc."
+    }
+  ]
+}

@@ -1,0 +1,1647 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đối chiếu CIS GKE — vleague-gke-standard</title>
+<style>
+:root { color-scheme:light; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; color:#171717; background:#f8fafc }
+* { box-sizing:border-box }
+body { margin:0 }
+main { max-width:86rem; margin:auto; padding:2.5rem 1.25rem 3rem }
+header { background:#fff; border:1px solid #e2e8f0; border-radius:.75rem; padding:1.35rem 1.5rem }
+.header-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem }
+h1 { font-size:1.75rem; line-height:1.2; margin:0; color:#0f172a }
+h2 { font-size:1.15rem; margin:0 0 .75rem; color:#0f172a }
+h3 { font-size:.95rem; margin:.75rem 0 .3rem; color:#0f172a }
+p { margin:.35rem 0; overflow-wrap:anywhere; color:#334155 }
+dl { margin:.5rem 0 }
+dt { color:#64748b; font-size:.84rem; margin-top:.45rem }
+dd { margin:0; overflow-wrap:anywhere; font-size:.9rem }
+.muted { color:#64748b }
+.fixture-pill { display:inline-block; font-size:.82rem; font-weight:650; padding:.2rem .65rem; border-radius:999px; background:#fff4dd; color:#7e4b08; border:1px solid #fcd34d }
+.overview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(20rem,1fr)); gap:.85rem; margin:1.15rem 0 }
+.overview-card { border:1px solid #e2e8f0; border-radius:.75rem; background:#fff; padding:1rem 1.15rem }
+.overview-head { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; margin-bottom:.65rem }
+.overview-head h2 { margin:0; font-size:1.05rem }
+.pill-row { display:flex; flex-wrap:wrap; gap:.45rem }
+.stat-pill { display:inline-flex; align-items:center; gap:.35rem; padding:.25rem .6rem; border-radius:.5rem; font-size:.84rem; font-weight:650; border:1px solid #cbd5e1; background:#f8fafc }
+.stat-pill strong { font-size:1rem }
+.milestones { display:grid; grid-template-columns:repeat(auto-fit,minmax(18rem,1fr)); gap:.85rem; margin:1.15rem 0 }
+section, article { border:1px solid #e2e8f0; border-radius:.75rem; background:#fff; padding:1.15rem 1.25rem }
+article { margin:.95rem 0 }
+.section-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem; margin-bottom:.75rem }
+.section-head h2 { margin:0 }
+.toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-bottom:.9rem }
+.filter-btn, .action-btn { appearance:none; border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:999px; padding:.28rem .75rem; font:inherit; font-size:.83rem; font-weight:600; cursor:pointer }
+.filter-btn:hover, .action-btn:hover { background:#f1f5f9 }
+.filter-btn.active { background:#0f172a; color:#fff; border-color:#0f172a }
+.action-btn { margin-left:auto }
+.count-note { font-size:.85rem; color:#64748b }
+.scroll { overflow:auto }
+table { border-collapse:collapse; min-width:60rem; width:100%; text-align:left }
+th, td { padding:.75rem .55rem; border-bottom:1px solid #e2e8f0; vertical-align:top }
+th { background:#f8fafc; color:#475569; font-weight:650; font-size:.85rem }
+th:first-child, td:first-child { white-space:nowrap; font-variant-numeric:tabular-nums }
+.control { max-width:18rem }
+.status-cell { min-width:6.8rem }
+.sub-line { font-size:.82rem; margin:.35rem 0 0; color:#475569 }
+.agree-line { font-size:.84rem; margin:.3rem 0 }
+.badge { display:inline-block; padding:.12rem .55rem; border-radius:999px; font-weight:650; font-size:.78rem; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; white-space:nowrap }
+.badge.mini { font-size:.72rem; padding:.05rem .42rem }
+.PASS { color:#13613b; background:#e8f7ee; border-color:#86efac }
+.FAIL { color:#941d24; background:#feecec; border-color:#fca5a5 }
+.REVIEW { color:#7e4b08; background:#fff4dd; border-color:#fcd34d }
+.ERROR { color:#6b21a8; background:#f3e8ff; border-color:#c084fc; border-style:dashed }
+.NA { color:#475569; background:#f1f5f9; border-color:#cbd5e1 }
+.agree-ok { color:#13613b; font-weight:600 }
+.agree-diff { color:#941d24; font-weight:600 }
+.agree-wait { color:#64748b }
+details { margin-top:.5rem }
+summary { cursor:pointer; font-weight:600; font-size:.86rem; color:#334155 }
+code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem .3rem; border-radius:.3rem; font-size:.84em }
+@media print {
+  body { background:#fff }
+  main { max-width:none; padding:.5rem }
+  .toolbar, .action-btn { display:none !important }
+  header, section, article, .overview-card { box-shadow:none; break-inside:avoid }
+  tr { break-inside:avoid }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="header-top">
+      <h1>Đối chiếu CIS GKE (Before → After)</h1>
+      
+    </div>
+    <p class="muted">cis-gke-vleague-lab / vleague-gke-standard / asia-southeast1-a / vleague</p>
+    <p>GKE Standard v2.0.0 · 12 tiêu chí · Đối chiếu Manual ↔ Local ↔ Remote</p>
+  </header>
+
+  <div class="overview-grid" aria-label="Tổng hợp trạng thái Before và After">
+    
+    <div class="overview-card">
+      <div class="overview-head">
+        <h2>Before (Baseline)</h2>
+        <span class="muted">Remote CLI</span>
+      </div>
+      
+      <div class="pill-row">
+        
+        <span class="stat-pill PASS">PASS <strong>4</strong></span>
+        
+        <span class="stat-pill FAIL">FAIL <strong>4</strong></span>
+        
+        <span class="stat-pill REVIEW">REVIEW <strong>4</strong></span>
+        
+        <span class="stat-pill NA">N/A <strong>0</strong></span>
+        
+        <span class="stat-pill ERROR">ERROR <strong>0</strong></span>
+        
+      </div>
+      
+    </div>
+    
+    <div class="overview-card">
+      <div class="overview-head">
+        <h2>After (Hardened)</h2>
+        <span class="muted">Local CLI</span>
+      </div>
+      
+      <div class="pill-row">
+        
+        <span class="stat-pill PASS">PASS <strong>8</strong></span>
+        
+        <span class="stat-pill FAIL">FAIL <strong>0</strong></span>
+        
+        <span class="stat-pill REVIEW">REVIEW <strong>4</strong></span>
+        
+        <span class="stat-pill NA">N/A <strong>0</strong></span>
+        
+        <span class="stat-pill ERROR">ERROR <strong>0</strong></span>
+        
+      </div>
+      
+    </div>
+    
+  </div>
+
+  <div class="milestones">
+  
+    <section>
+      <h2>Mốc Before</h2>
+      <p>Đã xác nhận bởi Nhóm 03 (Thắng, Hoàng, Thái)</p>
+      
+      
+      <details>
+        <summary>Remote CLI</summary>
+        
+        <dl>
+          
+          <dt>measured_at</dt>
+          <dd>2026-12-09 23:37:39 +07:00 (16:37:39 UTC)</dd>
+          
+          <dt>confirmed_by</dt>
+          <dd><code>Bùi Ngọc Thái (GitHub Actions run 48351388743)</code></dd>
+          
+          <dt>cli_commit</dt>
+          <dd><code>eeb26717a361340a7a3e337e2608092b6842f354</code></dd>
+          
+          <dt>manifest_revision</dt>
+          <dd><code>baseline@6bae343</code></dd>
+          
+          <dt>app_commit</dt>
+          <dd><code>94a2bb7a41d6d5fcb160f9ef14d2aa267184af52</code></dd>
+          
+          <dt>web_digest</dt>
+          <dd><code>b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd</code></dd>
+          
+          <dt>api_digest</dt>
+          <dd><code>3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475</code></dd>
+          
+          <dt>policy_sha256</dt>
+          <dd><code>06dd0f14911f7cca6f273771c5e222003ff680b2225300301db0cbd3d4c77c78</code></dd>
+          
+        </dl>
+      </details>
+      
+      
+      <details><summary>Bằng chứng vận hành FE/API/DB</summary>
+        <ul><li>../docs/completed/thang-evidence/before-20261210-164305/08-app-health-http.txt</li></ul>
+      </details>
+      
+    </section>
+  
+    <section>
+      <h2>Mốc After</h2>
+      <p>Đã xác nhận bởi Nhóm 03 (Thắng, Hoàng, Thái)</p>
+      
+      
+      <details>
+        <summary>Manual Audit</summary>
+        
+        <dl>
+          
+          <dt>measured_at</dt>
+          <dd>2026-12-10 20:56:15 +07:00 (13:56:15 UTC)</dd>
+          
+          <dt>confirmed_by</dt>
+          <dd><code>Trần Nguyễn Việt Hoàng (Manual Audit)</code></dd>
+          
+          <dt>cli_commit</dt>
+          <dd><code>38ecb965983ed1709079721386d47fda2667c62b</code></dd>
+          
+          <dt>manifest_revision</dt>
+          <dd><code>hardened@2e2fff8</code></dd>
+          
+          <dt>app_commit</dt>
+          <dd><code>94a2bb7a41d6d5fcb160f9ef14d2aa267184af52</code></dd>
+          
+          <dt>web_digest</dt>
+          <dd><code>b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd</code></dd>
+          
+          <dt>api_digest</dt>
+          <dd><code>3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475</code></dd>
+          
+          <dt>policy_sha256</dt>
+          <dd><code>06dd0f14911f7cca6f273771c5e222003ff680b2225300301db0cbd3d4c77c78</code></dd>
+          
+        </dl>
+      </details>
+      
+      <details>
+        <summary>Local CLI</summary>
+        
+        <dl>
+          
+          <dt>measured_at</dt>
+          <dd>2026-12-10 20:56:33 +07:00 (13:56:33 UTC)</dd>
+          
+          <dt>confirmed_by</dt>
+          <dd><code>Trần Nguyễn Việt Hoàng (Local CLI)</code></dd>
+          
+          <dt>cli_commit</dt>
+          <dd><code>38ecb965983ed1709079721386d47fda2667c62b</code></dd>
+          
+          <dt>manifest_revision</dt>
+          <dd><code>hardened@2e2fff8</code></dd>
+          
+          <dt>app_commit</dt>
+          <dd><code>94a2bb7a41d6d5fcb160f9ef14d2aa267184af52</code></dd>
+          
+          <dt>web_digest</dt>
+          <dd><code>b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd</code></dd>
+          
+          <dt>api_digest</dt>
+          <dd><code>3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475</code></dd>
+          
+          <dt>policy_sha256</dt>
+          <dd><code>06dd0f14911f7cca6f273771c5e222003ff680b2225300301db0cbd3d4c77c78</code></dd>
+          
+        </dl>
+      </details>
+      
+      <details>
+        <summary>Remote CLI</summary>
+        
+        <dl>
+          
+          <dt>measured_at</dt>
+          <dd>2026-12-10 21:19:30 +07:00 (14:19:30 UTC)</dd>
+          
+          <dt>confirmed_by</dt>
+          <dd><code>Bùi Ngọc Thái (GitHub Actions run 48566350258)</code></dd>
+          
+          <dt>cli_commit</dt>
+          <dd><code>38ecb965983ed1709079721386d47fda2667c62b</code></dd>
+          
+          <dt>manifest_revision</dt>
+          <dd><code>hardened@2e2fff8</code></dd>
+          
+          <dt>app_commit</dt>
+          <dd><code>94a2bb7a41d6d5fcb160f9ef14d2aa267184af52</code></dd>
+          
+          <dt>web_digest</dt>
+          <dd><code>b0f52a627cd2a818d79c5cb2ee2ce3e768bacd730d10bdc9cc9a5adcbd3757dd</code></dd>
+          
+          <dt>api_digest</dt>
+          <dd><code>3775366a1be8447bc7407b0358f9fcdb2893d95d24f218005294560c70f36475</code></dd>
+          
+          <dt>policy_sha256</dt>
+          <dd><code>06dd0f14911f7cca6f273771c5e222003ff680b2225300301db0cbd3d4c77c78</code></dd>
+          
+        </dl>
+      </details>
+      
+      
+      <details><summary>Bằng chứng vận hành FE/API/DB</summary>
+        <ul><li>../docs/completed/thang-evidence/after-20261210-165103/08-app-health-http.txt</li><li>../docs/completed/thang-evidence/wave3-verify-netpol.txt</li></ul>
+      </details>
+      
+    </section>
+  
+  </div>
+
+  
+
+  <section>
+    <div class="section-head">
+      <h2>Kết quả từng tiêu chí (12)</h2>
+      <span class="count-note" id="visible-count">Đang hiển thị 12/12 tiêu chí</span>
+    </div>
+    <div class="toolbar" role="toolbar" aria-label="Bộ lọc bảng đối chiếu">
+      <button type="button" class="filter-btn active" data-filter="all">Tất cả</button>
+      <button type="button" class="filter-btn" data-filter="changed">Có thay đổi Before → After</button>
+      <button type="button" class="filter-btn" data-filter="attention">Còn FAIL / REVIEW / ERROR</button>
+      <button type="button" class="filter-btn" data-filter="mismatch">Có khác biệt nguồn</button>
+      <button type="button" class="action-btn" id="toggle-details">Mở tất cả đối chiếu</button>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr>
+        <th scope="col">CIS ID</th><th scope="col">Tiêu chí</th>
+        
+        
+        <th scope="col">Before Remote</th>
+        <th scope="col">After Manual</th>
+        <th scope="col">After Local</th>
+        <th scope="col">After Remote</th>
+        <th scope="col">Thay đổi và đối chiếu</th>
+      </tr></thead>
+      <tbody>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="0" data-attention="1" data-mismatch="0">
+        <th scope="row">4.1.2</th>
+        <td class="control"><strong>Ensure access to Secrets is minimized and granted only where required</strong><p class="muted">Level 1 · CIS Manual</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td>
+          <strong>REVIEW → REVIEW</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>a2300577eabf0454b64e93ea5bd0560cd856e726e9fc2a2b34a1a6dc0549a2ca</code></p>
+              
+                <p>ClusterRoleBinding/cluster-admin → system:masters: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/cnpg-cloudnative-pg → cnpg-cloudnative-pg: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/external-secrets-cert-controller → external-secrets-cert-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/external-secrets-controller → external-secrets: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:controller:generic-garbage-collector → generic-garbage-collector: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:controller:namespace-controller → namespace-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:controller:resourcequota-controller → resourcequota-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:gcp-controller-manager → system:gcp-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:controller:glbc: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:l7-lb-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:l7-lb-controller-neg: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:l4-lb-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:kubestore-collector → system:kubestore-collector: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/traefik-traefik → traefik: verify the need for this exact Secret read grant.</p><p>RoleBinding/vleague-postgres → vleague-postgres: verify the need for this exact Secret read grant.</p><p>Confirm membership and need for in-scope groups with Secret access.</p>
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · RBAC ghi nhận quyền đọc Secret qua cluster-admin và RoleBinding của CloudNativePG. Quyền CNPG giới hạn theo tên Secret. Còn thiếu xác nhận nhu cầu và danh tính của các grant trong phạm vi.</p>
+              <p>Bằng chứng: evidence/rbac-reviewed.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>a2300577eabf0454b64e93ea5bd0560cd856e726e9fc2a2b34a1a6dc0549a2ca</code></p>
+              
+                <p>ClusterRoleBinding/cluster-admin → system:masters: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/cnpg-cloudnative-pg → cnpg-cloudnative-pg: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/external-secrets-cert-controller → external-secrets-cert-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/external-secrets-controller → external-secrets: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:controller:generic-garbage-collector → generic-garbage-collector: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:controller:namespace-controller → namespace-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:controller:resourcequota-controller → resourcequota-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:gcp-controller-manager → system:gcp-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:controller:glbc: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:l7-lb-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:l7-lb-controller-neg: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:l4-lb-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:kubestore-collector → system:kubestore-collector: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/traefik-traefik → traefik: verify the need for this exact Secret read grant.</p><p>RoleBinding/vleague-postgres → vleague-postgres: verify the need for this exact Secret read grant.</p><p>Confirm membership and need for in-scope groups with Secret access.</p>
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>a2300577eabf0454b64e93ea5bd0560cd856e726e9fc2a2b34a1a6dc0549a2ca</code></p>
+              
+                <p>ClusterRoleBinding/cluster-admin → system:masters: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/cnpg-cloudnative-pg → cnpg-cloudnative-pg: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/external-secrets-cert-controller → external-secrets-cert-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/external-secrets-controller → external-secrets: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:cloud-controller-manager → system:cloud-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:controller:generic-garbage-collector → generic-garbage-collector: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:controller:namespace-controller → namespace-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:controller:resourcequota-controller → resourcequota-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:gcp-controller-manager → system:gcp-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:gke-common-webhooks → system:gke-common-webhooks: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:controller:glbc: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:l7-lb-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:l7-lb-controller-neg: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:glbc-status → system:l4-lb-controller: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:kube-controller-manager → system:kube-controller-manager: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/system:kubestore-collector → system:kubestore-collector: verify the need for this exact Secret read grant.</p><p>ClusterRoleBinding/traefik-traefik → traefik: verify the need for this exact Secret read grant.</p><p>RoleBinding/vleague-postgres → vleague-postgres: verify the need for this exact Secret read grant.</p><p>Confirm membership and need for in-scope groups with Secret access.</p>
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="1" data-attention="0" data-mismatch="0">
+        <th scope="row">4.1.4</th>
+        <td class="control"><strong>Ensure that default service accounts are not actively used</strong><p class="muted">Level 1 · CIS Automated</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge FAIL">FAIL</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td>
+          <strong>FAIL → PASS</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · One or more workloads or bindings violate the default service account policy.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>7a9a4abc0818816bf4ab4111cf2099707da6d0e215b89a3190da1421ef8e13ec</code></p>
+              
+                <p>Deployment/vleague-api: uses_default_service_account</p><p>Deployment/vleague-api: pod_spec_does_not_disable_token_automount</p><p>Deployment/vleague-web: uses_default_service_account</p><p>Deployment/vleague-web: pod_spec_does_not_disable_token_automount</p><p>Job/vleague-migration: uses_default_service_account</p><p>Job/vleague-migration: pod_spec_does_not_disable_token_automount</p><p>Pod/vleague-api-66cfc9494f-qq99c: uses_default_service_account</p><p>Pod/vleague-api-66cfc9494f-qq99c: pod_spec_does_not_disable_token_automount</p><p>Pod/vleague-web-76fcb8666c-cnxhg: uses_default_service_account</p><p>Pod/vleague-web-76fcb8666c-cnxhg: pod_spec_does_not_disable_token_automount</p><p>ReplicaSet/vleague-api-66cfc9494f: uses_default_service_account</p><p>ReplicaSet/vleague-api-66cfc9494f: pod_spec_does_not_disable_token_automount</p><p>ReplicaSet/vleague-web-76fcb8666c: uses_default_service_account</p><p>ReplicaSet/vleague-web-76fcb8666c: pod_spec_does_not_disable_token_automount</p>
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · Web, API, Job migration và Pod PostgreSQL đang dùng ServiceAccount riêng. Các ReplicaSet lịch sử dùng default có 0 replica. Không thấy binding tới ServiceAccount default của namespace vleague trong tài liệu RBAC đã đọc.</p>
+              <p>Bằng chứng: evidence/controllers.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · Workloads and direct bindings meet the checks in the selected namespace.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>e351d63d2131cd2d8153a9834a76653959b043f526eecf9b5be6a7d215f4738c</code></p>
+              
+                
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Workloads and direct bindings meet the checks in the selected namespace.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>e351d63d2131cd2d8153a9834a76653959b043f526eecf9b5be6a7d215f4738c</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="1" data-attention="1" data-mismatch="0">
+        <th scope="row">4.1.5</th>
+        <td class="control"><strong>Ensure service account tokens are mounted only when Pods require Kubernetes API access</strong><p class="muted">Level 1 · CIS Manual</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge FAIL">FAIL</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td>
+          <strong>FAIL → REVIEW</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · One or more in-scope resources violate the check.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>19f54c0859eed5270e07b994e066e3b96ffe5e6515ce57142cfa9004b24f6fd4</code></p>
+              
+                <p>Deployment/vleague-api: Kubernetes API token configured without a documented need.</p><p>Deployment/vleague-web: Kubernetes API token configured without a documented need.</p><p>Job/vleague-migration: Kubernetes API token configured without a documented need.</p><p>Pod/vleague-api-66cfc9494f-qq99c: Kubernetes API token configured without a documented need.</p><p>Pod/vleague-web-76fcb8666c-cnxhg: Kubernetes API token configured without a documented need.</p><p>ReplicaSet/vleague-api-66cfc9494f: Kubernetes API token configured without a documented need.</p><p>ReplicaSet/vleague-web-76fcb8666c: Kubernetes API token configured without a documented need.</p><p>Pod/vleague-postgres-1: confirm dedicated account and least privilege RBAC.</p>
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · Web, API và Job migration đã tắt automount và không có projected API token. PostgreSQL có token để dùng Kubernetes API và RoleBinding riêng. Còn thiếu phê duyệt quyền API của CNPG.</p>
+              <p>Bằng chứng: evidence/workload-projection.json · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>978709717cde00deded6ff242079ca4acc1930b188641eda5dd4c7964f3a5f96</code></p>
+              
+                <p>Pod/vleague-postgres-1: confirm dedicated account and least privilege RBAC.</p>
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>978709717cde00deded6ff242079ca4acc1930b188641eda5dd4c7964f3a5f96</code></p>
+              
+                <p>Pod/vleague-postgres-1: confirm dedicated account and least privilege RBAC.</p>
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="1" data-attention="0" data-mismatch="0">
+        <th scope="row">4.2.1</th>
+        <td class="control"><strong>Enforce baseline or restricted Pod Security Standards on workload namespaces</strong><p class="muted">Level 1 · CIS Manual</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge FAIL">FAIL</span>
+  
+  <p class="sub-line">Lab dry-run <span class="badge mini FAIL">FAIL</span></p>
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  <p class="sub-line">Lab dry-run <span class="badge mini REVIEW">REVIEW</span></p>
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  <p class="sub-line">Lab dry-run <span class="badge mini REVIEW">REVIEW</span></p>
+</td>
+        <td>
+          <strong>FAIL → PASS</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · One or more in-scope resources violate the check.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>143af3214f4c4589a0668d9a2bced3b7fd00f30fb88ca69e892dd606e238f1ec</code></p>
+              
+                <p>Namespace must enforce baseline or restricted.</p>
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · Namespace vleague có nhãn pod-security.kubernetes.io/enforce=baseline. Bằng chứng bổ sung server-side dry-run đang chờ.</p>
+              <p>Bằng chứng: evidence/after-20261210-205328/05-identity-pss-securitycontext.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · Namespace enforces a CIS-compliant Pod Security Standards profile.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>d170f52ed25b1269469ab9bcf167ee565ef865d25712406d58fcd168ecb4128e</code></p>
+              
+                
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Namespace enforces a CIS-compliant Pod Security Standards profile.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>d170f52ed25b1269469ab9bcf167ee565ef865d25712406d58fcd168ecb4128e</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="0" data-attention="0" data-mismatch="0">
+        <th scope="row">4.3.1</th>
+        <td class="control"><strong>Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico</strong><p class="muted">Level 1 · CIS Manual</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td>
+          <strong>PASS → PASS</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>GKE Cluster/vleague-gke-standard · A supported GKE NetworkPolicy enforcement mechanism is enabled.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>d96040ea0a6ff8f2fced56ba6a7a32267e835ef3ed09f49547aa45e0b715608b</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>GKE Cluster/vleague-gke-standard · GKE dùng ADVANCED_DATAPATH (Dataplane V2), có cơ chế thực thi NetworkPolicy.</p>
+              <p>Bằng chứng: evidence/after-20261210-205328/01-cluster-dataplane-wif.yaml · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>GKE Cluster/vleague-gke-standard · A supported GKE NetworkPolicy enforcement mechanism is enabled.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>d96040ea0a6ff8f2fced56ba6a7a32267e835ef3ed09f49547aa45e0b715608b</code></p>
+              
+                
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>GKE Cluster/vleague-gke-standard · A supported GKE NetworkPolicy enforcement mechanism is enabled.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>d96040ea0a6ff8f2fced56ba6a7a32267e835ef3ed09f49547aa45e0b715608b</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="1" data-attention="0" data-mismatch="0">
+        <th scope="row">4.3.2</th>
+        <td class="control"><strong>Define default deny NetworkPolicies for each workload namespace</strong><p class="muted">Level 2 · CIS Automated</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  <p class="sub-line">Lab default-deny <span class="badge mini FAIL">FAIL</span></p>
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  <p class="sub-line">Lab default-deny <span class="badge mini REVIEW">REVIEW</span></p>
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  <p class="sub-line">Lab default-deny <span class="badge mini REVIEW">REVIEW</span></p>
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  <p class="sub-line">Lab default-deny <span class="badge mini REVIEW">REVIEW</span></p>
+  
+</td>
+        <td>
+          <strong>PASS → PASS · Lab FAIL → REVIEW</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · A supported GKE NetworkPolicy enforcement mechanism is enabled.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>b2eba5dcc44d274f1fc8f0b2f21aea793fe6d08e536ac59d97260d18e2747e51</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · Dataplane V2 thực thi NetworkPolicy. Có default-deny toàn namespace cho Ingress/Egress, các allow policy và HTTP 200 ở Web/API. Còn thiếu phép thử luồng bị chặn nên phần kiểm chứng lab là REVIEW.</p>
+              <p>Bằng chứng: evidence/after-20261210-205328/07-networkpolicies.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              <p>cis_enforcement: evidence/after-20261210-205328/01-cluster-dataplane-wif.yaml</p><p>lab_default_deny: evidence/after-20261210-205328/07-networkpolicies.txt</p>
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · A supported GKE NetworkPolicy enforcement mechanism is enabled.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>92b6182293c1cbc2510da7a54e50ce063a72b614e2b777734256c3efd1f863c3</code></p>
+              
+                
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · A supported GKE NetworkPolicy enforcement mechanism is enabled.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>92b6182293c1cbc2510da7a54e50ce063a72b614e2b777734256c3efd1f863c3</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="1" data-attention="0" data-mismatch="0">
+        <th scope="row">4.4.1</th>
+        <td class="control"><strong>Prefer using secrets as files over secrets as environment variables</strong><p class="muted">Level 2 · CIS Automated</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge FAIL">FAIL</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td>
+          <strong>FAIL → PASS</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · One or more in-scope resources violate the check.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>4319177dd739c8c0d85c0536ce635af41d634d6bce5ab4947d5b9f8ebc661897</code></p>
+              
+                <p>Deployment/vleague-api/api</p><p>ReplicaSet/vleague-api-66cfc9494f/api</p><p>Job/vleague-migration/prisma-migrate</p><p>Pod/vleague-api-66cfc9494f-qq99c/api</p>
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · API và Job migration mount Secret chỉ đọc tại /run/secrets/vleague. Các Pod hiện hành không truyền Secret qua secretKeyRef hoặc secretRef dưới dạng biến môi trường. SECRETS_DIR là tên cấu hình đường dẫn.</p>
+              <p>Bằng chứng: evidence/workload-projection.json · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · No Secret environment references or known sensitive literals were found.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>963b4e476a36b6197b3b07dc8c64ec80004a535808f78c1646ed2312121c45f3</code></p>
+              
+                
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · No Secret environment references or known sensitive literals were found.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>963b4e476a36b6197b3b07dc8c64ec80004a535808f78c1646ed2312121c45f3</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="0" data-attention="1" data-mismatch="0">
+        <th scope="row">4.4.2</th>
+        <td class="control"><strong>Use Secret Manager for external workload secret storage</strong><p class="muted">Level 2 · CIS Manual</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td>
+          <strong>REVIEW → REVIEW</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>8fc88ecd3dbd14cd001562664f9e7b4749217235bb8da8b49ce5daae89193e92</code></p>
+              
+                <p>ESO equivalence and least-privilege review await matching sign-off.</p>
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · Hai ExternalSecret đang SecretSynced qua SecretStore hợp lệ. SecretStore dùng vleague-eso-sa ánh xạ sang sa-eso-vleague, API/migration mount Secret đích. Còn thiếu xác nhận giải pháp tương đương của nhóm.</p>
+              <p>Bằng chứng: evidence/eso-workloadidentity.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>275f55ad1e866774cdf60640e0089337783877526b7e71dff2858f0778ba8a50</code></p>
+              
+                <p>ESO equivalence and least-privilege review await matching sign-off.</p>
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>275f55ad1e866774cdf60640e0089337783877526b7e71dff2858f0778ba8a50</code></p>
+              
+                <p>ESO equivalence and least-privilege review await matching sign-off.</p>
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="1" data-attention="0" data-mismatch="0">
+        <th scope="row">4.6.3</th>
+        <td class="control"><strong>Require hardened security contexts for all workload Pods and containers</strong><p class="muted">Level 2 · CIS Manual</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td>
+          <strong>REVIEW → PASS</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>9385a21536531d9322dc1be5c5f54554491f7d4752c73d56b268752e9760fce8</code></p>
+              
+                <p>Deployment/vleague-api/regular/api: confirm or harden run_as_non_root.</p><p>Deployment/vleague-api/regular/api: confirm or harden privileged.</p><p>Deployment/vleague-api/regular/api: confirm or harden allow_privilege_escalation.</p><p>Deployment/vleague-api/regular/api: confirm or harden capabilities.</p><p>Deployment/vleague-api/regular/api: confirm or harden seccomp.</p><p>Deployment/vleague-web/regular/web: confirm or harden run_as_non_root.</p><p>Deployment/vleague-web/regular/web: confirm or harden privileged.</p><p>Deployment/vleague-web/regular/web: confirm or harden allow_privilege_escalation.</p><p>Deployment/vleague-web/regular/web: confirm or harden capabilities.</p><p>Deployment/vleague-web/regular/web: confirm or harden seccomp.</p><p>Job/vleague-migration/regular/prisma-migrate: confirm or harden run_as_non_root.</p><p>Job/vleague-migration/regular/prisma-migrate: confirm or harden privileged.</p><p>Job/vleague-migration/regular/prisma-migrate: confirm or harden allow_privilege_escalation.</p><p>Job/vleague-migration/regular/prisma-migrate: confirm or harden capabilities.</p><p>Job/vleague-migration/regular/prisma-migrate: confirm or harden seccomp.</p><p>Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden run_as_non_root.</p><p>Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden privileged.</p><p>Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden allow_privilege_escalation.</p><p>Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden capabilities.</p><p>Pod/vleague-api-66cfc9494f-qq99c/regular/api: confirm or harden seccomp.</p><p>Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden run_as_non_root.</p><p>Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden privileged.</p><p>Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden allow_privilege_escalation.</p><p>Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden capabilities.</p><p>Pod/vleague-web-76fcb8666c-cnxhg/regular/web: confirm or harden seccomp.</p><p>ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden run_as_non_root.</p><p>ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden privileged.</p><p>ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden allow_privilege_escalation.</p><p>ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden capabilities.</p><p>ReplicaSet/vleague-api-66cfc9494f/regular/api: confirm or harden seccomp.</p><p>ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden run_as_non_root.</p><p>ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden privileged.</p><p>ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden allow_privilege_escalation.</p><p>ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden capabilities.</p><p>ReplicaSet/vleague-web-76fcb8666c/regular/web: confirm or harden seccomp.</p>
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · Đọc securityContext hiệu lực của Pod và container hiện hành, kể cả init container của CNPG. Đều non-root, privileged=false, allowPrivilegeEscalation=false, drop ALL và seccomp RuntimeDefault.</p>
+              <p>Bằng chứng: evidence/workload-projection.json · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · Observed Pod and container security contexts satisfy the lab hardening checks.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>6f90c87bc6f8c7f6ff7f67e386bda3cfc8238e7c01f936504f1b8b8da8c4d863</code></p>
+              
+                
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Observed Pod and container security contexts satisfy the lab hardening checks.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>6f90c87bc6f8c7f6ff7f67e386bda3cfc8238e7c01f936504f1b8b8da8c4d863</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="0" data-attention="1" data-mismatch="0">
+        <th scope="row">4.6.4</th>
+        <td class="control"><strong>Avoid deploying workloads in the default namespace</strong><p class="muted">Level 2 · CIS Manual</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge REVIEW">REVIEW</span>
+  
+  
+</td>
+        <td>
+          <strong>REVIEW → REVIEW</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>f0efeee9221276f106cc392fb0cb8e42a10d31263c8506b647f3035df8798903</code></p>
+              
+                <p>default/RoleBinding/cis-auditor-inventory-read: confirm workload ownership.</p><p>default: manual Secret inventory confirmation is missing.</p><p>vleague: manual Secret inventory confirmation is missing.</p><p>vleague: namespace governance confirmation is missing.</p>
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · Workload VLeague quan sát được nằm ở namespace vleague. Kiểm kê default chỉ thấy Service kubernetes trong các loại đã đối chiếu. Còn thiếu bằng chứng quản trị namespace và kiểm kê metadata Secret.</p>
+              <p>Bằng chứng: evidence/default-inventory.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>866903a8f326c9ffd1d88063158303e6eca847372a68c86353b046363495a66c</code></p>
+              
+                <p>default/RoleBinding/cis-auditor-inventory-read: confirm workload ownership.</p><p>default: manual Secret inventory confirmation is missing.</p><p>vleague: manual Secret inventory confirmation is missing.</p><p>vleague: namespace governance confirmation is missing.</p>
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · Evidence or a reviewer confirmation is still required.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>866903a8f326c9ffd1d88063158303e6eca847372a68c86353b046363495a66c</code></p>
+              
+                <p>default/RoleBinding/cis-auditor-inventory-read: confirm workload ownership.</p><p>default: manual Secret inventory confirmation is missing.</p><p>vleague: manual Secret inventory confirmation is missing.</p><p>vleague: namespace governance confirmation is missing.</p>
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="0" data-attention="0" data-mismatch="0">
+        <th scope="row">5.1.1</th>
+        <td class="control"><strong>Enable Artifact Analysis scanning for Artifact Registry container images</strong><p class="muted">Level 2 · CIS Automated</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td>
+          <strong>PASS → PASS</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · The Artifact Registry repositories used by in-scope images have active scanning.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>d620d74fc8aee0b371e065f8eba96161f45d39bc6706834295a8eaf7cf3f7bf9</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · Artifact Registry của image VLeague báo SCANNING_ACTIVE. Digest FE và API khớp image đang deploy. Scanning là trạng thái bật kiểm tra, không phải kết luận về CVE.</p>
+              <p>Bằng chứng: evidence/scanning-repo.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · The Artifact Registry repositories used by in-scope images have active scanning.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>55a6020e1bcf8154409773f912c3df3e306314a705bd0cb35a53fa0e27a9b172</code></p>
+              
+                
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · The Artifact Registry repositories used by in-scope images have active scanning.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>55a6020e1bcf8154409773f912c3df3e306314a705bd0cb35a53fa0e27a9b172</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      
+      
+      
+      
+      
+      <tr class="compare-row" data-changed="0" data-attention="0" data-mismatch="0">
+        <th scope="row">5.9.1</th>
+        <td class="control"><strong>Use CMEK protected StorageClasses for GKE Persistent Disk volumes</strong><p class="muted">Level 2 · CIS Manual</p></td>
+        
+        
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td class="status-cell">
+  <span class="badge PASS">PASS</span>
+  
+  
+</td>
+        <td>
+          <strong>PASS → PASS</strong>
+          
+          
+          
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu Before</summary>
+            
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · All observed PostgreSQL Persistent Disks use the approved StorageClass and CMEK.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>40ed1b65a94191fef0f30724f65712e853a5ca80af0a39ff2a03fce18a3aa14b</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+          
+          
+          
+          <p class="agree-line">
+            After:
+            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+          </p>
+          
+          
+          <details class="compare-detail">
+            <summary>Bằng chứng và đối chiếu After</summary>
+            
+              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+            
+              <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
+            
+            
+              <h3>Manual Audit</h3>
+              <p>Namespace/vleague · PVC PostgreSQL Bound qua StorageClass pd-cmek. Compute Disk dùng khóa vleague-pd-cmek, phiên bản 1.</p>
+              <p>Bằng chứng: evidence/after-20261210-205328/03-cmek-chain.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
+              
+              
+              
+              
+            
+              <h3>Local CLI</h3>
+              <p>Namespace/vleague · All observed PostgreSQL Persistent Disks use the approved StorageClass and CMEK.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>40ed1b65a94191fef0f30724f65712e853a5ca80af0a39ff2a03fce18a3aa14b</code></p>
+              
+                
+                
+              
+            
+              <h3>Remote CLI</h3>
+              <p>Namespace/vleague · All observed PostgreSQL Persistent Disks use the approved StorageClass and CMEK.</p>
+              
+              
+              
+              <p>SHA-256 bằng chứng: <code>40ed1b65a94191fef0f30724f65712e853a5ca80af0a39ff2a03fce18a3aa14b</code></p>
+              
+                
+                
+              
+            
+          </details>
+          
+          
+        </td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const rows = Array.from(document.querySelectorAll('.compare-row'));
+  const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+  const countEl = document.getElementById('visible-count');
+  const toggleBtn = document.getElementById('toggle-details');
+  const detailsList = Array.from(document.querySelectorAll('.compare-detail'));
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.filter;
+      buttons.forEach((b) => b.classList.toggle('active', b === btn));
+      let visible = 0;
+      rows.forEach((row) => {
+        const show = key === 'all' || row.dataset[key] === '1';
+        row.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (countEl) countEl.textContent = `Đang hiển thị ${visible}/${rows.length} tiêu chí`;
+    });
+  });
+  if (toggleBtn) {
+    let expanded = false;
+    toggleBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      detailsList.forEach((box) => { box.open = expanded; });
+      toggleBtn.textContent = expanded ? 'Thu gọn tất cả đối chiếu' : 'Mở tất cả đối chiếu';
+    });
+  }
+})();
+</script>
+</body>
+</html>
