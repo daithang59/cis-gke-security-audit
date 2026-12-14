@@ -45,7 +45,7 @@ Hình \ref{fig:ch3-system} minh họa mô hình kiến trúc tổng thể của 
 
 \chapterthreefigure[0.44\textheight]{ch3-system-architecture.pdf}{Mô hình kiến trúc tổng thể hệ thống đánh giá bảo mật GKE Standard}{fig:ch3-system}
 
-Trình tự thực thi của ba phương pháp (Manual, Automated Local và Remote Automated) đã được xác định tại Chương \ref{chap:methodology} (Hình \ref{fig:manual-workflow}--\ref{fig:remote-workflow}). Manual sử dụng \texttt{gcloud} và \texttt{kubectl}, còn Local và Remote dùng chung Python Audit Engine \texttt{cis-gke-audit}; cả ba đều truy vấn chỉ đọc qua Google Cloud API và Kubernetes API của cụm \texttt{vleague-gke-standard}~\mbox{\parencite{project-overview}}. Bảng \ref{tab:ch3-components} giải thích vai trò của từng thành phần trong mô hình.
+Trình tự thực thi của ba phương pháp (Manual, Automated Local và Remote Automated) đã được xác định tại Chương \ref{chap:methodology} (Hình \ref{fig:manual-workflow}--\ref{fig:remote-workflow}). Manual sử dụng \texttt{gcloud} và \texttt{kubectl}, còn Local và Remote dùng chung Python Audit Engine \texttt{cis-gke-audit}; cả ba đều truy vấn chỉ đọc qua Google Cloud API và Kubernetes API của cụm \texttt{vleague-gke-standard}~\mbox{\parencite{gke-cluster-api}}. Bảng \ref{tab:ch3-components} giải thích vai trò của từng thành phần trong mô hình.
 
 {\small\setstretch{1.08}
 \begin{longtable}{@{}L{4.0cm} L{10.6cm}@{}}
@@ -91,10 +91,10 @@ Hình \ref{fig:ch3-infra} trình bày kiến trúc hạ tầng Google Cloud và 
 \bottomrule
 \endlastfoot
 Dự án và cụm GKE & Project \texttt{cis-gke-vleague-lab}, cụm \texttt{vleague-gke-standard} (Zonal \texttt{asia-southeast1-a}), 2 Private Nodes \texttt{e2-standard-2} (Shielded Nodes, \texttt{GKE\_METADATA}, \texttt{sa-gke-nodes}). \\
-Mạng và Endpoint & Custom VPC \texttt{vleague-vpc} + Cloud NAT; Dataplane V2 (\texttt{ADVANCED\_DATAPATH}); \texttt{master\_authorized\_networks} chỉ mở IP quản trị (cấm \texttt{0.0.0.0/0}); bật GKE DNS-based endpoint (\texttt{*.gke.goog}) kiểm soát qua IAM + RBAC cho Remote Audit. \\
-Lưu trữ mã hóa & Cloud KMS \texttt{vleague-cmek-ring}/\texttt{vleague-pd-cmek} gắn với \texttt{StorageClass pd-cmek} (\texttt{pd.csi.storage.gke.io}, \texttt{WaitForFirstConsumer} -- CIS 5.9.1). \\
-Quản lý ảnh container & Artifact Registry \texttt{vleague-images} (\texttt{asia-southeast1}) bật \texttt{containerscanning.googleapis.com} (\texttt{SCANNING\_ACTIVE} -- CIS 5.1.1); 2 image digest build qua OIDC (run \texttt{48339149531}): \texttt{web@sha256:b0f52a62...3757dd} và \texttt{api@sha256:3775366a...70f36475}. \\
-Quản lý bí mật & 4 bí mật ứng dụng lưu trên Google Cloud Secret Manager, đồng bộ vào namespace \texttt{vleague} qua GKE WIF (\texttt{sa-eso-vleague}) và External Secrets Operator (CIS 4.4.2). \\
+Mạng và Endpoint & Custom VPC-native \texttt{vleague-vpc}~\mbox{\parencite{gke-vpc-native}} + Cloud NAT; Dataplane V2 (\texttt{ADVANCED\_DATAPATH})~\mbox{\parencite{gke-dataplane-v2}}; \texttt{master\_authorized\_networks} chỉ mở IP quản trị (cấm \texttt{0.0.0.0/0}); bật GKE DNS-based endpoint (\texttt{*.gke.goog}) kiểm soát qua IAM + RBAC cho Remote Audit. \\
+Lưu trữ mã hóa & Cloud KMS \texttt{vleague-cmek-ring}/\texttt{vleague-pd-cmek} gắn với \texttt{StorageClass pd-cmek} (\texttt{pd.csi.storage.gke.io}, \texttt{WaitForFirstConsumer} -- CIS 5.9.1)~\mbox{\parencite{gcp-cmek}}. \\
+Quản lý ảnh container & Artifact Registry \texttt{vleague-images} (\texttt{asia-southeast1}) bật \texttt{containerscanning.googleapis.com} (\texttt{SCANNING\_ACTIVE} -- CIS 5.1.1)~\mbox{\parencite{gcp-artifact-analysis}}; 2 image digest build qua OIDC (run \texttt{48339149531}): \texttt{web@sha256:b0f52a62...3757dd} và \texttt{api@sha256:3775366a...70f36475}. \\
+Quản lý bí mật & 4 bí mật ứng dụng lưu trên Google Cloud Secret Manager, đồng bộ vào namespace \texttt{vleague} qua GKE WIF (\texttt{sa-eso-vleague}) và External Secrets Operator (CIS 4.4.2)~\mbox{\parencite{eso-docs}}. \\
 Tên miền và TLS & \texttt{https://tnvhoang.id.vn} cấu hình Cloudflare SSL/TLS \textbf{Full (Strict)} kết cuối tại Traefik (\texttt{34.142.228.195}) bằng Cloudflare Origin Certificate. \\
 \end{longtable}
 }
@@ -102,7 +102,7 @@ Tên miền và TLS & \texttt{https://tnvhoang.id.vn} cấu hình Cloudflare SSL
 Ứng dụng VLeague (Frontend ReactJS/Vite chạy \texttt{nginx-unprivileged} UID 101 cổng 8080, Backend NestJS/Prisma UID 10001 cổng 8080, PostgreSQL 16 qua CloudNativePG) được tổ chức thành 4 tầng manifest độc lập trong \texttt{k8s/}:
 \begin{enumerate}[leftmargin=1.0cm,itemsep=1pt,parsep=0pt]
   \item \textbf{Tầng 1 (\texttt{k8s/cluster/}):} Khai báo \texttt{StorageClass pd-cmek} gắn khóa Cloud KMS \texttt{vleague-pd-cmek}.
-  \item \textbf{Tầng 2 (\texttt{k8s/addons/}):} Cài đặt Helm cố định phiên bản cho Traefik (\texttt{43.1.0}), External Secrets Operator (\texttt{2.15.0}) và CloudNativePG Operator (\texttt{0.29.2}) trên các namespace và ServiceAccount tách biệt (CIS 4.1.2).
+  \item \textbf{Tầng 2 (\texttt{k8s/addons/}):} Cài đặt Helm cố định phiên bản cho Traefik (\texttt{43.1.0}), External Secrets Operator (\texttt{2.15.0})~\mbox{\parencite{eso-docs}} và CloudNativePG Operator (\texttt{0.29.2})~\mbox{\parencite{cnpg-docs}} trên các namespace và ServiceAccount tách biệt (CIS 4.1.2).
   \item \textbf{Tầng 3 (\texttt{k8s/platform/}):} Khởi tạo namespace \texttt{vleague} (CIS 4.6.4), \texttt{SecretStore gcpsm-vleague-store}, hai \texttt{ExternalSecret} và cụm CNPG \texttt{vleague-postgres} dùng đĩa \texttt{pd-cmek} nội bộ (\texttt{ClusterIP :5432}).
   \item \textbf{Tầng 4 (\texttt{k8s/workloads/}):} Duy trì song song \texttt{baseline/} và \texttt{hardened/} (3 đợt cuốn chiếu) kèm bộ nạp \texttt{load-secrets.cjs} cho phép cùng một image digest đọc biến môi trường ở Baseline và tự động chuyển sang tệp mount \texttt{/run/secrets/vleague} ở Hardened.
 \end{enumerate}
@@ -152,7 +152,7 @@ kubectl get pv -o json
 Rà toàn bộ \texttt{Role}, \texttt{ClusterRole}, \texttt{RoleBinding} và \texttt{ClusterRoleBinding} có quy tắc cấp quyền \texttt{get}, \texttt{list} hoặc \texttt{watch} trên tài nguyên \texttt{secrets}. Tách bạch các grant bắt buộc của hệ thống (GKE, Traefik, ESO, CNPG) khỏi workload ứng dụng VLeague; ứng dụng VLeague không được có quyền RBAC đọc Secret và danh tính audit (\texttt{sa-cis-auditor}) phải bị từ chối khi thử \texttt{kubectl auth can-i list secrets}~\mbox{\sourcepage{cis-gke-standard-v2}{34--36}}.
 
 \chapterthreecheck{4.1.4 -- Workload không sử dụng ServiceAccount mặc định}
-Đọc trường \texttt{spec.\allowbreak serviceAccountName} trên Pod và mẫu workload (\texttt{vleague-web}, \texttt{vleague-api}, \texttt{vleague-migration}) trong namespace \texttt{vleague}, đồng thời kiểm tra ServiceAccount \texttt{default} không được gán quyền RBAC tường minh và đặt \texttt{automount\allowbreak ServiceAccountToken=false}~\mbox{\sourcepage{cis-gke-standard-v2}{40--41}}.
+Đọc trường \texttt{spec.\allowbreak service\allowbreak Account\allowbreak Name} trên Pod và mẫu workload (\texttt{vleague-web}, \texttt{vleague-api}, \texttt{vleague-migration}) trong namespace \texttt{vleague}, đồng thời xác nhận ServiceAccount \texttt{default} không được gán quyền RBAC tường minh và tắt tự động gắn token (\texttt{automount\allowbreak Service\allowbreak Account\allowbreak Token:\,false})~\mbox{\sourcepage{cis-gke-standard-v2}{40--41}}.
 
 \chapterthreecheck{4.1.5 -- Chỉ gắn token cho Pod cần gọi Kubernetes API}
 Tính giá trị automount hiệu lực (ưu tiên cấp Pod rồi tới ServiceAccount; bỏ trống mặc định là \texttt{true}) và rà \texttt{projected} volume có nguồn \texttt{serviceAccountToken}. Các workload Web, API và Migration không gọi Kubernetes API phải tắt hoàn toàn automount; riêng Pod cơ sở dữ liệu CNPG (\texttt{vleague-postgres-1}) cần gọi API để cập nhật trạng thái cụm nên dùng ServiceAccount riêng có quyền giới hạn và ghi nhận ngữ cảnh phê duyệt~\mbox{\sourcepage{cis-gke-standard-v2}{43--44}}. Hình \ref{fig:ch3-sa} minh họa cấu hình đề xuất cho workload không cần API.
@@ -162,12 +162,12 @@ Tính giá trị automount hiệu lực (ưu tiên cấp Pod rồi tới Service
 \subsection{Kiểm tra Pod Security và phân tách Workload (4.2.1, 4.6.3, 4.6.4)}
 
 \chapterthreecheck{4.2.1 -- Thực thi Pod Security Standards trên namespace \texttt{vleague}}
-Đọc nhãn \texttt{pod-security.kubernetes.io/enforce} trên namespace \texttt{vleague}. Đạt khi mức enforce là \texttt{baseline} hoặc \texttt{restricted}; thiếu nhãn hoặc chỉ gắn \texttt{warn}/\texttt{audit} là không đạt. Trước khi áp dụng nhãn, thực hiện kiểm thử \texttt{kubectl label --dry-run=server} để xác nhận không chặn Pod hợp lệ~\mbox{\sourcepage{cis-gke-standard-v2}{60--61}}. Hình \ref{fig:ch3-psa} mô tả cơ chế Pod Security Admission.
+Đọc nhãn \texttt{pod-security.\allowbreak kubernetes.io/\allowbreak enforce} trên namespace \texttt{vleague}. Đạt khi mức enforce là \texttt{baseline} hoặc \texttt{restricted}; thiếu nhãn hoặc chỉ gắn \texttt{warn}/\texttt{audit} là không đạt. Trước khi áp dụng nhãn, thực hiện kiểm thử \texttt{kubectl apply -{}-dry-run=server} để xác nhận không chặn Pod hợp lệ~\mbox{\sourcepage{cis-gke-standard-v2}{60--61}}~\mbox{\parencite{k8s-pss}}. Hình \ref{fig:ch3-psa} mô tả cơ chế Pod Security Admission.
 
 \chapterthreefigure[0.34\textheight]{ch3-pod-security.pdf}{Cơ chế Pod Security Admission trên GKE Standard}{fig:ch3-psa}
 
 \chapterthreecheck{4.6.3 -- Tăng cường cấu hình bảo mật (\texttt{securityContext}) của Pod và container}
-Kiểm tra \texttt{securityContext} ở cả cấp Pod và từng container thường, init, ephemeral. Yêu cầu đạt: \texttt{runAsNonRoot=true}, \texttt{allowPrivilege\allowbreak Escalation=false}, \texttt{privileged=false}, \texttt{capabilities.drop: [ALL]}, \texttt{seccompProfile: RuntimeDefault} và \texttt{readOnlyRoot\allowbreak Filesystem=true} (kèm \texttt{emptyDir} cho thư mục ghi tạm như \texttt{/tmp}, \texttt{/var/cache/nginx})~\mbox{\sourcepage{cis-gke-standard-v2}{89--90}}.
+Kiểm tra \texttt{securityContext} ở cả cấp Pod và từng container thường, init, ephemeral. Yêu cầu đạt: \texttt{runAsNonRoot:\,true}, \texttt{allowPrivilege\allowbreak Escalation:\,false}, \texttt{privileged:\,false}, \texttt{capabilities.drop:\,[ALL]}, \texttt{seccompProfile:\,RuntimeDefault} và \texttt{readOnly\allowbreak Root\allowbreak Filesystem:\,true} (kèm \texttt{emptyDir} cho thư mục ghi tạm như \texttt{/tmp}, \texttt{/var/cache/nginx})~\mbox{\sourcepage{cis-gke-standard-v2}{89--90}}.
 
 \chapterthreecheck{4.6.4 -- Tránh triển khai workload trong namespace \texttt{default}}
 Kiểm tra toàn bộ Pod, Deployment, Service, Job trong namespace \texttt{default} (phải sạch 0 tài nguyên VLeague) và xác nhận toàn bộ tài nguyên ứng dụng nằm gọn trong namespace chuyên biệt \texttt{vleague}~\mbox{\sourcepage{cis-gke-standard-v2}{92}}.
@@ -178,7 +178,7 @@ Kiểm tra toàn bộ Pod, Deployment, Service, Job trong namespace \texttt{defa
 Đọc \texttt{networkConfig.datapathProvider} từ cấu hình cụm \texttt{vleague-gke-standard}; đạt khi cụm sử dụng \texttt{ADVANCED\_DATAPATH} (GKE Dataplane V2)~\mbox{\sourcepage{cis-gke-standard-v2}{64--65}}.
 
 \chapterthreecheck{4.3.2 -- Chính sách \texttt{default-deny} và ma trận luồng mạng VLeague}
-Tách biệt hai kết quả: (1) Audit chuẩn của CIS xác nhận cơ chế thực thi NetworkPolicy của cụm~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}; (2) Kiểm chứng mở rộng của đề tài xác nhận namespace \texttt{vleague} áp dụng \texttt{default-deny-all} chọn toàn bộ Pod (\texttt{podSelector: \{\}}) ở cả hai chiều Ingress và Egress, kèm đúng bốn chính sách Allow tối thiểu theo ma trận tại Hình \ref{fig:ch3-netpol} và Bảng \ref{tab:ch3-netpol-matrix}.
+Tách biệt hai kết quả: (1) Audit chuẩn của CIS xác nhận cơ chế thực thi NetworkPolicy của cụm~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}; (2) Kiểm chứng mở rộng của đề tài xác nhận namespace \texttt{vleague} áp dụng \texttt{default-deny-all} chọn toàn bộ Pod (\texttt{podSelector: \{\}}) ở cả hai chiều Ingress và Egress, kèm đúng năm chính sách Allow (đóng gói trong bốn tệp manifest) theo ma trận tại Hình \ref{fig:ch3-netpol} và Bảng \ref{tab:ch3-netpol-matrix}~\mbox{\parencite{k8s-netpol}}.
 
 \chapterthreefigure[0.48\textheight]{vleague-network-policy-matrix.pdf}{Ma trận luồng mạng NetworkPolicy (ALLOW/DENY) cho CIS 4.3.2 trong namespace \texttt{vleague}}{fig:ch3-netpol}
 
@@ -195,7 +195,7 @@ Tách biệt hai kết quả: (1) Audit chuẩn của CIS xác nhận cơ chế 
 \endhead
 \bottomrule
 \endlastfoot
-Mọi Pod trong \texttt{vleague} & \texttt{kube-system} (\texttt{kube-dns}) & UDP/TCP 53 & Phân giải tên miền nội bộ (\texttt{vleague-postgres-rw}, services). \\
+Mọi Pod trong \texttt{vleague} & \texttt{kube-system} (\texttt{kube-dns}, \texttt{node-local-dns}) & UDP/TCP 53 & Phân giải tên miền nội bộ (\texttt{vleague-postgres-rw}, services). \\
 Namespace \texttt{traefik} & \texttt{vleague-web}, \texttt{vleague-api} & TCP 8080 & Chuyển tiếp lưu lượng HTTPS đã giải mã từ Traefik Ingress. \\
 \texttt{vleague-api}, \texttt{vleague-migration} & Pod CNPG (\texttt{vleague-postgres}) & TCP 5432 & Backend và Job Prisma migration đọc/ghi cơ sở dữ liệu. \\
 Namespace \texttt{cnpg-system} & Pod CNPG (\texttt{vleague-postgres}) & TCP 8000, 5432 & Operator giám sát và quản trị instance manager PostgreSQL. \\
@@ -210,7 +210,7 @@ Mọi luồng khác (gồm \texttt{vleague-web}, \texttt{netpol-probe}) & Mọi 
 Rà cấu hình \texttt{env} và \texttt{envFrom} trên \texttt{vleague-api} và \texttt{vleague-migration}. Vi phạm (\texttt{FAIL}) khi nạp bí mật qua \texttt{secretKeyRef} hoặc \texttt{secretRef} (như ở pha Baseline); đạt (\texttt{PASS}) khi loại bỏ hoàn toàn biến môi trường chứa Secret và mount volume chỉ đọc tại \texttt{/run/secrets/vleague}~\mbox{\sourcepage{cis-gke-standard-v2}{72--74}}.
 
 \chapterthreecheck{4.4.2 -- Sử dụng Google Cloud Secret Manager cho bí mật workload}
-Xác minh chuỗi đồng bộ đầu cuối: 4 secret VLeague tồn tại trên Google Cloud Secret Manager $\rightarrow$ \texttt{sa-eso-vleague} gắn Workload Identity Federation $\rightarrow$ \texttt{SecretStore} \texttt{gcpsm-vleague-store} ở trạng thái \texttt{Valid} $\rightarrow$ hai \texttt{ExternalSecret} ở trạng thái \texttt{SecretSynced}~\mbox{\sourcepage{cis-gke-standard-v2}{76--78}}.
+Xác minh chuỗi đồng bộ đầu cuối: 4 bí mật VLeague tồn tại trên Google Cloud Secret Manager $\rightarrow$ danh tính \texttt{sa-eso-vleague} gắn Workload Identity Federation $\rightarrow$ \texttt{SecretStore} \texttt{gcpsm-\allowbreak vleague-\allowbreak store} đạt trạng thái \texttt{Valid} $\rightarrow$ hai \texttt{ExternalSecret} đạt trạng thái \texttt{SecretSynced}~\mbox{\sourcepage{cis-gke-standard-v2}{76--78}}.
 
 \chapterthreecheck{5.1.1 -- Quét lỗ hổng image bằng Artifact Analysis}
 Kiểm tra bật \texttt{artifactregistry.googleapis.com} và \texttt{containerscanning.googleapis.com} cấp project, trạng thái \texttt{SCANNING\_ACTIVE} của kho \texttt{vleague-images}, đồng thời xác nhận image của \texttt{vleague-web}, \texttt{vleague-api}, \texttt{vleague-migration} trỏ tới kho này và được ghim bằng digest \texttt{@sha256} bất biến~\mbox{\sourcepage{cis-gke-standard-v2}{95--97}}.
@@ -230,7 +230,7 @@ Dựa trên phương pháp tự động hóa đã xác định ở Mục \ref{se
 
 \chapterthreefigure[0.43\textheight]{ch3-audit-engine.pdf}{Cấu trúc thành phần triển khai của công cụ \texttt{cis-gke-audit}}{fig:ch3-engine}
 
-Mỗi phiên chạy nhận một nguồn dữ liệu duy nhất (\texttt{live\_gke} khi kiểm tra cụm thật hoặc \texttt{fixture} khi chạy bộ kiểm thử ngoại tuyến 49 unit tests) và đi qua cùng quy trình chuẩn hóa, đánh giá và xuất báo cáo.
+Mỗi phiên chạy nhận một nguồn dữ liệu duy nhất (\texttt{live\_gke} khi kiểm tra cụm thật hoặc \texttt{fixture} khi chạy bộ kiểm thử ngoại tuyến 50 unit tests) và đi qua cùng quy trình chuẩn hóa, đánh giá và xuất báo cáo.
 
 {\small\setstretch{1.08}
 \begin{longtable}{@{}L{3.4cm} L{4.6cm} L{6.45cm}@{}}
@@ -288,9 +288,10 @@ Cú pháp thực thi cho lượt đánh giá đơn lẻ và lượt đối chi�
 \begin{verbatim}
 cis-gke-audit audit --project cis-gke-vleague-lab \
   --cluster vleague-gke-standard --location asia-southeast1-a \
-  --policy-context k8s/handoff/policy-context.yaml --output-dir reports/before
-cis-gke-audit compare --before reports/before/report.json \
-  --after reports/after/report.json --output-dir reports/compare
+  --context-file k8s/handoff/policy-context.yaml \
+  --namespace vleague --execution local --out-dir reports/after
+cis-gke-audit compare --input comparison/comparison-input.yaml \
+  --out-dir comparison
 \end{verbatim}
 }
 
@@ -329,7 +330,7 @@ Workflow \texttt{.github/workflows/remote-audit.yml} kích hoạt qua \texttt{wo
 \endlastfoot
 Đợt 1 (\texttt{wave1}) & 4.1.4, 4.1.5, 4.4.1 & Tạo 3 SA riêng (\texttt{vleague-web-sa}, \texttt{vleague-api-sa}, \texttt{vleague-migration-sa}), tắt \texttt{automountServiceAccountToken: false}, bỏ toàn bộ \texttt{secretKeyRef} và mount bí mật chỉ đọc tại \texttt{/run/secrets/vleague}. & Không còn token SA trong container FE/BE; \texttt{env} sạch bí mật; web/API/DB hoạt động bình thường. \\
 Đợt 2 (\texttt{wave2}) & 4.6.3, 4.2.1 & Siết \texttt{securityContext} đầy đủ (\texttt{runAsNonRoot}, \texttt{allowPrivilegeEscalation: false}, \texttt{capabilities.drop: [ALL]}, \texttt{seccompProfile: RuntimeDefault}, \texttt{readOnlyRootFilesystem}); thử \texttt{dry-run=server} trước khi gắn nhãn PSS \texttt{enforce}. & Không chặn Pod hợp lệ khi rollout restart; Pod PostgreSQL CNPG khỏe mạnh; web/API/DB bình thường. \\
-Đợt 3 (\texttt{wave3}) & 4.3.2 & Áp dụng 4 chính sách Allow theo Bảng \ref{tab:ch3-netpol-matrix} trước, sau đó bật \texttt{default-deny-all} chặn mặc định hai chiều Ingress và Egress. & Luồng hợp lệ thông suốt (\emph{Positive test}); Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} bị chặn (\emph{Negative test}). \\
+Đợt 3 (\texttt{wave3}) & 4.3.2 & Áp dụng 5 chính sách Allow (4 tệp manifest) theo Bảng \ref{tab:ch3-netpol-matrix} trước, sau đó bật \texttt{default-deny-all} chặn mặc định hai chiều Ingress và Egress. & Luồng hợp lệ thông suốt (\emph{Positive test}); Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} bị chặn (\emph{Negative test}). \\
 \end{longtable}
 }
 

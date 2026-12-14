@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Kiểm thử tự động ứng dụng VLeague và trạng thái bảo mật CIS sau Baseline và sau MỖI ĐỢT Hardening.
 
@@ -29,6 +29,23 @@ $ErrorActionPreference = "Continue"
 $script:passed = 0
 $script:failed = 0
 $script:warned = 0
+
+function Invoke-Kubectl {
+    param(
+        [string[]]$KubectlArgs,
+        [int]$Retries = 3
+    )
+    for ($attempt = 1; $attempt -le $Retries; $attempt++) {
+        $out = (& kubectl @KubectlArgs 2>$null)
+        if ($LASTEXITCODE -eq 0) {
+            return ($out -join "`n").Trim()
+        }
+        if ($attempt -lt $Retries) {
+            Start-Sleep -Milliseconds 600
+        }
+    }
+    return ""
+}
 
 function Write-CheckResult {
     param(
@@ -69,9 +86,13 @@ if ($readyCode -eq "200") {
     Write-CheckResult "FAIL" "API Readiness + DB (/api/health/ready)" "HTTP '$readyCode' (kỳ vọng 200)"
 }
 
-# 2. Kiểm tra Deployment Web & API Ready
+# 2. Kiểm tra Deployment Web & API Ready (cache JSON để dùng lại cho bước Wave 1-2)
+$deployments = @{}
 foreach ($dep in @("vleague-web", "vleague-api")) {
-    $readyReplicas = (kubectl get deploy $dep -n $Namespace -o jsonpath="{.status.readyReplicas}" 2>$null)
+    $depJson = Invoke-Kubectl @("get", "deploy", $dep, "-n", $Namespace, "-o", "json")
+    $depObj = if ($depJson) { $depJson | ConvertFrom-Json } else { $null }
+    $deployments[$dep] = $depObj
+    $readyReplicas = if ($depObj -and $depObj.status) { $depObj.status.readyReplicas } else { $null }
     if ($readyReplicas -and [int]$readyReplicas -ge 1) {
         Write-CheckResult "PASS" "Deployment/$dep" "readyReplicas=$readyReplicas"
     } else {
@@ -80,7 +101,7 @@ foreach ($dep in @("vleague-web", "vleague-api")) {
 }
 
 # 3. Kiểm tra ESO ExternalSecrets (CIS 4.4.2)
-$esReasons = (kubectl get externalsecret -n $Namespace -o jsonpath="{range .items[*]}{.metadata.name}={.status.conditions[0].reason} {end}" 2>$null)
+$esReasons = Invoke-Kubectl @("get", "externalsecret", "-n", $Namespace, "-o", "jsonpath={range .items[*]}{.metadata.name}={.status.conditions[0].reason} {end}")
 if ($esReasons -and $esReasons -match "SecretSynced" -and $esReasons -notmatch "Error") {
     Write-CheckResult "PASS" "ExternalSecrets Sync (CIS 4.4.2)" $esReasons.Trim()
 } else {
@@ -88,15 +109,17 @@ if ($esReasons -and $esReasons -match "SecretSynced" -and $esReasons -notmatch "
 }
 
 # 4. Kiểm tra CNPG PostgreSQL Healthy & chỉ mở ClusterIP nội bộ
-$cnpgPhase = (kubectl get cluster vleague-postgres -n $Namespace -o jsonpath="{.status.phase}" 2>$null)
+$cnpgPhase = Invoke-Kubectl @("get", "cluster", "vleague-postgres", "-n", $Namespace, "-o", "jsonpath={.status.phase}")
 if ($cnpgPhase -match "healthy") {
     Write-CheckResult "PASS" "CNPG Cluster vleague-postgres" $cnpgPhase
 } else {
     Write-CheckResult "FAIL" "CNPG Cluster vleague-postgres" "Phase='$cnpgPhase'"
 }
 
-$pgSvcType = (kubectl get svc vleague-postgres-rw -n $Namespace -o jsonpath="{.spec.type}" 2>$null)
-$pgExtIp = (kubectl get svc vleague-postgres-rw -n $Namespace -o jsonpath="{.status.loadBalancer.ingress}" 2>$null)
+$pgSvcJson = Invoke-Kubectl @("get", "svc", "vleague-postgres-rw", "-n", $Namespace, "-o", "json")
+$pgSvcObj = if ($pgSvcJson) { $pgSvcJson | ConvertFrom-Json } else { $null }
+$pgSvcType = if ($pgSvcObj -and $pgSvcObj.spec) { $pgSvcObj.spec.type } else { "" }
+$pgExtIp = if ($pgSvcObj -and $pgSvcObj.status -and $pgSvcObj.status.loadBalancer) { $pgSvcObj.status.loadBalancer.ingress } else { $null }
 if ($pgSvcType -eq "ClusterIP" -and -not $pgExtIp) {
     Write-CheckResult "PASS" "PostgreSQL Service Isolation" "type=ClusterIP, không có External IP"
 } else {
@@ -105,7 +128,7 @@ if ($pgSvcType -eq "ClusterIP" -and -not $pgExtIp) {
 
 # 5. Kiểm tra CMEK trên ổ đĩa GCE thật (CIS 5.9.1) nếu có ProjectId
 if ($ProjectId -ne "") {
-    $volHandle = (kubectl get pv -o jsonpath="{.items[?(@.spec.claimRef.namespace=='$Namespace')].spec.csi.volumeHandle}" 2>$null)
+    $volHandle = Invoke-Kubectl @("get", "pv", "-o", "jsonpath={.items[?(@.spec.claimRef.namespace=='$Namespace')].spec.csi.volumeHandle}")
     if ($volHandle) {
         $diskName = $volHandle.Split("/")[-1].Trim()
         $kmsKey = (gcloud compute disks describe $diskName --project $ProjectId --zone $Zone --format="value(diskEncryptionKey.kmsKeyName)" 2>$null)
@@ -123,8 +146,8 @@ if ($ProjectId -ne "") {
 
 # 6. Kiểm tra riêng Wave 1+ (CIS 4.1.4, 4.1.5, 4.4.1)
 if ($Stage -in @("wave1", "wave2", "wave3")) {
-    $webSa = (kubectl get deploy vleague-web -n $Namespace -o jsonpath="{.spec.template.spec.serviceAccountName}" 2>$null)
-    $apiSa = (kubectl get deploy vleague-api -n $Namespace -o jsonpath="{.spec.template.spec.serviceAccountName}" 2>$null)
+    $webSa = if ($deployments["vleague-web"]) { $deployments["vleague-web"].spec.template.spec.serviceAccountName } else { "" }
+    $apiSa = if ($deployments["vleague-api"]) { $deployments["vleague-api"].spec.template.spec.serviceAccountName } else { "" }
     if ($webSa -eq "vleague-web-sa" -and $apiSa -eq "vleague-api-sa") {
         Write-CheckResult "PASS" "Dedicated ServiceAccounts (CIS 4.1.4)" "web=$webSa, api=$apiSa"
     } else {
@@ -132,18 +155,19 @@ if ($Stage -in @("wave1", "wave2", "wave3")) {
     }
 
     foreach ($dep in @("vleague-web", "vleague-api")) {
-        $null = kubectl exec -n $Namespace "deploy/$dep" -- test -d /var/run/secrets/kubernetes.io/serviceaccount 2>$null
-        if ($LASTEXITCODE -ne 0) {
+        $saDirState = Invoke-Kubectl @("exec", "-n", $Namespace, "deploy/$dep", "--", "sh", "-c", "test -d /var/run/secrets/kubernetes.io/serviceaccount && echo EXISTS || echo ABSENT")
+        if ($saDirState -eq "ABSENT") {
             Write-CheckResult "PASS" "No Mounted SA Token ($dep - CIS 4.1.5)" "/var/run/secrets/kubernetes.io/serviceaccount không tồn tại"
         } else {
-            Write-CheckResult "FAIL" "No Mounted SA Token ($dep - CIS 4.1.5)" "Thư mục SA token vẫn đang được mount!"
+            Write-CheckResult "FAIL" "No Mounted SA Token ($dep - CIS 4.1.5)" "Thư mục SA token trạng thái='$saDirState'"
         }
     }
 
-    $apiEnvLeaks = (kubectl exec -n $Namespace deploy/vleague-api -- env 2>$null | Select-String -Pattern "^(DATABASE_URL|JWT_ACCESS_SECRET|JWT_REFRESH_SECRET)=")
-    $null = kubectl exec -n $Namespace deploy/vleague-api -- test -r /run/secrets/vleague/DATABASE_URL 2>$null
-    $secretFileOk = ($LASTEXITCODE -eq 0)
-    if (-not $apiEnvLeaks -and $secretFileOk) {
+    $apiEnvRaw = Invoke-Kubectl @("exec", "-n", $Namespace, "deploy/vleague-api", "--", "env")
+    $apiEnvLeaks = if ($apiEnvRaw) { ($apiEnvRaw -split "`n") | Select-String -Pattern "^(DATABASE_URL|JWT_ACCESS_SECRET|JWT_REFRESH_SECRET)=" } else { $null }
+    $secretFileState = Invoke-Kubectl @("exec", "-n", $Namespace, "deploy/vleague-api", "--", "sh", "-c", "test -r /run/secrets/vleague/DATABASE_URL && echo OK || echo MISSING")
+    $secretFileOk = ($secretFileState -eq "OK")
+    if ($apiEnvRaw -and -not $apiEnvLeaks -and $secretFileOk) {
         Write-CheckResult "PASS" "File-Mounted Secrets Only (CIS 4.4.1)" "env sạch secret và /run/secrets/vleague/DATABASE_URL đọc được"
     } else {
         Write-CheckResult "FAIL" "File-Mounted Secrets Only (CIS 4.4.1)" "envLeaks=$([bool]$apiEnvLeaks), secretFileReadable=$secretFileOk"
@@ -152,7 +176,7 @@ if ($Stage -in @("wave1", "wave2", "wave3")) {
 
 # 7. Kiểm tra riêng Wave 2+ (CIS 4.2.1, 4.6.3)
 if ($Stage -in @("wave2", "wave3")) {
-    $pssEnforce = (kubectl get ns $Namespace -o jsonpath="{.metadata.labels['pod-security\.kubernetes\.io/enforce']}" 2>$null)
+    $pssEnforce = Invoke-Kubectl @("get", "ns", $Namespace, "-o", "jsonpath={.metadata.labels['pod-security\.kubernetes\.io/enforce']}")
     if ($pssEnforce -in @("baseline", "restricted")) {
         Write-CheckResult "PASS" "Pod Security Admission Label (CIS 4.2.1)" "enforce=$pssEnforce"
     } else {
@@ -160,10 +184,12 @@ if ($Stage -in @("wave2", "wave3")) {
     }
 
     foreach ($dep in @("vleague-web", "vleague-api")) {
-        $nonRoot = (kubectl get deploy $dep -n $Namespace -o jsonpath="{.spec.template.spec.securityContext.runAsNonRoot}" 2>$null)
-        $noEsc = (kubectl get deploy $dep -n $Namespace -o jsonpath="{.spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation}" 2>$null)
-        $dropCaps = (kubectl get deploy $dep -n $Namespace -o jsonpath="{.spec.template.spec.containers[0].securityContext.capabilities.drop[0]}" 2>$null)
-        if ($nonRoot -eq "true" -and $noEsc -eq "false" -and $dropCaps -eq "ALL") {
+        $podSpec = if ($deployments[$dep]) { $deployments[$dep].spec.template.spec } else { $null }
+        $c0Sec = if ($podSpec -and $podSpec.containers -and $podSpec.containers.Count -gt 0) { $podSpec.containers[0].securityContext } else { $null }
+        $nonRoot = if ($podSpec -and $podSpec.securityContext) { [string]$podSpec.securityContext.runAsNonRoot } else { "" }
+        $noEsc = if ($c0Sec) { [string]$c0Sec.allowPrivilegeEscalation } else { "" }
+        $dropCaps = if ($c0Sec -and $c0Sec.capabilities -and $c0Sec.capabilities.drop -and $c0Sec.capabilities.drop.Count -gt 0) { [string]$c0Sec.capabilities.drop[0] } else { "" }
+        if ($nonRoot -ieq "true" -and $noEsc -ieq "false" -and $dropCaps -eq "ALL") {
             Write-CheckResult "PASS" "Hardened SecurityContext ($dep - CIS 4.6.3)" "runAsNonRoot=true, allowPrivilegeEscalation=false, drop=ALL"
         } else {
             Write-CheckResult "FAIL" "Hardened SecurityContext ($dep - CIS 4.6.3)" "runAsNonRoot='$nonRoot', allowPrivilegeEscalation='$noEsc', drop='$dropCaps'"
@@ -173,7 +199,7 @@ if ($Stage -in @("wave2", "wave3")) {
 
 # 8. Kiểm tra riêng Wave 3 (CIS 4.3.2 Default-Deny + Negative Traffic Test)
 if ($Stage -eq "wave3") {
-    $ddTypes = (kubectl get networkpolicy default-deny-all -n $Namespace -o jsonpath="{.spec.policyTypes[*]}" 2>$null)
+    $ddTypes = Invoke-Kubectl @("get", "networkpolicy", "default-deny-all", "-n", $Namespace, "-o", "jsonpath={.spec.policyTypes[*]}")
     if ($ddTypes -match "Ingress" -and $ddTypes -match "Egress") {
         Write-CheckResult "PASS" "NetworkPolicy default-deny-all (CIS 4.3.2)" "policyTypes=$ddTypes"
     } else {

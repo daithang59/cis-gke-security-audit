@@ -13,7 +13,27 @@
 \section{Tổng hợp toàn bộ tiêu chí CIS GKE Standard Benchmark v2.0.0}
 \label{sec:res-all-controls}
 
-CIS GKE Standard Benchmark v2.0.0 có tổng cộng \textbf{53 khuyến nghị} thuộc ba nhóm do người vận hành kiểm soát (Mục 3: Worker Nodes -- 4 mục; Mục 4: Policies -- 19 mục; Mục 5: Managed Services -- 30 mục; Mục 1 và 2 về Control Plane do Google quản lý nên không có mục kiểm tra người dùng)~\mbox{\sourcepage{cis-gke-standard-v2}{2--4}}. Bảng \ref{tab:res-all-cis} thống kê toàn bộ 53 tiêu chí, phân rõ khuyến nghị \emph{Manual} hay \emph{Automated}, khả năng thực hiện trong phạm vi đồ án, trạng thái thực nghiệm đã đo ở cả hai mốc \emph{Before} (Baseline) và \emph{After} (Hardened) cùng ghi chú chi tiết.
+CIS GKE Standard Benchmark v2.0.0 có tổng cộng \textbf{53 khuyến nghị} thuộc ba phần do người vận hành kiểm soát (Mục 3: Worker Nodes -- 4 mục; Mục 4: Policies -- 19 mục; Mục 5: Managed Services -- 30 mục; Mục 1 và 2 về Control Plane do Google quản lý nên không có mục kiểm tra người dùng)~\mbox{\sourcepage{cis-gke-standard-v2}{2--4}}. Bảng~\ref{tab:res-coverage-summary} tóm lược độ phủ triển khai trên tổng số 53 tiêu chí và Bảng~\ref{tab:res-all-cis} thống kê chi tiết từng tiêu chí cùng kết quả thực nghiệm ở hai mốc \emph{Before} (Baseline) và \emph{After} (Hardened).
+
+{\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}L{5.1cm} C{1.6cm} L{7.9cm}@{}}
+\caption{Phân bố độ phủ triển khai trên tổng thể 53 tiêu chí CIS GKE Standard v2.0.0}\label{tab:res-coverage-summary}\\
+\toprule
+\tablehead Phân nhóm triển khai & \tablehead Số lượng & \tablehead Nội dung tóm tắt \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Phân nhóm triển khai & \tablehead Số lượng & \tablehead Nội dung tóm tắt \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Triển khai đầy đủ trong CLI (Before $\rightarrow$ After) & \textbf{12} & 4 Automated + 8 Manual (5 Level 1 + 7 Level 2): có quy tắc đánh giá tự động/bán tự động, runbook thủ công và đối chiếu Before--After. \\
+Đã cấu hình sẵn trên hạ tầng Terraform & \textbf{18} & Các thực hành tốt nền tảng Mục 4--5 (Private Nodes, VPC-native, Shielded Nodes, WIF, Node SA tối thiểu, Logging/Monitoring, Authorized Networks, DNS endpoint...) nhưng không viết rule riêng trong CLI. \\
+Ngoài phạm vi trọng tâm / Không áp dụng & \textbf{13} & Các mục RBAC/mạng nâng cao ngoài 12 mục trọng tâm hoặc không áp dụng cho kiến trúc Traefik + Cloudflare (5.6.7), và 4.6.2 đã gộp kiểm tra trong 4.6.3. \\
+Không thực hiện (giới hạn môi trường/chi phí) & \textbf{10} & Các mục đòi hỏi SSH trực tiếp vào OS node (Mục 3, 5.7.2), dịch vụ phát sinh chi phí ngoài lab (Binary Authorization, etcd KMS), Google Workspace (5.8.2) hoặc gVisor Sandbox (5.10.2). \\
+\end{longtable}
+}
 
 {\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
 \begin{longtable}{@{}L{4.8cm} C{1.95cm} L{2.85cm} L{4.8cm}@{}}
@@ -96,33 +116,33 @@ CIS GKE Standard Benchmark v2.0.0 có tổng cộng \textbf{53 khuyến nghị} 
 \section{Kết quả đánh giá 12 tiêu chí CIS: Before và After}
 \label{sec:res-before-after}
 
-Bảng \ref{tab:res-before-after} tổng hợp trạng thái thực tế của 12 tiêu chí trong phạm vi trên cụm \texttt{vleague-gke-standard} (giữ cố định cùng commit nguồn \texttt{94a2bb7}, hai image digest CI từ run \texttt{48339149531} và cùng tệp \texttt{policy-context.yaml} SHA-256 \texttt{06dd0f14...}). Ở mốc \emph{Before} (\texttt{baseline@6bae343}, đo qua Remote Audit run \texttt{48351388743}), hệ thống ghi nhận \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR} (phần lab 4.3.2 \texttt{FAIL}). Sau khi triển khai trọn vẹn 3 đợt tăng cường bảo mật (\texttt{hardened@2e2fff8}, đo Manual và Local CLI ngày 10/12/2026), kết quả chuyển sang \textbf{8 PASS / 0 FAIL / 4 REVIEW / 0 ERROR}: toàn bộ 4/4 lỗi \texttt{FAIL} ở mốc Baseline đều được xử lý dứt điểm, mục \texttt{4.6.3} tăng từ \texttt{REVIEW} lên \texttt{PASS}, và phần kiểm chứng mở rộng \texttt{4.3.2} không còn vi phạm nào. Kết quả Manual và Local CLI khớp tuyệt đối 12/12 tiêu chí.
+Bảng \ref{tab:res-before-after} tổng hợp trạng thái thực tế của 12 tiêu chí trong phạm vi trên cụm \texttt{vleague-gke-standard} (giữ cố định cùng commit nguồn \texttt{94a2bb7}, hai image digest CI từ run \texttt{48339149531} và cùng tệp \texttt{policy-context.yaml} SHA-256 \texttt{06dd0f14...}). Ở mốc \emph{Before} (\texttt{baseline@6bae343}, đo qua Remote Audit run \texttt{48351388743}), hệ thống ghi nhận \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR} (phần lab 4.3.2 \texttt{FAIL}). Sau khi triển khai trọn vẹn 3 đợt tăng cường bảo mật (\texttt{hardened@2e2fff8}, đo đồng nhất bằng cả ba phương pháp Manual, Local CLI và Remote CLI run \texttt{48566350258} với cùng mã nguồn CLI \texttt{38ecb965} ngày 10/12/2026), kết quả chuyển sang \textbf{8 PASS / 0 FAIL / 4 REVIEW / 0 ERROR}: toàn bộ 4/4 lỗi \texttt{FAIL} ở mốc Baseline đều được xử lý dứt điểm, mục \texttt{4.6.3} tăng từ \texttt{REVIEW} lên \texttt{PASS}, và phần kiểm chứng mở rộng \texttt{4.3.2} không còn vi phạm nào. Cả ba phương pháp Manual, Local CLI và Remote CLI cho kết quả trạng thái khớp tuyệt đối 12/12 tiêu chí; riêng đối chiếu tự động giữa Local CLI và Remote CLI qua \texttt{cis-gke-audit compare} đạt \textbf{Khớp 12/12} trên cả bốn trường nghiệp vụ (trạng thái, phạm vi tài nguyên, lý do và mã băm bằng chứng), trong khi trường ký mã băm \texttt{evidence\_review} thủ công giữa biên bản Manual và Local trên giao diện HTML (Hình~\ref{fig:ch4-report-html}) được để ở trạng thái chờ xác nhận độc lập theo quy trình thẩm định.
 
 {\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
-\begin{longtable}{@{}L{1.05cm} C{1.2cm} C{1.85cm} C{1.85cm} C{1.85cm} L{6.2cm}@{}}
+\begin{longtable}{@{}L{0.9cm} C{1.0cm} C{1.55cm} C{1.55cm} C{1.55cm} C{1.55cm} L{5.1cm}@{}}
 \caption{Đối chiếu 12 tiêu chí CIS GKE Standard giữa mốc Before (Baseline) và After (Hardened)}\label{tab:res-before-after}\\
 \toprule
-\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\(Remote)} & \tablehead\shortstack[c]{After\\(Manual)} & \tablehead\shortstack[c]{After\\(Local CLI)} & \tablehead Ghi nhận bằng chứng chuyển đổi chính \\
+\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\(Remote)} & \tablehead\shortstack[c]{After\\(Manual)} & \tablehead\shortstack[c]{After\\(Local)} & \tablehead\shortstack[c]{After\\(Remote)} & \tablehead Ghi nhận bằng chứng chuyển đổi chính \\
 \midrule
 \endfirsthead
 \toprule
-\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\(Remote)} & \tablehead\shortstack[c]{After\\(Manual)} & \tablehead\shortstack[c]{After\\(Local CLI)} & \tablehead Ghi nhận bằng chứng chuyển đổi chính \\
+\tablehead\shortstack[l]{CIS\\ID} & \tablehead Loại & \tablehead\shortstack[c]{Before\\(Remote)} & \tablehead\shortstack[c]{After\\(Manual)} & \tablehead\shortstack[c]{After\\(Local)} & \tablehead\shortstack[c]{After\\(Remote)} & \tablehead Ghi nhận bằng chứng chuyển đổi chính \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-4.1.2 & Manual & REVIEW & REVIEW & REVIEW & 0 grant đọc Secret cho app VLeague; 21 grant hệ thống/addon chờ sign-off. \\
-4.1.4 & Auto & FAIL & \textbf{PASS} & \textbf{PASS} & Đợt 1 chuyển từ SA \texttt{default} sang \texttt{vleague-web/api/migration-sa}. \\
-4.1.5 & Manual & FAIL & \textbf{REVIEW} & \textbf{REVIEW} & Web/API/Migration đã tắt automount (0 vi phạm); còn 1 ngoại lệ CNPG chờ duyệt. \\
-4.2.1 & Manual & FAIL & \textbf{PASS} & \textbf{PASS} & Đợt 2 bật nhãn PSS \texttt{enforce=baseline, warn/audit=restricted} (\texttt{0 warnings}). \\
-4.3.1 & Manual & PASS & PASS & PASS & GKE Dataplane V2 (\texttt{ADVANCED\_DATAPATH}) duy trì ổn định ở cả hai mốc. \\
-4.3.2 & Auto & CIS: PASS\newline Lab: FAIL & CIS: PASS\newline Lab: REVIEW & CIS: PASS\newline Lab: REVIEW & Đợt 3 áp 5 rule Allow + \texttt{default-deny-all} (0 vi phạm); chờ đính kèm log probe. \\
-4.4.1 & Auto & FAIL & \textbf{PASS} & \textbf{PASS} & Đợt 1 gỡ toàn bộ \texttt{secretKeyRef}, mount \texttt{/run/secrets/vleague:ro} (mode \texttt{0440}). \\
-4.4.2 & Manual & REVIEW & REVIEW & REVIEW & WIF + ESO + 4 Secret Manager đồng bộ \texttt{SecretSynced} (0 vi phạm); chờ sign-off. \\
-4.6.3 & Manual & REVIEW & \textbf{PASS} & \textbf{PASS} & Đợt 2 siết đủ \texttt{runAsNonRoot}, \texttt{drop:[ALL]}, \texttt{RuntimeDefault}, \texttt{readOnlyRootFS}. \\
-4.6.4 & Manual & REVIEW & REVIEW & REVIEW & Namespace \texttt{default} sạch 0 workload VLeague; chờ xác nhận quản trị và Secret. \\
-5.1.1 & Auto & PASS & PASS & PASS & \texttt{vleague-images} \texttt{SCANNING\_ACTIVE} + 2 digest CI \texttt{@sha256} giữ nguyên. \\
-5.9.1 & Manual & PASS & PASS & PASS & Đĩa \texttt{vleague-postgres-1} giữ nguyên mã hóa Cloud KMS \texttt{vleague-pd-cmek}. \\
+4.1.2 & Manual & REVIEW & REVIEW & REVIEW & REVIEW & 0 grant đọc Secret cho app VLeague; 21 grant hệ thống/addon chờ sign-off. \\
+4.1.4 & Auto & FAIL & \textbf{PASS} & \textbf{PASS} & \textbf{PASS} & Đợt 1 chuyển từ SA \texttt{default} sang \texttt{vleague-web/api/migration-sa}. \\
+4.1.5 & Manual & FAIL & \textbf{REVIEW} & \textbf{REVIEW} & \textbf{REVIEW} & Web/API/Migration đã tắt automount (0 vi phạm); còn 1 ngoại lệ CNPG chờ duyệt. \\
+4.2.1 & Manual & FAIL & \textbf{PASS} & \textbf{PASS} & \textbf{PASS} & Đợt 2 bật nhãn PSS \texttt{enforce=baseline, warn/audit=restricted} (\texttt{0 warnings}). \\
+4.3.1 & Manual & PASS & PASS & PASS & PASS & GKE Dataplane V2 (\texttt{ADVANCED\_DATAPATH}) duy trì ổn định ở cả hai mốc. \\
+4.3.2 & Auto & CIS: PASS\newline Lab: FAIL & CIS: PASS\newline Lab: REVIEW & CIS: PASS\newline Lab: REVIEW & CIS: PASS\newline Lab: REVIEW & Đợt 3 áp 5 rule Allow + \texttt{default-deny-all} (0 vi phạm); log probe chặn \texttt{5432}. \\
+4.4.1 & Auto & FAIL & \textbf{PASS} & \textbf{PASS} & \textbf{PASS} & Đợt 1 gỡ toàn bộ \texttt{secretKeyRef}, mount \texttt{/run/secrets/vleague:ro} (mode \texttt{0440}). \\
+4.4.2 & Manual & REVIEW & REVIEW & REVIEW & REVIEW & WIF + ESO + 4 Secret Manager đồng bộ \texttt{SecretSynced} (0 vi phạm); chờ sign-off. \\
+4.6.3 & Manual & REVIEW & \textbf{PASS} & \textbf{PASS} & \textbf{PASS} & Đợt 2 siết đủ \texttt{runAsNonRoot}, \texttt{drop:[ALL]}, \texttt{RuntimeDefault}, \texttt{readOnlyRootFS}. \\
+4.6.4 & Manual & REVIEW & REVIEW & REVIEW & REVIEW & Namespace \texttt{default} sạch 0 workload VLeague; chờ xác nhận quản trị và Secret. \\
+5.1.1 & Auto & PASS & PASS & PASS & PASS & \texttt{vleague-images} \texttt{SCANNING\_ACTIVE} + 2 digest CI \texttt{@sha256} giữ nguyên. \\
+5.9.1 & Manual & PASS & PASS & PASS & PASS & Đĩa \texttt{vleague-postgres-1} giữ nguyên mã hóa Cloud KMS \texttt{vleague-pd-cmek}. \\
 \end{longtable}
 }
 
@@ -136,7 +156,7 @@ Bảng \ref{tab:res-before-after} tổng hợp trạng thái thực tế của 1
 \begin{figure}[htbp]
   \centering
   \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-report-comparison-html.png}}
-  \caption{Bảng đối chiếu tổng hợp 12 tiêu chí CIS giữa mốc Before (Remote) và After (Manual/Local CLI)}
+  \caption{Bảng đối chiếu tổng hợp 12 tiêu chí CIS giữa mốc Before (Remote) và After đủ ba nguồn (Manual, Local CLI và Remote CLI khớp 12/12)}
   \label{fig:ch4-report-html}
 \end{figure}
 
@@ -167,7 +187,7 @@ Chặn Pod \texttt{netpol-probe} chạm \texttt{vleague-postgres-rw:5432} & \emp
 }
 
 \paragraph{Ghi nhận thực tế khi bật \texttt{default-deny-all} trên GKE Dataplane V2:}
-Sau khi áp dụng chính sách \texttt{default-deny-all} ở Đợt 3, kiểm thử đầu cuối phát hiện các kết nối cơ sở dữ liệu mới trên \texttt{/api/teams} gặp lỗi \texttt{getaddrinfo EAI\_AGAIN vleague-postgres-rw.vleague.svc.cluster.local}. Nguyên nhân là trên GKE Dataplane V2 có bật NodeLocal DNSCache, dịch vụ DNS nội bộ \texttt{10.30.0.10} định tuyến trực tiếp tới các Pod \texttt{node-local-dns} (nhãn \texttt{k8s-app=node-local-dns}) trong \texttt{kube-system}, trong khi chính sách \texttt{allow-dns-egress} ban đầu chỉ mở cho nhãn \texttt{k8s-app=kube-dns}. Sau khi mở rộng chính sách \texttt{allow-dns-egress} theo nguyên tắc tối thiểu (\texttt{k8s-app in (kube-dns, node-local-dns)} trong \texttt{kube-system}, chỉ cổng \texttt{53 UDP/TCP}), truy vấn DNS nội bộ phân giải tức thì về \texttt{10.30.11.37}, toàn bộ 6/6 API đầu cuối phản hồi \texttt{200 OK} trong 250--694\,ms và Pod kiểm thử ngoài chính sách \texttt{netpol-probe} vẫn bị chặn hoàn toàn khi kết nối tới \texttt{vleague-postgres-rw:5432} (\texttt{EXIT\_CODE=1}), như minh họa tại Hình~\ref{fig:ch4-wave3-dns-fix} và Hình~\ref{fig:ch4-networkpolicy-probe}.
+Sau khi áp dụng chính sách \texttt{default-deny-all} ở Đợt 3, kiểm thử đầu cuối phát hiện các kết nối cơ sở dữ liệu mới trên \texttt{/api/teams} gặp lỗi \texttt{getaddrinfo EAI\_AGAIN} tới dịch vụ \texttt{vleague-postgres-rw.\allowbreak vleague.\allowbreak svc.\allowbreak cluster.\allowbreak local}. Nguyên nhân là trên GKE Dataplane V2 có bật NodeLocal DNSCache, dịch vụ DNS nội bộ \texttt{10.30.0.10} định tuyến trực tiếp tới các Pod \texttt{node-local-dns} (nhãn \texttt{k8s-app=node-local-dns}) trong \texttt{kube-system}, trong khi chính sách \texttt{allow-dns-egress} ban đầu chỉ mở cho nhãn \texttt{k8s-app=kube-dns}. Sau khi mở rộng chính sách \texttt{allow-dns-egress} theo nguyên tắc tối thiểu (\texttt{k8s-app in (kube-dns, node-local-dns)} trong \texttt{kube-system}, chỉ cổng \texttt{53 UDP/TCP}), truy vấn DNS nội bộ phân giải tức thì về \texttt{10.30.11.37}, toàn bộ 6/6 API đầu cuối phản hồi \texttt{200 OK} trong 250--694\,ms và Pod kiểm thử ngoài chính sách \texttt{netpol-probe} vẫn bị chặn hoàn toàn khi kết nối tới \texttt{vleague-postgres-rw:5432} (\texttt{EXIT\_CODE=1}), như minh họa tại Hình~\ref{fig:ch4-wave3-dns-fix} và Hình~\ref{fig:ch4-networkpolicy-probe}.
 
 \begin{figure}[htbp]
   \centering
@@ -221,11 +241,49 @@ Sau khi áp dụng chính sách \texttt{default-deny-all} ở Đợt 3, kiểm t
 \section{Kết quả Remote Audit qua GitHub Actions và kiểm thử ca lỗi ERROR}
 \label{sec:res-remote-audit}
 
-Lượt chạy chính thức \texttt{remote-audit.yml} cho mốc \emph{Before} (GitHub Actions run \texttt{48351388743}, \texttt{manifest\_revision = baseline@6bae343}, mã nguồn CLI commit \texttt{eeb2671}, policy SHA-256 \texttt{06dd0f14...}) đã hoàn tất thành công qua xác thực OIDC/WIF không khóa tĩnh và GKE DNS endpoint, đạt \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR}, đồng thời xác nhận \texttt{sa-cis-auditor} bị từ chối quyền đọc Secret và quyền ghi tài nguyên Kubernetes (Hình~\ref{fig:ch4-github-actions-runs}). Lượt chạy \texttt{remote-audit.yml} cho mốc \emph{After} (\texttt{hardened@2e2fff8}) để đối chiếu chi tiết bốn trường nghiệp vụ với kết quả Local CLI cùng bằng chứng ca kiểm thử lỗi trả về trạng thái \texttt{ERROR} sẽ được bổ sung hoàn thiện ngay sau khi chạy workflow trên cụm Hardened hiện hành.
+Workflow \texttt{remote-audit.yml} (nhánh \texttt{main}) thực thi công cụ \texttt{cis-gke-audit} trực tiếp trên GitHub-hosted runner thông qua xác thực \textbf{GitHub OIDC $\rightarrow$ GCP Workload Identity Federation} (không dùng khóa tĩnh JSON) và kết nối \textbf{GKE DNS-based endpoint} mà không mở rộng \texttt{0.0.0.0/0} trên \texttt{master\_authorized\_networks}. Ba lượt chạy chính thức đã hoàn tất và lưu đầy đủ artifact (\texttt{report.json}, \texttt{report.html}, \texttt{run-metadata.json}, \texttt{diagnostics/cli.log} và \texttt{diagnostics/rbac-check.tsv}), tổng hợp tại Bảng~\ref{tab:res-remote-runs}.
+
+{\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}L{2.35cm} L{2.75cm} L{2.15cm} L{3.15cm} L{3.8cm}@{}}
+\caption{Tổng hợp các lượt chạy Remote CIS Audit qua GitHub Actions OIDC/WIF}\label{tab:res-remote-runs}\\
+\toprule
+\tablehead Run ID \& Mốc & \tablehead Manifest \& CLI & \tablehead Ca lỗi (\texttt{fault}) & \tablehead Kết quả CIS & \tablehead Ghi nhận kỹ thuật chính \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Run ID \& Mốc & \tablehead Manifest \& CLI & \tablehead Ca lỗi (\texttt{fault}) & \tablehead Kết quả CIS & \tablehead Ghi nhận kỹ thuật chính \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{48351388743}\newline Before & \texttt{baseline@6bae343}\newline (CLI \texttt{eeb2671}) & \texttt{none} & \textbf{4 PASS · 4 FAIL}\newline \textbf{4 REVIEW · 0 ERROR} & Exit \texttt{0}; Preflight RBAC đạt 8/8 (chặn đọc Secret và quyền ghi). \\
+\texttt{48566350258}\newline After & \texttt{hardened@2e2fff8}\newline (CLI \texttt{38ecb965}) & \texttt{none} & \textbf{8 PASS · 0 FAIL}\newline \textbf{4 REVIEW · 0 ERROR} & Exit \texttt{0}; \textbf{khớp 12/12} với Local CLI trên cả bốn trường nghiệp vụ. \\
+\texttt{48566368460}\newline After (ERROR) & \texttt{hardened@2e2fff8}\newline (CLI \texttt{38ecb965}) & \texttt{no-kube-\newline credentials} & \textbf{2 PASS · 0 FAIL}\newline \textbf{0 REVIEW · 10 ERROR} & Exit \texttt{1}; K8s API trả \texttt{HTTP 403}; tách bạch \texttt{ERROR} khỏi \texttt{FAIL}. \\
+\end{longtable}
+}
+
+\begin{itemize}
+  \item \textbf{Kiểm chứng đặc quyền tối thiểu và tính đồng nhất Local $\leftrightarrow$ Remote:} Ở cả hai lượt chạy sạch (\texttt{48351388743} và \texttt{48566350258}), bước Preflight RBAC (\texttt{kubectl auth can-i}) xác nhận tài khoản \texttt{sa-cis-auditor} chỉ có quyền đọc các tài nguyên kiểm toán (\texttt{list pods}, \texttt{clusterrolebindings}, \texttt{externalsecrets}, \texttt{clusters} đều trả \texttt{yes}) và bị từ chối hoàn toàn quyền đọc Secret cũng như quyền ghi (\texttt{get/list secrets}, \texttt{delete pods}, \texttt{create deployments} đều trả \texttt{no}), như minh họa tại Hình~\ref{fig:ch4-remote-after-summary}. Kết quả mốc \emph{After} (\texttt{48566350258}) đạt \textbf{8 PASS / 0 FAIL / 4 REVIEW / 0 ERROR}, trùng khớp hoàn toàn 12/12 tiêu chí với kết quả Local CLI khi đối chiếu bằng \texttt{cis-gke-audit compare}.
+  \item \textbf{Kiểm chứng ca lỗi có kiểm soát (\texttt{fault\_injection = no-kube-credentials}):} Ở lượt chạy \texttt{48566368460}, workflow cố ý gỡ plugin xác thực Kubernetes khỏi \texttt{kubeconfig} trong khi vẫn giữ xác thực GCP OIDC/WIF. Toàn bộ truy vấn Kubernetes API bị từ chối với mã \texttt{HTTP 403}, làm CLI trả mã thoát \texttt{1} và kết thúc workflow ở trạng thái \texttt{failure} nhưng vẫn lưu đầy đủ artifact nhờ điều kiện \texttt{if: always()}. Hai tiêu chí \texttt{4.3.1} và phần CIS của \texttt{4.3.2} chỉ cần Google Cloud API nên vẫn đạt \texttt{PASS}; toàn bộ 10 tiêu chí phụ thuộc Kubernetes (cùng phần mở rộng lab của \texttt{4.3.2}) được gắn nhãn \textbf{\texttt{ERROR}} kèm thao tác lỗi cụ thể (\texttt{list Deployment - HTTP 403}, \texttt{read Namespace - HTTP 403}...), tuyệt đối không có tiêu chí nào bị đánh nhầm thành \texttt{FAIL} (Hình~\ref{fig:ch4-remote-error-report}).
+\end{itemize}
 
 \begin{figure}[htbp]
   \centering
   \fboxsep=1pt\fbox{\includegraphics[width=0.96\textwidth]{ch4-github-actions-runs.png}}
-  \caption{Các workflow CI/CD và Remote CIS Audit chạy thành công bằng OIDC/WIF trên GitHub Actions}
+  \caption{Danh sách các workflow CI/CD và Remote CIS Audit vận hành qua OIDC/WIF trên GitHub Actions}
   \label{fig:ch4-github-actions-runs}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \fboxsep=1pt\fbox{\includegraphics[height=0.72\textheight,width=0.92\textwidth,keepaspectratio]{ch4-remote-after-summary.png}}
+  \caption{GitHub Actions Job Summary lượt Remote Audit mốc After (run \texttt{48566350258}): 8 PASS, 0 FAIL, 4 REVIEW, 0 ERROR và kết quả Preflight RBAC 8/8}
+  \label{fig:ch4-remote-after-summary}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \fboxsep=1pt\fbox{\includegraphics[width=0.94\textwidth]{ch4-remote-error-report.png}}
+  \caption{Báo cáo HTML của ca kiểm thử lỗi \texttt{no-kube-credentials} (run \texttt{48566368460}): 2 PASS, 0 FAIL, 10 ERROR (\texttt{HTTP 403}), tách bạch lỗi thu thập khỏi vi phạm CIS}
+  \label{fig:ch4-remote-error-report}
 \end{figure}
