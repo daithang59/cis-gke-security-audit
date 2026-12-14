@@ -15,9 +15,10 @@ Mỗi thư mục gồm:
 - `diagnostics/cli.log`, `diagnostics/rbac-check.tsv`: log CLI và kết quả `kubectl auth can-i` (preflight quyền chỉ đọc).
 - `policy-context.yaml`: file chính sách dùng khi chấm.
 - `report-html.png`: ảnh chụp `report.html`.
+- `job-summary.png` (hai run After): ảnh chụp GitHub Actions Job Summary.
 
 Ghi chú:
 
 - Hai run After dùng cùng CLI `38ecb965`, app `94a2bb7a`, policy sha256 `06dd0f14…c77c78`. Kết quả run After khớp After Manual và After Local ở cả 12 tiêu chí.
-- Run `no-kube-credentials` cố ý gỡ credential Kubernetes: các tiêu chí cần Kubernetes API báo **ERROR**, không bị tính là **FAIL**. Hai tiêu chí chỉ đọc Google Cloud API (4.3.1, 4.3.2) vẫn PASS. Báo cáo vẫn được lưu dù workflow kết thúc `failure`.
+- Run `no-kube-credentials` cố ý gỡ credential Kubernetes: các tiêu chí cần Kubernetes API báo **ERROR**, không bị tính là **FAIL**. 4.3.1 và phần CIS của 4.3.2 chỉ cần Google Cloud API nên vẫn PASS (phần lab default-deny của 4.3.2 là ERROR). Báo cáo vẫn được lưu dù workflow kết thúc `failure`. Trong Job Summary của run này, bước Preflight RBAC là `failure` và cột "Thực tế" hiện chữ `Please…` (đầu câu báo lỗi yêu cầu đăng nhập của `kubectl`), đúng với ca lỗi được dựng.
 - Lượt tùy chọn `wrong-cluster` chưa chạy.
