@@ -98,4 +98,4 @@ Công cụ sử dụng **5 trạng thái chuẩn** (`PASS`, `FAIL`, `REVIEW`, `N
 | **5.1.1** | L2 · Auto | Quét lỗ hổng image tại Artifact Registry | `PASS` | **`PASS`** | Đã bật quét tự động và kéo image theo digest cố định từ CI. |
 | **5.9.1** | L2 · Manual | Mã hóa ổ đĩa DB bằng Cloud KMS (CMEK) | `PASS` | **`PASS`** | Ổ đĩa PostgreSQL được mã hóa bằng khóa KMS tự quản lý. |
 
-**Kết quả tổng quát:** Mốc Before ghi nhận **`4 PASS | 4 FAIL | 4 REVIEW | 0 ERROR`** → Mốc After đạt **`8 PASS | 0 FAIL | 4 REVIEW | 0 ERROR`** (xử lý dứt điểm **4/4 lỗi `FAIL`**, Manual, Local CLI và Remote CLI cho cùng trạng thái ở **12/12 tiêu chí**, ứng dụng VLeague vẫn hoạt động ổn định qua HTTPS).
+**Kết quả tổng quát:** Mốc Before ghi nhận **`4 PASS | 4 FAIL | 4 REVIEW | 0 ERROR`** → Mốc After đạt **`8 PASS | 0 FAIL | 4 REVIEW | 0 ERROR`** (xử lý dứt điểm **4/4 lỗi `FAIL`**, Manual, Local CLI và Remote CLI khớp **12/12 tiêu chí**, ứng dụng VLeague vẫn hoạt động ổn định qua HTTPS).

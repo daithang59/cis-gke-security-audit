@@ -1,0 +1,226 @@
+schema_version: '1.0'
+target:
+  project_id: cis-gke-vleague-lab
+  cluster_name: vleague-gke-standard
+  location: asia-southeast1-a
+  namespace: vleague
+  benchmark_version: 2.0.0
+  mode: STANDARD
+findings:
+- cis_id: 4.1.2
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: REVIEW
+  conclusion: RBAC ghi nhận quyền đọc Secret qua cluster-admin và RoleBinding của
+    CloudNativePG. Quyền CNPG giới hạn theo tên Secret. Còn thiếu xác nhận nhu cầu
+    và danh tính của các grant trong phạm vi.
+  evidence_ref: evidence/rbac-reviewed.txt
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: a2300577eabf0454b64e93ea5bd0560cd856e726e9fc2a2b34a1a6dc0549a2ca
+    result: match
+    note: Đã đối chiếu grants đọc Secret giữa biên bản Manual và bằng chứng Local;
+      cả hai cùng ghi nhận ClusterRoleBinding cluster-admin, RoleBinding vleague-postgres
+      giới hạn theo tên Secret và cùng thiếu xác nhận nhu cầu, danh tính (REVIEW).
+- cis_id: 4.1.4
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: PASS
+  conclusion: Web, API, Job migration và Pod PostgreSQL đang dùng ServiceAccount riêng.
+    Các ReplicaSet lịch sử dùng default có 0 replica. Không thấy binding tới ServiceAccount
+    default của namespace vleague trong tài liệu RBAC đã đọc.
+  evidence_ref: evidence/controllers.txt
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: e351d63d2131cd2d8153a9834a76653959b043f526eecf9b5be6a7d215f4738c
+    result: match
+    note: Đã đối chiếu ServiceAccount hiệu lực của workload trong namespace vleague;
+      cả Manual và Local đều ghi nhận vleague-web-sa, vleague-api-sa, vleague-migration-sa,
+      vleague-postgres được dùng riêng và không có binding tới ServiceAccount default.
+- cis_id: 4.1.5
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: REVIEW
+  conclusion: Web, API và Job migration đã tắt automount và không có projected API
+    token. PostgreSQL có token để dùng Kubernetes API và RoleBinding riêng. Còn thiếu
+    phê duyệt quyền API của CNPG.
+  evidence_ref: evidence/workload-projection.json
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: 978709717cde00deded6ff242079ca4acc1930b188641eda5dd4c7964f3a5f96
+    result: match
+    note: Đã đối chiếu automountServiceAccountToken và projected token; cả Manual
+      và Local đều xác nhận Web, API, migration tắt automount (false), còn Pod vleague-postgres-1
+      có projected token kube-api-access và đang chờ phê duyệt quyền API (REVIEW).
+- cis_id: 4.2.1
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: PASS
+  conclusion: Namespace vleague có nhãn pod-security.kubernetes.io/enforce=baseline.
+    Bằng chứng bổ sung server-side dry-run đang chờ.
+  evidence_ref: evidence/after-20261210-205328/05-identity-pss-securitycontext.txt
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: d170f52ed25b1269469ab9bcf167ee565ef865d25712406d58fcd168ecb4128e
+    result: match
+    note: Đã đối chiếu nhãn Pod Security Standards trên namespace vleague; cả Manual
+      và Local đều ghi nhận pod-security.kubernetes.io/enforce=baseline (CIS PASS)
+      và phần kiểm chứng lab dry-run còn chờ xác nhận.
+- cis_id: 4.3.1
+  resource:
+    kind: GKE Cluster
+    name: vleague-gke-standard
+    namespace: ''
+  status: PASS
+  conclusion: GKE dùng ADVANCED_DATAPATH (Dataplane V2), có cơ chế thực thi NetworkPolicy.
+  evidence_ref: evidence/after-20261210-205328/01-cluster-dataplane-wif.yaml
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: d96040ea0a6ff8f2fced56ba6a7a32267e835ef3ed09f49547aa45e0b715608b
+    result: match
+    note: Đã đối chiếu cấu hình cụm vleague-gke-standard; cả Manual và Local đều ghi
+      nhận datapath là ADVANCED_DATAPATH (Dataplane V2), đáp ứng thực thi NetworkPolicy.
+- cis_id: 4.3.2
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: PASS
+  conclusion: Dataplane V2 thực thi NetworkPolicy. Có default-deny toàn namespace
+    cho Ingress/Egress, các allow policy và HTTP 200 ở Web/API. Còn thiếu phép thử
+    luồng bị chặn nên phần kiểm chứng lab là REVIEW.
+  evidence_ref: evidence/after-20261210-205328/07-networkpolicies.txt
+  checked_by: Trần Nguyễn Việt Hoàng
+  cis_enforcement:
+    status: PASS
+    evidence_ref: evidence/after-20261210-205328/01-cluster-dataplane-wif.yaml
+  lab_default_deny:
+    status: REVIEW
+    evidence_ref: evidence/after-20261210-205328/07-networkpolicies.txt
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: 92b6182293c1cbc2510da7a54e50ce063a72b614e2b777734256c3efd1f863c3
+    result: match
+    note: Đã đối chiếu hai phần kết quả 4.3.2; cả Manual và Local đều xác nhận cis_enforcement
+      PASS (ADVANCED_DATAPATH), có default-deny-all cho Ingress/Egress và lab_default_deny
+      ở trạng thái REVIEW do chưa có phép thử luồng bị chặn khớp revision.
+- cis_id: 4.4.1
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: PASS
+  conclusion: API và Job migration mount Secret chỉ đọc tại /run/secrets/vleague.
+    Các Pod hiện hành không truyền Secret qua secretKeyRef hoặc secretRef dưới dạng
+    biến môi trường. SECRETS_DIR là tên cấu hình đường dẫn.
+  evidence_ref: evidence/workload-projection.json
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: 963b4e476a36b6197b3b07dc8c64ec80004a535808f78c1646ed2312121c45f3
+    result: match
+    note: Đã đối chiếu cấu hình Secret của 9 container trong namespace vleague; cả
+      Manual và Local đều xác nhận không có secretKeyRef/secretRef qua env và API,
+      Job migration đều mount volume vleague-api-secrets dạng tệp.
+- cis_id: 4.4.2
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: REVIEW
+  conclusion: Hai ExternalSecret đang SecretSynced qua SecretStore hợp lệ. SecretStore
+    dùng vleague-eso-sa ánh xạ sang sa-eso-vleague, API/migration mount Secret đích.
+    Còn thiếu xác nhận giải pháp tương đương của nhóm.
+  evidence_ref: evidence/eso-workloadidentity.txt
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: 275f55ad1e866774cdf60640e0089337783877526b7e71dff2858f0778ba8a50
+    result: match
+    note: Đã đối chiếu chuỗi WIF, SecretStore gcpsm-vleague-store (vleague-eso-sa
+      -> sa-eso-vleague) và 2 ExternalSecret ở trạng thái Ready=True; cả Manual và
+      Local đều khớp và cùng chờ sign-off giải pháp tương đương ESO (REVIEW).
+- cis_id: 4.6.3
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: PASS
+  conclusion: Đọc securityContext hiệu lực của Pod và container hiện hành, kể cả init
+    container của CNPG. Đều non-root, privileged=false, allowPrivilegeEscalation=false,
+    drop ALL và seccomp RuntimeDefault.
+  evidence_ref: evidence/workload-projection.json
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: 6f90c87bc6f8c7f6ff7f67e386bda3cfc8238e7c01f936504f1b8b8da8c4d863
+    result: match
+    note: Đã đối chiếu securityContext hiệu lực của Web, API, migration và Pod PostgreSQL
+      (gồm cả init container bootstrap-controller); cả Manual và Local đều PASS đủ
+      non-root, privileged=false, allowPrivilegeEscalation=false, drop ALL và RuntimeDefault.
+- cis_id: 4.6.4
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: REVIEW
+  conclusion: Workload VLeague quan sát được nằm ở namespace vleague. Kiểm kê default
+    chỉ thấy Service kubernetes trong các loại đã đối chiếu. Còn thiếu bằng chứng
+    quản trị namespace và kiểm kê metadata Secret.
+  evidence_ref: evidence/default-inventory.txt
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: 866903a8f326c9ffd1d88063158303e6eca847372a68c86353b046363495a66c
+    result: match
+    note: Đã đối chiếu kiểm kê tài nguyên ở namespace vleague và default; cả Manual
+      và Local đều ghi nhận workload VLeague đặt trong vleague và cùng thiếu xác nhận
+      quản trị namespace, kiểm kê metadata Secret (REVIEW).
+- cis_id: 5.1.1
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: PASS
+  conclusion: Artifact Registry của image VLeague báo SCANNING_ACTIVE. Digest FE và
+    API khớp image đang deploy. Scanning là trạng thái bật kiểm tra, không phải kết
+    luận về CVE.
+  evidence_ref: evidence/scanning-repo.txt
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: 55a6020e1bcf8154409773f912c3df3e306314a705bd0cb35a53fa0e27a9b172
+    result: match
+    note: Đã đối chiếu repository vleague-images và digest image FE/API đang chạy;
+      cả Manual và Local đều xác nhận SCANNING_ACTIVE và digest FE/API khớp Artifact
+      Registry.
+- cis_id: 5.9.1
+  resource:
+    kind: Namespace
+    name: vleague
+    namespace: ''
+  status: PASS
+  conclusion: PVC PostgreSQL Bound qua StorageClass pd-cmek. Compute Disk dùng khóa
+    vleague-pd-cmek, phiên bản 1.
+  evidence_ref: evidence/after-20261210-205328/03-cmek-chain.txt
+  checked_by: Trần Nguyễn Việt Hoàng
+  evidence_review:
+    reviewer: Trần Nguyễn Việt Hoàng
+    local_evidence_sha256: 40ed1b65a94191fef0f30724f65712e853a5ca80af0a39ff2a03fce18a3aa14b
+    result: match
+    note: Đã đối chiếu chuỗi PVC vleague-postgres-1, PV, StorageClass pd-cmek và Compute
+      Disk; cả Manual và Local đều xác nhận đĩa dữ liệu mã hóa bằng khóa vleague-pd-cmek
+      phiên bản 1.

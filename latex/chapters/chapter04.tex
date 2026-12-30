@@ -118,7 +118,7 @@ Không thực hiện (giới hạn môi trường/chi phí) & \textbf{10} & Các
 
 Bảng \ref{tab:res-before-after} tổng hợp trạng thái thực tế của 12 tiêu chí trong phạm vi trên cụm \texttt{vleague-gke-standard} (giữ cố định cùng commit nguồn \texttt{94a2bb7}, hai image digest CI từ run \texttt{48339149531} và cùng tệp \texttt{policy-context.yaml} SHA-256 \texttt{06dd0f14...}). Ở mốc \emph{Before} (\texttt{baseline@6bae343}, đo qua Remote Audit run \texttt{48351388743}), hệ thống ghi nhận \textbf{4 PASS / 4 FAIL / 4 REVIEW / 0 ERROR} (phần lab 4.3.2 \texttt{FAIL}). Sau khi triển khai trọn vẹn 3 đợt tăng cường bảo mật (\texttt{hardened@2e2fff8}, đo đồng nhất bằng cả ba phương pháp Manual, Local CLI và Remote CLI run \texttt{48566350258} với cùng mã nguồn CLI \texttt{38ecb965} ngày 10/12/2026), kết quả chuyển sang \textbf{8 PASS / 0 FAIL / 4 REVIEW / 0 ERROR}: toàn bộ 4/4 lỗi \texttt{FAIL} ở mốc Baseline đều được xử lý dứt điểm, mục \texttt{4.6.3} tăng từ \texttt{REVIEW} lên \texttt{PASS}, và phần kiểm chứng mở rộng \texttt{4.3.2} không còn vi phạm nào.  Hình~\ref{fig:ch4-after-report} là báo cáo HTML của lượt Local mốc After, còn Hình~\ref{fig:ch4-before-vs-after-diff} đối chiếu cấu hình Kubernetes trước và sau khi tăng cường.
 
-Ba phương pháp cho cùng trạng thái ở cả 12 tiêu chí, nhưng mức đối chiếu giữa các cặp khác nhau. Giữa Local CLI và Remote CLI, lệnh \texttt{cis-gke-audit compare} xác nhận \textbf{khớp 12/12} trên cả bốn trường: trạng thái, phạm vi tài nguyên, lý do và mã băm bằng chứng. Giữa Manual và Local CLI, nhóm mới đối chiếu được trạng thái; công cụ vẫn ghi ``Chưa đủ bằng chứng'' cho cả 12 mục vì biên bản Manual chưa có xác nhận độc lập trên mã băm bằng chứng của lượt Local (Hình~\ref{fig:ch4-report-html}).
+Ba phương pháp \textbf{khớp 12/12 tiêu chí} khi đối chiếu bằng \texttt{cis-gke-audit compare} (Hình~\ref{fig:ch4-report-html}), nhưng cách xác nhận của hai cặp khác nhau. Giữa Local CLI và Remote CLI, công cụ tự so bốn trường: trạng thái, phạm vi tài nguyên, lý do và mã băm bằng chứng. Giữa Manual và Local CLI, công cụ tự so trạng thái và phạm vi, còn nội dung bằng chứng do người kiểm tra đọc và đối chiếu. Mỗi mục có một ghi chú của người kiểm tra gắn với mã băm bằng chứng của lượt Local; nếu bằng chứng Local thay đổi thì xác nhận này mất hiệu lực và phải thực hiện lại.
 
 {\footnotesize\setstretch{1.06}\renewcommand{\arraystretch}{1.08}
 \begin{longtable}{@{}L{0.9cm} C{1.0cm} C{1.55cm} C{1.55cm} C{1.55cm} C{1.55cm} L{5.1cm}@{}}
@@ -169,9 +169,9 @@ Kết quả \texttt{PASS} ở mục 5.1.1 chỉ xác nhận việc quét đã b�
 
 \begin{figure}[!htbp]
   \centering
-  \fboxsep=1pt\fbox{\includegraphics[width=0.84\textwidth]{ch4-report-comparison-html.png}}
-  \caption{Trích bảng đối chiếu Before (Remote) và After (Manual, Local CLI, Remote CLI): cặp Remote/Local ghi ``Khớp'', cặp Manual/Local ghi ``Chưa đủ bằng chứng''. Đủ 12 tiêu chí xem Bảng~\ref{tab:res-before-after}}
-  \label{fig:ch4-report-html}
+  \fboxsep=1pt\fbox{\includegraphics[width=0.84\textwidth]{ch4-gcp-artifact-scan.png}}
+  \caption{Artifact Analysis đã quét image \texttt{api} gắn thẻ \texttt{ci-48339149531} và báo 412 lỗ hổng trên Artifact Registry (CIS 5.1.1)}
+  \label{fig:ch4-gcp-artifact-scan}
 \end{figure}
 
 \begin{figure}[!htbp]
@@ -181,18 +181,18 @@ Kết quả \texttt{PASS} ở mục 5.1.1 chỉ xác nhận việc quét đã b�
   \label{fig:ch4-gcp-dataplane-wif}
 \end{figure}
 
+\begin{figure}[!p]
+  \centering
+  \fboxsep=1pt\fbox{\includegraphics[width=0.9\textwidth,height=0.86\textheight,keepaspectratio]{ch4-report-comparison-html.png}}
+  \caption{Đối chiếu 12 tiêu chí giữa Before (Remote) và After (Manual, Local CLI, Remote CLI): hai cặp Manual/Local và Remote/Local đều khớp 12/12}
+  \label{fig:ch4-report-html}
+\end{figure}
+
 \begin{figure}[!htbp]
   \centering
   \fboxsep=1pt\fbox{\includegraphics[width=0.84\textwidth]{ch4-gcp-cmek-disk.png}}
   \caption{Bằng chứng ổ đĩa Persistent Disk của cụm PostgreSQL (\texttt{vleague-postgres-1}) được mã hóa bằng Cloud KMS \texttt{vleague-pd-cmek} (CIS 5.9.1)}
   \label{fig:ch4-gcp-cmek-disk}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
-  \fboxsep=1pt\fbox{\includegraphics[width=0.84\textwidth]{ch4-gcp-artifact-scan.png}}
-  \caption{Artifact Analysis đã quét image \texttt{api} gắn thẻ \texttt{ci-48339149531} và báo 412 lỗ hổng trên Artifact Registry (CIS 5.1.1)}
-  \label{fig:ch4-gcp-artifact-scan}
 \end{figure}
 
 \FloatBarrier
