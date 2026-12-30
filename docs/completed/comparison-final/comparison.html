@@ -372,22 +372,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu grants đọc Secret giữa biên bản Manual và bằng chứng Local; cả hai cùng ghi nhận ClusterRoleBinding cluster-admin, RoleBinding vleague-postgres giới hạn theo tên Secret và cùng thiếu xác nhận nhu cầu, danh tính (REVIEW).</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · RBAC ghi nhận quyền đọc Secret qua cluster-admin và RoleBinding của CloudNativePG. Quyền CNPG giới hạn theo tên Secret. Còn thiếu xác nhận nhu cầu và danh tính của các grant trong phạm vi.</p>
-              <p>Bằng chứng: evidence/rbac-reviewed.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/rbac-reviewed.txt · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu grants đọc Secret giữa biên bản Manual và bằng chứng Local; cả hai cùng ghi nhận ClusterRoleBinding cluster-admin, RoleBinding vleague-postgres giới hạn theo tên Secret và cùng thiếu xác nhận nhu cầu, danh tính (REVIEW).</p>
               
               
               
@@ -480,22 +480,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu ServiceAccount hiệu lực của workload trong namespace vleague; cả Manual và Local đều ghi nhận vleague-web-sa, vleague-api-sa, vleague-migration-sa, vleague-postgres được dùng riêng và không có binding tới ServiceAccount default.</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · Web, API, Job migration và Pod PostgreSQL đang dùng ServiceAccount riêng. Các ReplicaSet lịch sử dùng default có 0 replica. Không thấy binding tới ServiceAccount default của namespace vleague trong tài liệu RBAC đã đọc.</p>
-              <p>Bằng chứng: evidence/controllers.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/controllers.txt · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu ServiceAccount hiệu lực của workload trong namespace vleague; cả Manual và Local đều ghi nhận vleague-web-sa, vleague-api-sa, vleague-migration-sa, vleague-postgres được dùng riêng và không có binding tới ServiceAccount default.</p>
               
               
               
@@ -588,22 +588,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu automountServiceAccountToken và projected token; cả Manual và Local đều xác nhận Web, API, migration tắt automount (false), còn Pod vleague-postgres-1 có projected token kube-api-access và đang chờ phê duyệt quyền API (REVIEW).</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · Web, API và Job migration đã tắt automount và không có projected API token. PostgreSQL có token để dùng Kubernetes API và RoleBinding riêng. Còn thiếu phê duyệt quyền API của CNPG.</p>
-              <p>Bằng chứng: evidence/workload-projection.json · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/workload-projection.json · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu automountServiceAccountToken và projected token; cả Manual và Local đều xác nhận Web, API, migration tắt automount (false), còn Pod vleague-postgres-1 có projected token kube-api-access và đang chờ phê duyệt quyền API (REVIEW).</p>
               
               
               
@@ -696,22 +696,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu nhãn Pod Security Standards trên namespace vleague; cả Manual và Local đều ghi nhận pod-security.kubernetes.io/enforce=baseline (CIS PASS) và phần kiểm chứng lab dry-run còn chờ xác nhận.</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · Namespace vleague có nhãn pod-security.kubernetes.io/enforce=baseline. Bằng chứng bổ sung server-side dry-run đang chờ.</p>
-              <p>Bằng chứng: evidence/after-20261210-205328/05-identity-pss-securitycontext.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/after-20261210-205328/05-identity-pss-securitycontext.txt · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu nhãn Pod Security Standards trên namespace vleague; cả Manual và Local đều ghi nhận pod-security.kubernetes.io/enforce=baseline (CIS PASS) và phần kiểm chứng lab dry-run còn chờ xác nhận.</p>
               
               
               
@@ -804,22 +804,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu cấu hình cụm vleague-gke-standard; cả Manual và Local đều ghi nhận datapath là ADVANCED_DATAPATH (Dataplane V2), đáp ứng thực thi NetworkPolicy.</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>GKE Cluster/vleague-gke-standard · GKE dùng ADVANCED_DATAPATH (Dataplane V2), có cơ chế thực thi NetworkPolicy.</p>
-              <p>Bằng chứng: evidence/after-20261210-205328/01-cluster-dataplane-wif.yaml · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/after-20261210-205328/01-cluster-dataplane-wif.yaml · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu cấu hình cụm vleague-gke-standard; cả Manual và Local đều ghi nhận datapath là ADVANCED_DATAPATH (Dataplane V2), đáp ứng thực thi NetworkPolicy.</p>
               
               
               
@@ -912,22 +912,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu hai phần kết quả 4.3.2; cả Manual và Local đều xác nhận cis_enforcement PASS (ADVANCED_DATAPATH), có default-deny-all cho Ingress/Egress và lab_default_deny ở trạng thái REVIEW do chưa có phép thử luồng bị chặn khớp revision.</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · Dataplane V2 thực thi NetworkPolicy. Có default-deny toàn namespace cho Ingress/Egress, các allow policy và HTTP 200 ở Web/API. Còn thiếu phép thử luồng bị chặn nên phần kiểm chứng lab là REVIEW.</p>
-              <p>Bằng chứng: evidence/after-20261210-205328/07-networkpolicies.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/after-20261210-205328/07-networkpolicies.txt · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu hai phần kết quả 4.3.2; cả Manual và Local đều xác nhận cis_enforcement PASS (ADVANCED_DATAPATH), có default-deny-all cho Ingress/Egress và lab_default_deny ở trạng thái REVIEW do chưa có phép thử luồng bị chặn khớp revision.</p>
               <p>cis_enforcement: evidence/after-20261210-205328/01-cluster-dataplane-wif.yaml</p><p>lab_default_deny: evidence/after-20261210-205328/07-networkpolicies.txt</p>
               
               
@@ -1020,22 +1020,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu cấu hình Secret của 9 container trong namespace vleague; cả Manual và Local đều xác nhận không có secretKeyRef/secretRef qua env và API, Job migration đều mount volume vleague-api-secrets dạng tệp.</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · API và Job migration mount Secret chỉ đọc tại /run/secrets/vleague. Các Pod hiện hành không truyền Secret qua secretKeyRef hoặc secretRef dưới dạng biến môi trường. SECRETS_DIR là tên cấu hình đường dẫn.</p>
-              <p>Bằng chứng: evidence/workload-projection.json · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/workload-projection.json · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu cấu hình Secret của 9 container trong namespace vleague; cả Manual và Local đều xác nhận không có secretKeyRef/secretRef qua env và API, Job migration đều mount volume vleague-api-secrets dạng tệp.</p>
               
               
               
@@ -1128,22 +1128,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu chuỗi WIF, SecretStore gcpsm-vleague-store (vleague-eso-sa -&gt; sa-eso-vleague) và 2 ExternalSecret ở trạng thái Ready=True; cả Manual và Local đều khớp và cùng chờ sign-off giải pháp tương đương ESO (REVIEW).</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · Hai ExternalSecret đang SecretSynced qua SecretStore hợp lệ. SecretStore dùng vleague-eso-sa ánh xạ sang sa-eso-vleague, API/migration mount Secret đích. Còn thiếu xác nhận giải pháp tương đương của nhóm.</p>
-              <p>Bằng chứng: evidence/eso-workloadidentity.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/eso-workloadidentity.txt · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu chuỗi WIF, SecretStore gcpsm-vleague-store (vleague-eso-sa -&gt; sa-eso-vleague) và 2 ExternalSecret ở trạng thái Ready=True; cả Manual và Local đều khớp và cùng chờ sign-off giải pháp tương đương ESO (REVIEW).</p>
               
               
               
@@ -1236,22 +1236,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu securityContext hiệu lực của Web, API, migration và Pod PostgreSQL (gồm cả init container bootstrap-controller); cả Manual và Local đều PASS đủ non-root, privileged=false, allowPrivilegeEscalation=false, drop ALL và RuntimeDefault.</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · Đọc securityContext hiệu lực của Pod và container hiện hành, kể cả init container của CNPG. Đều non-root, privileged=false, allowPrivilegeEscalation=false, drop ALL và seccomp RuntimeDefault.</p>
-              <p>Bằng chứng: evidence/workload-projection.json · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/workload-projection.json · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu securityContext hiệu lực của Web, API, migration và Pod PostgreSQL (gồm cả init container bootstrap-controller); cả Manual và Local đều PASS đủ non-root, privileged=false, allowPrivilegeEscalation=false, drop ALL và RuntimeDefault.</p>
               
               
               
@@ -1344,22 +1344,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu kiểm kê tài nguyên ở namespace vleague và default; cả Manual và Local đều ghi nhận workload VLeague đặt trong vleague và cùng thiếu xác nhận quản trị namespace, kiểm kê metadata Secret (REVIEW).</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · Workload VLeague quan sát được nằm ở namespace vleague. Kiểm kê default chỉ thấy Service kubernetes trong các loại đã đối chiếu. Còn thiếu bằng chứng quản trị namespace và kiểm kê metadata Secret.</p>
-              <p>Bằng chứng: evidence/default-inventory.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/default-inventory.txt · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu kiểm kê tài nguyên ở namespace vleague và default; cả Manual và Local đều ghi nhận workload VLeague đặt trong vleague và cùng thiếu xác nhận quản trị namespace, kiểm kê metadata Secret (REVIEW).</p>
               
               
               
@@ -1452,22 +1452,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu repository vleague-images và digest image FE/API đang chạy; cả Manual và Local đều xác nhận SCANNING_ACTIVE và digest FE/API khớp Artifact Registry.</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · Artifact Registry của image VLeague báo SCANNING_ACTIVE. Digest FE và API khớp image đang deploy. Scanning là trạng thái bật kiểm tra, không phải kết luận về CVE.</p>
-              <p>Bằng chứng: evidence/scanning-repo.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/scanning-repo.txt · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu repository vleague-images và digest image FE/API đang chạy; cả Manual và Local đều xác nhận SCANNING_ACTIVE và digest FE/API khớp Artifact Registry.</p>
               
               
               
@@ -1560,22 +1560,22 @@ code { overflow-wrap:anywhere; color:#1e293b; background:#f1f5f9; padding:.08rem
           
           <p class="agree-line">
             After:
-            Manual/Local <span class="agree-wait">Chưa đủ bằng chứng</span> · Remote/Local <span class="agree-ok">Khớp</span>
+            Manual/Local <span class="agree-ok">Khớp</span> · Remote/Local <span class="agree-ok">Khớp</span>
           </p>
           
           
           <details class="compare-detail">
             <summary>Bằng chứng và đối chiếu After</summary>
             
-              <p><strong>Manual/Local:</strong> Chưa đủ bằng chứng — Cần người kiểm tra xác nhận bằng chứng của đúng lượt Local.</p>
+              <p><strong>Manual/Local:</strong> Khớp — Đã đối chiếu chuỗi PVC vleague-postgres-1, PV, StorageClass pd-cmek và Compute Disk; cả Manual và Local đều xác nhận đĩa dữ liệu mã hóa bằng khóa vleague-pd-cmek phiên bản 1.</p>
             
               <p><strong>Remote/Local:</strong> Khớp — Cùng cấu hình, phạm vi, trạng thái và bằng chứng.</p>
             
             
               <h3>Manual Audit</h3>
               <p>Namespace/vleague · PVC PostgreSQL Bound qua StorageClass pd-cmek. Compute Disk dùng khóa vleague-pd-cmek, phiên bản 1.</p>
-              <p>Bằng chứng: evidence/after-20261210-205328/03-cmek-chain.txt · Codex (kiểm tra theo yêu cầu của Hoàng)</p>
-              
+              <p>Bằng chứng: evidence/after-20261210-205328/03-cmek-chain.txt · Trần Nguyễn Việt Hoàng</p>
+              <p>Xác nhận đối chiếu: Trần Nguyễn Việt Hoàng · Đã đối chiếu chuỗi PVC vleague-postgres-1, PV, StorageClass pd-cmek và Compute Disk; cả Manual và Local đều xác nhận đĩa dữ liệu mã hóa bằng khóa vleague-pd-cmek phiên bản 1.</p>
               
               
               

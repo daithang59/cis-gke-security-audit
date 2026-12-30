@@ -1,0 +1,22 @@
+\begin{tikzpicture}[diagram,
+  wave/.style={card,align=left,text width=3.3cm,minimum height=46mm,anchor=north},
+  result/.style={card,fill=reportlight,align=left,text width=3.3cm,minimum height=17mm,anchor=north}]
+  \node[wave,draw=red!55!black,fill=red!4] (b) at (1.8,0) {\parbox[t][44mm][t]{3.3cm}{\raggedright \diagramicon{docker}\hspace{1.5mm}\diagramicon{postgres}\\[3pt]\textbf{Baseline (Before)}\\[3pt]
+    SA \texttt{default}, token tự gắn\\[2pt] Secret nằm trong biến môi trường (\texttt{secretKeyRef})\\[2pt]
+    Chưa có nhãn PSS\\[2pt] \texttt{securityContext} chưa đủ\\[2pt] Chưa có NetworkPolicy}};
+  \node[wave] (w1) at (5.87,0) {\parbox[t][44mm][t]{3.3cm}{\raggedright \diagramicon{sa}\hspace{1.5mm}\diagramicon{secret}\\[3pt]\textbf{Đợt 1: danh tính và Secret}\\[3pt]
+    3 ServiceAccount riêng\\[2pt] \texttt{automount: false} cho Web, API, Job\\[2pt]
+    Secret mount dạng tệp chỉ đọc tại \texttt{/run/secrets/vleague}}};
+  \node[wave] (w2) at (9.94,0) {\parbox[t][44mm][t]{3.3cm}{\raggedright \diagramicon{pod}\hspace{1.5mm}\diagramicon{pss}\\[3pt]\textbf{Đợt 2: siết Pod}\\[3pt]
+    \texttt{runAsNonRoot}, \texttt{drop: [ALL]}\\[2pt] \texttt{RuntimeDefault}, root filesystem chỉ đọc\\[2pt]
+    PSS \texttt{enforce=baseline} sau khi thử \texttt{dry-run=server}}};
+  \node[wave] (w3) at (14.0,0) {\parbox[t][44mm][t]{3.3cm}{\raggedright \diagramicon{netpol}\hspace{1.5mm}\diagramicon{dns}\\[3pt]\textbf{Đợt 3: mạng}\\[3pt]
+    Áp 5 luồng Allow trước\\[2pt] Bật \texttt{default-deny-all} hai chiều\\[2pt]
+    Mở thêm \texttt{node-local-dns} sau lỗi DNS\\[2pt] Thử \texttt{netpol-probe}: bị chặn}};
+  \draw[flow] (b) -- (w1); \draw[flow] (w1) -- (w2); \draw[flow] (w2) -- (w3);
+  \node[result] at (1.8,-5.0) {\textbf{4 PASS, 4 FAIL,}\\\textbf{4 REVIEW}};
+  \node[result] at (5.87,-5.0) {4.1.4: FAIL $\rightarrow$ PASS\\4.4.1: FAIL $\rightarrow$ PASS\\4.1.5: FAIL $\rightarrow$ REVIEW};
+  \node[result] at (9.94,-5.0) {4.2.1: FAIL $\rightarrow$ PASS\\4.6.3: REVIEW $\rightarrow$ PASS};
+  \node[result] at (14.0,-5.0) {4.3.2 (CIS): giữ PASS\\Mở rộng lab:\\FAIL $\rightarrow$ REVIEW};
+  \node[card,text width=15.4cm,minimum height=7mm] at (7.9,-7.3) {Giữ nguyên suốt ba đợt: commit \texttt{94a2bb7}, hai image digest, ổ đĩa CMEK và dữ liệu PostgreSQL};
+\end{tikzpicture}
