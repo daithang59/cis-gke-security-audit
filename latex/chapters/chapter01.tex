@@ -4,56 +4,32 @@
 \section{Tóm tắt đề tài}
 \label{sec:summary}
 
-Google Kubernetes Engine (GKE) vận hành theo mô hình chia sẻ trách nhiệm: Google quản lý control plane ở cả hai chế độ Standard và Autopilot, trong khi ở chế độ Standard nhóm vận hành kiểm soát node pool, cấu hình cụm, workload, danh tính, quản lý bí mật, chính sách mạng và lưu trữ~\mbox{\parencite{gke-shared-responsibility}}.
+Trên Google Kubernetes Engine (GKE), trách nhiệm bảo mật được chia cho hai bên. Google quản lý control plane. Ở chế độ Standard, nhóm vận hành tự lo phần còn lại, gồm node, cấu hình cụm, workload, phân quyền, bí mật, mạng và lưu trữ~\mbox{\parencite{gke-shared-responsibility}}.
 
-Khi ứng dụng nhiều tầng chạy trên GKE (như ứng dụng web fullstack gồm frontend, API, cơ sở dữ liệu và các add-on hệ thống), việc kiểm tra thủ công lặp đi lặp lại trên terminal dễ bỏ sót cấu hình hoặc khó đối chiếu nhất quán giữa các đợt thay đổi. Đề tài xây dựng hệ thống đánh giá và tăng cường bảo mật cho cụm \textbf{GKE Standard} theo \textbf{12 tiêu chí trọng tâm} trích từ \textbf{CIS Google Kubernetes Engine (GKE) Benchmark v2.0.0}, thực nghiệm trực tiếp trên cụm \texttt{vleague-gke-standard} (dự án \texttt{cis-gke-vleague-lab}) vận hành ứng dụng fullstack VLeague tại tên miền \texttt{https://tnvhoang.id.vn}.
+Một ứng dụng nhiều tầng có rất nhiều chỗ phải cấu hình đúng. Nếu chỉ gõ lệnh kiểm tra bằng tay, người làm dễ bỏ sót và khó so sánh kết quả giữa hai lần kiểm tra. Vì vậy, nhóm xây dựng một hệ thống đánh giá và tăng cường bảo mật cho cụm GKE Standard, dựa trên \textbf{12 tiêu chí} chọn từ CIS Google Kubernetes Engine (GKE) Benchmark v2.0.0. Hệ thống được thử trên một cụm thật đang chạy VLeague, một ứng dụng web có giao diện, API và cơ sở dữ liệu, truy cập tại \texttt{https://tnvhoang.id.vn}.
 
-Hệ thống tổ chức theo ba phương pháp đánh giá thống nhất trên cùng phạm vi: (1) kiểm tra thủ công trên terminal (\texttt{gcloud}, \texttt{kubectl}), (2) tự động hóa cục bộ trên máy trạm bằng Python CLI \texttt{cis-gke-audit} và (3) tự động hóa từ xa qua GitHub Actions sử dụng xác thực không khóa tĩnh OIDC/Workload Identity Federation (WIF). Sau khi chốt mốc đánh giá ban đầu (\emph{Before} -- Baseline), nhóm áp dụng lộ trình tăng cường bảo mật cuốn chiếu 3 đợt (\emph{Hardened}) và tái đánh giá (\emph{After}) để kiểm chứng đồng thời mức độ tuân thủ CIS và tính toàn vẹn chức năng ứng dụng.
+Nhóm kiểm tra cùng 12 tiêu chí này bằng ba cách: gõ lệnh thủ công, chạy công cụ \texttt{cis-gke-audit} do nhóm viết trên máy trạm, và chạy chính công cụ đó trên GitHub Actions mà không cần lưu khóa Google Cloud. Lần đo đầu (\emph{Before}) ghi lại cấu hình ban đầu. Sau đó nhóm sửa cấu hình theo ba đợt rồi đo lại (\emph{After}), vừa để xem mức tuân thủ CIS thay đổi ra sao, vừa để kiểm tra ứng dụng còn chạy đúng hay không.
 
 \section{Nội dung CIS Benchmark áp dụng}
 \label{sec:cis-overview}
 
-CIS GKE Standard Benchmark v2.0.0 bao gồm \textbf{54 khuyến nghị} thuộc ba phần mà người vận hành có thể kiểm tra và cấu hình (Mục 3: Worker Nodes, Mục 4: Policies, Mục 5: Managed Services; Mục 1 và 2 về Control Plane do Google quản lý). Mỗi khuyến nghị được phân loại theo \emph{Profile Level} --- Level 1 (L1) là các thiết lập bảo mật thực tiễn ít ảnh hưởng vận hành, Level 2 (L2) mở rộng bảo vệ theo chiều sâu --- và theo \emph{Assessment Status} gồm \emph{Manual} (cần xác minh ngữ cảnh/ngoại lệ) và \emph{Automated} (có thể kiểm tra tự động theo quy tắc)~\mbox{\sourcepage{cis-gke-standard-v2}{11--13}}.
+CIS GKE Standard Benchmark v2.0.0 có \textbf{54 khuyến nghị} mà người vận hành có thể tự kiểm tra và cấu hình, chia thành ba phần: Worker Nodes (Mục 3), Policies (Mục 4) và Managed Services (Mục 5). Mục 1 và 2 nói về control plane do Google quản lý. Mỗi khuyến nghị có hai nhãn. \emph{Profile Level} cho biết mức độ: Level 1 (L1) gồm các thiết lập thực tế, ít ảnh hưởng tới vận hành, còn Level 2 (L2) bảo vệ sâu hơn. \emph{Assessment Status} cho biết cách kiểm tra: mục \emph{Automated} có thể kết luận bằng quy tắc, còn mục \emph{Manual} cần người xem xét ngữ cảnh~\mbox{\sourcepage{cis-gke-standard-v2}{11--13}}.
 
-Trong 54 khuyến nghị của benchmark, đề tài chọn \textbf{12 tiêu chí cốt lõi} bao phủ đủ các lớp bảo mật trọng yếu của ứng dụng VLeague: RBAC và ServiceAccount (4.1.2, 4.1.4, 4.1.5), Pod Security và cách ly workload (4.2.1, 4.6.3, 4.6.4), NetworkPolicy (4.3.1, 4.3.2), quản lý bí mật (4.4.1, 4.4.2), quét lỗ hổng container image (5.1.1) và mã hóa ổ đĩa bằng khóa tự quản CMEK (5.9.1). Toàn bộ 54 khuyến nghị của benchmark được thống kê độ phủ và kết quả tại Chương \ref{chap:results}.
+Nhóm chọn \textbf{12 tiêu chí} sao cho mỗi lớp bảo mật chính của VLeague đều được kiểm tra: phân quyền (4.1.2, 4.1.4, 4.1.5), Pod và namespace (4.2.1, 4.6.3, 4.6.4), mạng (4.3.1, 4.3.2), bí mật (4.4.1, 4.4.2), image (5.1.1) và ổ đĩa (5.9.1). Kết quả của cả 54 khuyến nghị được thống kê ở Chương \ref{chap:results}.
 
 \subsection{Các khuyến nghị Manual}
 \label{subsec:selected-manual}
 
-Bảng \ref{tab:selected-manual} liệt kê tám khuyến nghị Manual trong phạm vi đề tài. Các mục này đòi hỏi xác nhận ngữ cảnh vận hành, phạm vi ngoại lệ và sự phê duyệt của nhóm phụ trách workload (ví dụ: xác nhận Pod nào cần gọi Kubernetes API ở mục 4.1.5, rà danh sách grant đọc Secret hợp lệ ở mục 4.1.2 hoặc xác nhận chuỗi đồng bộ Secret Manager qua ESO ở mục 4.4.2).
+Tám khuyến nghị trong Bảng \ref{tab:selected-manual} thuộc loại Manual. Với các mục này, đọc cấu hình thôi thì chưa đủ để kết luận. Chẳng hạn, phải có người xác nhận Pod nào thật sự cần gọi Kubernetes API (4.1.5), hay quyền đọc Secret nào là hợp lệ (4.1.2).
 
-\paragraph{Tự động hóa hỗ trợ.}
-Công cụ \texttt{cis-gke-audit} thu thập và chuẩn hóa toàn bộ bằng chứng của các mục Manual, đối chiếu với tệp ngữ cảnh phê duyệt \texttt{policy-context.yaml} và đánh dấu \texttt{REVIEW} khi còn thiếu xác nhận thẩm định, giúp rút ngắn thời gian kiểm tra mà vẫn đảm bảo nguyên tắc thẩm định của CIS.
+
+Công cụ \texttt{cis-gke-audit} vẫn thu thập bằng chứng cho các mục này, rồi so với những gì nhóm đã xác nhận trong tệp \texttt{policy-context.yaml}. Mục nào còn thiếu xác nhận thì được ghi là \texttt{REVIEW} để người kiểm tra xem tiếp.
 
 \input{tables/selected-manual}
 
 \subsection{Các khuyến nghị Automated}
 \label{subsec:selected-automated}
 
-Bảng \ref{tab:selected-automated} liệt kê bốn khuyến nghị Automated trong phạm vi đề tài. Công cụ đối chiếu trực tiếp bằng chứng đã chuẩn hóa với điều kiện kỹ thuật để kết luận tự động kèm độ phủ đánh giá. Riêng mục 4.3.2, ngoài bước \emph{Audit Procedure} của CIS kiểm tra cơ chế thực thi NetworkPolicy, đề tài mở rộng kiểm tra độ phủ chính sách \texttt{default-deny} hai chiều trên namespace \texttt{vleague} và ghi tách bạch hai kết quả~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}.
+Bốn khuyến nghị trong Bảng \ref{tab:selected-automated} thuộc loại Automated, nên công cụ có thể tự kết luận từ bằng chứng. Mục 4.3.2 có thêm phần mở rộng của nhóm. CIS chỉ kiểm tra cụm có thực thi NetworkPolicy hay không, còn nhóm kiểm tra cả việc namespace \texttt{vleague} đã chặn mặc định hai chiều hay chưa. Hai kết quả này được ghi riêng~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}.
 
 \input{tables/selected-automated}
-
-\section{Phân công công việc nhóm thực hiện}
-\label{sec:team-allocation}
-
-Để bảo đảm tiến độ song song giữa hạ tầng đám mây, công cụ kiểm toán và đường ống tự động hóa từ xa, nhóm phân tách rõ trách nhiệm và điểm bàn giao theo ba mảng chuyên biệt tại Bảng \ref{tab:team-allocation}.
-
-{\footnotesize\setstretch{1.08}\renewcommand{\arraystretch}{1.1}
-\begin{longtable}{@{}L{3.5cm} L{2.0cm} L{9.1cm}@{}}
-\caption{Phân công trách nhiệm các thành viên Nhóm 03}\label{tab:team-allocation}\\
-\toprule
-\tablehead Thành viên & \tablehead MSSV & \tablehead Phạm vi phụ trách và sản phẩm bàn giao chính \\
-\midrule
-\endfirsthead
-\toprule
-\tablehead Thành viên & \tablehead MSSV & \tablehead Phạm vi phụ trách và sản phẩm bàn giao chính \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-Huỳnh Lê Đại Thắng & \texttt{23521422} & Thiết kế và khởi tạo hạ tầng GCP bằng Terraform (VPC, GKE Standard, KMS CMEK, Artifact Registry, Secret Manager, WIF, DNS endpoint); triển khai ứng dụng fullstack VLeague 4 tầng; thực hiện lộ trình Hardening cuốn chiếu 3 đợt, kiểm thử chức năng đầu cuối, xử lý sự cố \texttt{node-local-dns}, quay video demo và dọn hạ tầng. \\
-Trần Nguyễn Việt Hoàng & \texttt{23520541} & Kiến trúc và phát triển công cụ Python CLI \texttt{cis-gke-audit} (collectors, normalizers, 12 quy tắc CIS v2.0.0, 50 unit tests, bộ xuất JSON/HTML và lệnh \texttt{compare}); biên soạn tệp ngữ cảnh \texttt{policy-context.yaml}; cấu hình tên miền Cloudflare HTTPS và thực hiện Manual + Local Audit. \\
-Bùi Ngọc Thái & \texttt{23521412} & Thiết kế và vận hành các workflow GitHub Actions (\texttt{ci.yml}, \texttt{build-push-vleague.yml}, \texttt{remote-audit.yml}) dùng OIDC/WIF không khóa tĩnh; xây dựng RBAC chỉ đọc \texttt{k8s/ci-rbac/}; chạy Remote CIS Audit mốc Before, After và ca kiểm thử lỗi \texttt{no-kube-credentials}. \\
-\end{longtable}
-}

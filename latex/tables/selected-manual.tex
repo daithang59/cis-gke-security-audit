@@ -10,14 +10,14 @@
     \toprule
     \tablehead CIS ID & \tablehead Khuyến nghị và nội dung kiểm tra & \tablehead Profile & \tablehead Nguồn \\
     \midrule
-    4.1.2 & \emph{Ensure access to Secrets is minimized and granted only where required}\newline Rà toàn bộ Role/ClusterRole và binding có quyền đọc Secret, tách bạch thành phần hệ thống với ứng dụng. & L1 & \sourcepage{cis-gke-standard-v2}{34} \\
-    4.1.5 & \emph{Ensure service account tokens are mounted only when Pods require Kubernetes API access}\newline Chỉ gắn token cho Pod cần gọi Kubernetes API (như CNPG); tắt automount cho FE/API/Job. & L1 & \sourcepage{cis-gke-standard-v2}{43} \\
-    4.2.1 & \emph{Enforce baseline or restricted Pod Security Standards on workload namespaces}\newline Thực thi nhãn \texttt{pod-security.kubernetes.io/enforce} mức \texttt{baseline}/\texttt{restricted} trên \texttt{vleague}. & L1 & \sourcepage{cis-gke-standard-v2}{60} \\
-    4.3.1 & \emph{Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico}\newline Xác minh cụm kích hoạt \texttt{ADVANCED\_DATAPATH} (Dataplane V2) hoặc Calico. & L1 & \sourcepage{cis-gke-standard-v2}{64} \\
-    4.4.2 & \emph{Use Secret Manager for external workload secret storage}\newline Xác minh chuỗi Google Cloud Secret Manager $\rightarrow$ GKE WIF (\texttt{sa-eso-vleague}) $\rightarrow$ ESO $\rightarrow$ \texttt{vleague}. & L2 & \sourcepage{cis-gke-standard-v2}{76} \\
-    4.6.3 & \emph{Require hardened security contexts for all workload Pods and containers}\newline Kiểm tra \texttt{runAsNonRoot}, \texttt{allowPrivilegeEscalation=false}, bỏ \texttt{capabilities}, \texttt{seccompProfile} và \texttt{readOnlyRootFilesystem}. & L2 & \sourcepage{cis-gke-standard-v2}{89} \\
-    4.6.4 & \emph{Avoid deploying workloads in the default namespace}\newline Xác minh namespace \texttt{default} không chứa workload ứng dụng; toàn bộ VLeague đặt trong \texttt{vleague}. & L2 & \sourcepage{cis-gke-standard-v2}{92} \\
-    5.9.1 & \emph{Use CMEK protected StorageClasses for GKE Persistent Disk volumes}\newline Đối chiếu chuỗi \texttt{CNPG} $\rightarrow$ \texttt{PVC} $\rightarrow$ \texttt{StorageClass pd-cmek} $\rightarrow$ ổ đĩa Compute gắn khóa KMS \texttt{vleague-pd-cmek}. & L2 & \sourcepage{cis-gke-standard-v2}{185} \\
+    4.1.2 & \emph{Ensure access to Secrets is minimized and granted only where required}\newline Tìm mọi vai trò được đọc Secret và tách quyền của hệ thống khỏi quyền của ứng dụng. & L1 & \sourcepage{cis-gke-standard-v2}{34} \\
+    4.1.5 & \emph{Ensure service account tokens are mounted only when Pods require Kubernetes API access}\newline Chỉ gắn token cho Pod thật sự cần gọi Kubernetes API. & L1 & \sourcepage{cis-gke-standard-v2}{43} \\
+    4.2.1 & \emph{Enforce baseline or restricted Pod Security Standards on workload namespaces}\newline Namespace phải chặn Pod không đạt mức \texttt{baseline} hoặc \texttt{restricted}. & L1 & \sourcepage{cis-gke-standard-v2}{60} \\
+    4.3.1 & \emph{Enable NetworkPolicy enforcement with GKE Dataplane V2 or Calico}\newline Cụm phải bật cơ chế thực thi NetworkPolicy. & L1 & \sourcepage{cis-gke-standard-v2}{64} \\
+    4.4.2 & \emph{Use Secret Manager for external workload secret storage}\newline Bí mật được lưu ở Secret Manager rồi mới đồng bộ về cụm. & L2 & \sourcepage{cis-gke-standard-v2}{76} \\
+    4.6.3 & \emph{Require hardened security contexts for all workload Pods and containers}\newline Pod và container phải bỏ quyền root và các quyền thừa. & L2 & \sourcepage{cis-gke-standard-v2}{89} \\
+    4.6.4 & \emph{Avoid deploying workloads in the default namespace}\newline Ứng dụng phải nằm trong namespace riêng, không dùng \texttt{default}. & L2 & \sourcepage{cis-gke-standard-v2}{92} \\
+    5.9.1 & \emph{Use CMEK protected StorageClasses for GKE Persistent Disk volumes}\newline Ổ đĩa của cơ sở dữ liệu được mã hóa bằng khóa do nhóm quản lý. & L2 & \sourcepage{cis-gke-standard-v2}{185} \\
     \bottomrule
   \end{tabularx}
 \end{minipage}

@@ -54,6 +54,11 @@
 \include{chapters/chapter04}
 \include{chapters/chapter05}
 
+\appendix
+\titleformat{\chapter}[block]{\normalfont\bfseries\centering}{}{0pt}{\Large\MakeUppercase}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\include{chapters/appendix}
+
 \backmatter
 \printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
 

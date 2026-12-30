@@ -1,0 +1,155 @@
+% ==========================================================================
+% Phụ lục, theo yêu cầu của giảng viên: (1) bảng phân công, (2) tự đánh giá,
+% (3) áp dụng AI: prompt, báo cáo, thuyết trình, cách đưa yêu cầu -> kiểm tra -> sửa.
+% ==========================================================================
+\chapter{Phụ lục}
+\label{app:main}
+
+\section{Bảng phân công}
+\label{sec:team-allocation}
+
+Nhóm chia việc theo ba mảng: hạ tầng, công cụ đánh giá và phần chạy từ xa (Bảng \ref{tab:team-allocation}). Cột cuối cho biết mỗi người đã làm xong bao nhiêu phần việc được giao, không phải tỷ lệ đóng góp trong nhóm.
+
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{2.9cm} L{1.75cm} L{7.3cm} C{2.1cm}@{}}
+\caption{Phân công công việc của Nhóm 03}\label{tab:team-allocation}\\
+\toprule
+\tablehead Thành viên & \tablehead MSSV & \tablehead Công việc phụ trách & \tablehead Mức độ hoàn thành \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Thành viên & \tablehead MSSV & \tablehead Công việc phụ trách & \tablehead Mức độ hoàn thành \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Huỳnh Lê Đại Thắng & \texttt{23521422} & Dựng hạ tầng Google Cloud bằng Terraform và triển khai ứng dụng VLeague; tăng cường bảo mật theo ba đợt, kiểm thử ứng dụng và xử lý sự cố DNS; quay video demo và dọn hạ tầng. & 100\% \\
+Trần Nguyễn Việt Hoàng & \texttt{23520541} & Viết công cụ \texttt{cis-gke-audit} gồm 12 quy tắc, 50 unit test, phần xuất báo cáo và lệnh so sánh; soạn tệp \texttt{policy-context.yaml}; cấu hình tên miền và HTTPS trên Cloudflare; thực hiện lượt đo Manual và Local. & 100\% \\
+Bùi Ngọc Thái & \texttt{23521412} & Viết và vận hành các workflow GitHub Actions để kiểm thử, build image và chạy Remote Audit bằng OIDC/WIF; tạo bộ quyền chỉ đọc cho tài khoản audit; chạy Remote Audit ở mốc Before, After và ca kiểm thử lỗi. & 100\% \\
+\end{longtable}
+}
+
+\section{Tự đánh giá}
+\label{sec:self-assessment}
+
+Bảng \ref{tab:self-assessment} là đánh giá của nhóm cho từng phần việc chính, kèm căn cứ trong báo cáo.
+
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{4.6cm} C{2.3cm} L{7.45cm}@{}}
+\caption{Tự đánh giá theo từng phần việc}\label{tab:self-assessment}\\
+\toprule
+\tablehead Phần việc & \tablehead Tự đánh giá & \tablehead Căn cứ \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Phần việc & \tablehead Tự đánh giá & \tablehead Căn cứ \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Dựng hạ tầng và chạy ứng dụng thật & Đạt & Hạ tầng được dựng bằng Terraform. VLeague chạy qua HTTPS và đạt các kịch bản kiểm thử (Bảng \ref{tab:res-functional-tests}). \\
+Viết công cụ đánh giá 12 tiêu chí & Đạt & Công cụ kiểm tra đủ 12 tiêu chí, có 50 unit test và xuất được báo cáo JSON, HTML. \\
+Đánh giá bằng ba cách & Đạt & Manual, Local và Remote cho kết quả giống nhau ở cả 12 tiêu chí (Bảng \ref{tab:res-before-after}). \\
+Chạy từ xa không cần lưu khóa & Đạt & Ba lượt Remote Audit chính thức đều xác thực bằng OIDC/WIF (Bảng \ref{tab:res-remote-runs}). \\
+Tăng cường bảo mật & Đạt phần lớn & Bốn mục \texttt{FAIL} đã sửa xong. Còn bốn mục \texttt{REVIEW} chờ phê duyệt. \\
+Kiểm chứng độc lập & Chưa đạt & Lượt Manual và Local do cùng một thành viên thực hiện. \\
+\end{longtable}
+}
+
+Cách chia ba đợt giúp nhóm khoanh vùng lỗi nhanh. Khi ứng dụng mất kết nối cơ sở dữ liệu ở Đợt 3, nhóm chỉ cần xem lại các chính sách mạng vừa bật. Việc chạy cùng một công cụ ở máy trạm và trên GitHub cũng cho nhóm một cách kiểm tra chéo kết quả.
+
+Phần làm chưa tốt nằm ở khâu kiểm tra. Nhóm bật chặn mạng khi chưa tính tới \texttt{node-local-dns}, nên ứng dụng bị lỗi rồi mới sửa. Báo cáo cũng có vài số liệu sai đến lúc rà lại mới thấy, như số khuyến nghị của benchmark. Nhóm chưa xử lý 412 lỗ hổng trong image và chưa đo được thời gian gián đoạn dịch vụ. Các hạn chế này được trình bày đầy đủ hơn ở Mục \ref{sec:concl-limitations}.
+
+\section{Áp dụng AI}
+\label{app:ai}
+
+\subsection{Công cụ và phạm vi sử dụng}
+
+Nhóm dùng Claude Code của Anthropic và Codex của OpenAI. Claude Code đọc được mã nguồn, chạy lệnh và sửa tệp ngay trên máy nên làm phần lớn công việc, còn Codex chủ yếu dựng slide. Bảng \ref{tab:ai-scope} ghi những việc có dùng AI trong phần của Bùi Ngọc Thái và trong phần báo cáo, slide chung.
+
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{3.0cm} L{5.9cm} L{5.5cm}@{}}
+\caption{Những việc có dùng AI}\label{tab:ai-scope}\\
+\toprule
+\tablehead Công việc & \tablehead AI làm gì & \tablehead Người làm gì \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Công việc & \tablehead AI làm gì & \tablehead Người làm gì \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Chạy audit từ xa & Claude Code viết các workflow GitHub Actions và bộ quyền chỉ đọc cho tài khoản audit. & Chọn phương án, hỏi ý hai bạn còn lại, xem kết quả chạy thật trên cụm. \\
+Báo cáo & Claude Code rà số liệu, viết lại câu chữ, vẽ lại sơ đồ bằng draw.io và soạn cả phụ lục này. & Đọc lại, chỉ ra chỗ chưa ổn, quyết định giữ hay bỏ. \\
+Slide & Claude Code lên dàn ý và giao việc, Codex dựng slide theo mẫu của nhóm. & Đưa nội dung từng phần, chọn bố cục, yêu cầu chỉnh qua nhiều bản. \\
+Lời thuyết trình & Claude Code soạn lời dẫn cho từng slide. & Đọc thử, yêu cầu viết lại đoạn khó hiểu. \\
+\end{longtable}
+}
+
+Kết quả của 12 tiêu chí ở các lượt Local và Remote do \texttt{cis-gke-audit} tính từ dữ liệu đọc trên cụm. AI không chấm các kết quả này.
+
+\subsection{Các prompt đã dùng}
+
+Các prompt trong Bảng \ref{tab:ai-prompts} được giữ nguyên cách viết, chỗ có dấu [\ldots] là đã lược bớt. Phần lớn là câu nói thường ngày. Khi kết quả chưa đúng ý, nhóm nói rõ hơn ở lượt sau.
+
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{2.6cm} L{7.3cm} L{4.5cm}@{}}
+\caption{Một số prompt tiêu biểu}\label{tab:ai-prompts}\\
+\toprule
+\tablehead Công việc & \tablehead Prompt & \tablehead Mục đích \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Công việc & \tablehead Prompt & \tablehead Mục đích \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Chạy audit từ xa & ``Giúp tôi thực hiện nhiệm vụ của Thái đi, có option gì thì hỏi tôi trước'' & AI phải hỏi trước khi chọn phương án. \\
+Báo cáo & ``viết nội dung tự nhiên hơn xem ông, tui đọc report thấy nó ngang nhiều quá với hay kèm mô tả kỹ thuật và vấn đề chi tiết quá [\ldots] viết nhánh riêng trước nhé để bạn tôi đọc'' & Nói chỗ chưa ổn và giữ lại bản cũ để so sánh. \\
+Sơ đồ & ``[\ldots] vẽ lại cho đồng bộ font chữ, kích thước chữ [\ldots] Phân tích các hình ảnh sơ đồ trước nhé'' & AI phân tích hình cũ rồi mới vẽ. \\
+Slide & ``Slide đầu tiên chỉ nên giới thiệu về bối cảnh, mục tiêu làm đồ án. [\ldots] Không đề cập VLeague ở mục này'' & Giới hạn nội dung của từng slide. \\
+Slide & ``[\ldots] lên plan trước giúp tôi nhé, rồi tôi gửi bạn tôi'' & Cả nhóm xem dàn ý trước khi dựng slide. \\
+Lời thuyết trình & ``script đừng có nói rõ số run nào [\ldots] nói diễn giải ý ra cho dễ hiểu ấy'' & Bỏ chi tiết khó theo dõi, nói vào ý chính. \\
+\end{longtable}
+}
+
+\subsection{Cách đưa yêu cầu, kiểm tra và sửa}
+
+Hình \ref{fig:ai-workflow} là các bước nhóm lặp lại cho mỗi việc. Khi đưa yêu cầu, nhóm gửi kèm tài liệu gốc như file CIS Benchmark hoặc slide mẫu, rồi nói phần nào không được đụng tới. Việc lớn như dựng slide hay vẽ lại sơ đồ thì AI phải đưa kế hoạch hoặc bản phân tích trước.
+
+\begin{center}
+  \captionsetup{hypcap=false}
+  \includegraphics[width=\linewidth]{ai-workflow.pdf}
+  \captionof{figure}{Các bước làm việc với AI}
+  \label{fig:ai-workflow}
+\end{center}
+
+Làm xong, số liệu được so lại với file CIS Benchmark, mã nguồn và báo cáo của công cụ. Workflow thì chạy thử trên cụm thật, còn báo cáo và slide được xuất ra để xem từng trang. Nhiều phép so này cũng do AI chạy, nhóm đọc kết quả và quyết định sửa tiếp hay dừng. Thay đổi trong kho mã nguồn nằm trên nhánh riêng và được mở pull request trước khi gộp vào nhánh chính.
+
+Bảng \ref{tab:ai-fixes} là một số lỗi tìm được theo cách này. Có lỗi do AI gây ra, có lỗi đã nằm sẵn trong bản nháp.
+
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{5.0cm} L{4.6cm} L{4.8cm}@{}}
+\caption{Một số lỗi đã phát hiện và cách sửa}\label{tab:ai-fixes}\\
+\toprule
+\tablehead Vấn đề & \tablehead Cách phát hiện & \tablehead Cách xử lý \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Vấn đề & \tablehead Cách phát hiện & \tablehead Cách xử lý \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Bước kiểm tra quyền trong workflow báo sai dù quyền đã đúng. & Chạy thật lần đầu trên cụm. & Sửa cách đọc câu trả lời của GKE rồi chạy lại. \\
+Bản nháp báo cáo ghi benchmark có 53 khuyến nghị. & Đếm lại trong file CIS Benchmark. & Sửa thành 54 và cập nhật các bảng liên quan. \\
+Bản nháp ghi ``0 downtime'' dù không có số đo. & Đối chiếu với bằng chứng kiểm thử. & Bỏ câu này, ghi vào phần hạn chế. \\
+Sơ đồ chọn trạng thái vẽ sai thứ tự. & So với mã nguồn của công cụ. & Vẽ lại theo đúng thứ tự trong mã (Hình \ref{fig:ch3-eval}). \\
+AI cho rằng tên khoa ở trang bìa có thể sai. & Thành viên nhóm xác nhận tên đang đúng. & Giữ nguyên. \\
+Lời thuyết trình nhắc nhiều mã lượt chạy, khó theo dõi. & Thành viên nhóm đọc thử. & Viết lại theo ý chính. \\
+\end{longtable}
+}
+
+AI giúp nhóm soạn thảo và rà soát nhanh hơn, nhưng có lúc nói sai mà giọng vẫn rất chắc, như trường hợp tên khoa ở trên. Nhóm chịu trách nhiệm về nội dung cuối cùng của báo cáo.
