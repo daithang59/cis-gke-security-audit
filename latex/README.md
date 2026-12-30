@@ -66,17 +66,21 @@ Chương III (Kiến trúc) và IV (Thực nghiệm) đã có file nguồn với
 
 ## Sửa sơ đồ draw.io
 
-Quy chuẩn chung: khổ ngang 594 px, font Arial, icon 18 px. Mỗi khối có thanh tiêu đề (13 px đậm, nền đậm hơn)
-và phần nội dung bên dưới (12 px). Tiêu đề là tên ngắn; nội dung nói khối đó dùng để làm gì, không liệt kê lệnh hay tham số.
-Khi chèn vào báo cáo, tiêu đề in khoảng 9,8 pt và nội dung khoảng 9 pt ở mọi hình.
+Quy chuẩn chung: khổ ngang 594 px, font Times New Roman, tên khối 14 px đậm cùng màu với viền, mô tả 13 px màu xám.
+Tên khối ngắn; mô tả nói khối đó dùng để làm gì, không liệt kê lệnh hay tham số. Vùng (zone) dùng viền nét đứt.
 
-| Màu khối | Ý nghĩa |
-|----------|---------|
-| Xanh nhạt | Bước xử lý, công cụ, danh tính |
-| Trắng | Thành phần, tài nguyên |
-| Xanh lá / đỏ / vàng / tím / xám | PASS, cho phép / FAIL, bị chặn / REVIEW, cần duyệt / ERROR / N/A |
+| Màu | Viền / nền | Vai trò |
+|-----|------------|---------|
+| Xanh dương | `#1B4D89` / `#F0F7FF` | Đánh giá, CI/CD |
+| Cam | `#C2410C` / `#FFF7ED` | Google Cloud, Kubernetes, mạng |
+| Xanh ngọc | `#0D8282` / `#F0FDFA` | Dữ liệu, lưu trữ, báo cáo |
+| Tím | `#6D28D9` / `#F5F3FF` | Danh tính, quyền, bí mật (và trạng thái ERROR) |
+| Xanh lá | `#15803D` / `#F0FDF4` | Ứng dụng VLeague (và trạng thái PASS, cho phép) |
+| Vàng | `#B45309` / `#FEF3C7` | Con người xem xét, phê duyệt (và trạng thái REVIEW) |
+| Đỏ | `#B91C1C` / `#FEF2F2` | Rủi ro, bị chặn (và trạng thái FAIL) |
+| Xám, nét đứt | `#475569` / `#F8FAFC` | Người dùng, thành phần bên ngoài (và trạng thái N/A) |
 
-Mũi tên liền là luồng bình thường, đỏ nét đứt là luồng bị chặn, vàng nét đứt là thay đổi cần phê duyệt.
+Mũi tên lấy màu của khối nguồn. Nét liền là luồng bình thường; nét đứt đỏ là bị chặn, nét đứt vàng là thay đổi cần duyệt.
 
 1. Mở `figures/<tên>.drawio`, sửa và giữ nguyên khổ ngang 594 px.
 2. Xuất PDF có crop: `draw.io -x -f pdf --crop -o figures/<tên>.pdf figures/<tên>.drawio`
