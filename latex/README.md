@@ -47,7 +47,7 @@ report/
 │   ├── control-inventory.csv     # Danh mục đối chiếu CIS đầy đủ
 │   └── *.tex                     # Bảng Level 1 tham khảo (không in)
 ├── figures/
-│   ├── *.drawio                  # Nguồn 13 sơ đồ (Hình 2.1–2.3, 3.1–3.10), mở bằng draw.io
+│   ├── *.drawio                  # Nguồn 14 sơ đồ (Hình 2.1–2.3, 3.1–3.10, A.1), mở bằng draw.io
 │   ├── *.pdf                     # Bản xuất từ .drawio, được chèn vào báo cáo
 │   └── ch4-*.png                 # Ảnh chụp bằng chứng Chương IV
 └── build/                        # (gitignored) Chứa PDF đầu ra

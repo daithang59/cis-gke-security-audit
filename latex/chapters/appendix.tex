@@ -1,0 +1,98 @@
+% ==========================================================================
+% Phụ lục. Yêu cầu của giảng viên: (1) bảng phân công, (2) tự đánh giá,
+% (3) áp dụng AI: prompt, báo cáo, thuyết trình, cách đưa yêu cầu -> kiểm tra -> sửa.
+% Bảng phân công hiện nằm ở Bảng 1.3 (chapter01.tex).
+% ==========================================================================
+\chapter{Quy trình sử dụng AI}
+\label{app:ai}
+
+\section{Công cụ và phạm vi sử dụng}
+
+Nhóm dùng Claude Code của Anthropic và Codex của OpenAI. Claude Code đọc được mã nguồn, chạy lệnh và sửa tệp ngay trên máy nên làm phần lớn công việc, còn Codex chủ yếu dựng slide. Bảng \ref{tab:ai-scope} ghi những việc có dùng AI trong phần của Bùi Ngọc Thái và trong phần báo cáo, slide chung.
+
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{3.0cm} L{5.9cm} L{5.5cm}@{}}
+\caption{Những việc có dùng AI}\label{tab:ai-scope}\\
+\toprule
+\tablehead Công việc & \tablehead AI làm gì & \tablehead Người làm gì \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Công việc & \tablehead AI làm gì & \tablehead Người làm gì \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Chạy audit từ xa & Claude Code viết các workflow GitHub Actions và bộ quyền chỉ đọc cho tài khoản audit. & Chọn phương án, hỏi ý hai bạn còn lại, xem kết quả chạy thật trên cụm. \\
+Báo cáo & Claude Code rà số liệu, viết lại câu chữ, vẽ lại sơ đồ bằng draw.io và soạn cả phụ lục này. & Đọc lại, chỉ ra chỗ chưa ổn, quyết định giữ hay bỏ. \\
+Slide & Claude Code lên dàn ý và giao việc, Codex dựng slide theo mẫu của nhóm. & Đưa nội dung từng phần, chọn bố cục, yêu cầu chỉnh qua nhiều bản. \\
+Lời thuyết trình & Claude Code soạn lời dẫn cho từng slide. & Đọc thử, yêu cầu viết lại đoạn khó hiểu. \\
+\end{longtable}
+}
+
+Kết quả của 12 tiêu chí ở các lượt Local và Remote do \texttt{cis-gke-audit} tính từ dữ liệu đọc trên cụm. AI không chấm các kết quả này.
+
+\section{Các prompt đã dùng}
+
+Các prompt trong Bảng \ref{tab:ai-prompts} được giữ nguyên cách viết, chỗ có dấu [\ldots] là đã lược bớt. Phần lớn là câu nói thường ngày. Khi kết quả chưa đúng ý, nhóm nói rõ hơn ở lượt sau.
+
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{2.6cm} L{7.3cm} L{4.5cm}@{}}
+\caption{Một số prompt tiêu biểu}\label{tab:ai-prompts}\\
+\toprule
+\tablehead Công việc & \tablehead Prompt & \tablehead Mục đích \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Công việc & \tablehead Prompt & \tablehead Mục đích \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Chạy audit từ xa & ``Giúp tôi thực hiện nhiệm vụ của Thái đi, có option gì thì hỏi tôi trước'' & AI phải hỏi trước khi chọn phương án. \\
+Báo cáo & ``viết nội dung tự nhiên hơn xem ông, tui đọc report thấy nó ngang nhiều quá với hay kèm mô tả kỹ thuật và vấn đề chi tiết quá [\ldots] viết nhánh riêng trước nhé để bạn tôi đọc'' & Nói chỗ chưa ổn và giữ lại bản cũ để so sánh. \\
+Sơ đồ & ``[\ldots] vẽ lại cho đồng bộ font chữ, kích thước chữ [\ldots] Phân tích các hình ảnh sơ đồ trước nhé'' & AI phân tích hình cũ rồi mới vẽ. \\
+Slide & ``Slide đầu tiên chỉ nên giới thiệu về bối cảnh, mục tiêu làm đồ án. [\ldots] Không đề cập VLeague ở mục này'' & Giới hạn nội dung của từng slide. \\
+Slide & ``[\ldots] lên plan trước giúp tôi nhé, rồi tôi gửi bạn tôi'' & Cả nhóm xem dàn ý trước khi dựng slide. \\
+Lời thuyết trình & ``script đừng có nói rõ số run nào [\ldots] nói diễn giải ý ra cho dễ hiểu ấy'' & Bỏ chi tiết khó theo dõi, nói vào ý chính. \\
+\end{longtable}
+}
+
+\section{Cách đưa yêu cầu, kiểm tra và sửa}
+
+Hình \ref{fig:ai-workflow} là các bước nhóm lặp lại cho mỗi việc. Khi đưa yêu cầu, nhóm gửi kèm tài liệu gốc như file CIS Benchmark hoặc slide mẫu, rồi nói phần nào không được đụng tới. Việc lớn như dựng slide hay vẽ lại sơ đồ thì AI phải đưa kế hoạch hoặc bản phân tích trước.
+
+\begin{center}
+  \captionsetup{hypcap=false}
+  \includegraphics[width=\linewidth]{ai-workflow.pdf}
+  \captionof{figure}{Các bước làm việc với AI}
+  \label{fig:ai-workflow}
+\end{center}
+
+Làm xong, số liệu được so lại với file CIS Benchmark, mã nguồn và báo cáo của công cụ. Workflow thì chạy thử trên cụm thật, còn báo cáo và slide được xuất ra để xem từng trang. Nhiều phép so này cũng do AI chạy, nhóm đọc kết quả và quyết định sửa tiếp hay dừng. Thay đổi trong kho mã nguồn nằm trên nhánh riêng và được mở pull request trước khi gộp vào nhánh chính.
+
+Bảng \ref{tab:ai-fixes} là một số lỗi tìm được theo cách này. Có lỗi do AI gây ra, có lỗi đã nằm sẵn trong bản nháp.
+
+{\small\setstretch{1.08}
+\begin{longtable}{@{}L{5.0cm} L{4.6cm} L{4.8cm}@{}}
+\caption{Một số lỗi đã phát hiện và cách sửa}\label{tab:ai-fixes}\\
+\toprule
+\tablehead Vấn đề & \tablehead Cách phát hiện & \tablehead Cách xử lý \\
+\midrule
+\endfirsthead
+\toprule
+\tablehead Vấn đề & \tablehead Cách phát hiện & \tablehead Cách xử lý \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Bước kiểm tra quyền trong workflow báo sai dù quyền đã đúng. & Chạy thật lần đầu trên cụm. & Sửa cách đọc câu trả lời của GKE rồi chạy lại. \\
+Bản nháp báo cáo ghi benchmark có 53 khuyến nghị. & Đếm lại trong file CIS Benchmark. & Sửa thành 54 và cập nhật các bảng liên quan. \\
+Bản nháp ghi ``0 downtime'' dù không có số đo. & Đối chiếu với bằng chứng kiểm thử. & Bỏ câu này, ghi vào phần hạn chế. \\
+Sơ đồ chọn trạng thái vẽ sai thứ tự. & So với mã nguồn của công cụ. & Vẽ lại theo đúng thứ tự trong mã (Hình \ref{fig:ch3-eval}). \\
+AI cho rằng tên khoa ở trang bìa có thể sai. & Thành viên nhóm xác nhận tên đang đúng. & Giữ nguyên. \\
+Lời thuyết trình nhắc nhiều mã lượt chạy, khó theo dõi. & Thành viên nhóm đọc thử. & Viết lại theo ý chính. \\
+\end{longtable}
+}
+
+AI giúp nhóm soạn thảo và rà soát nhanh hơn, nhưng có lúc nói sai mà giọng vẫn rất chắc, như trường hợp tên khoa ở trên. Nhóm chịu trách nhiệm về nội dung cuối cùng của báo cáo.

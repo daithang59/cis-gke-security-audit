@@ -54,6 +54,11 @@
 \include{chapters/chapter04}
 \include{chapters/chapter05}
 
+\appendix
+\titleformat{\chapter}[display]{\normalfont\bfseries\centering}{\MakeUppercase{Phụ lục \thechapter}}{0.5em}{\Large\MakeUppercase}
+\renewcommand{\chaptername}{Phụ lục}
+\include{chapters/appendix}
+
 \backmatter
 \printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
 
