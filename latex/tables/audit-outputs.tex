@@ -9,11 +9,11 @@
 \toprule
 \tablehead STT & \tablehead Đầu ra (Output) & \tablehead Nội dung chính & \tablehead Ý nghĩa \\
 \midrule
-1 & Audit Findings & Mã CIS, đối tượng, 5 trạng thái đánh giá và lý do kết luận. & Xác định mục đạt/vi phạm và căn cứ thẩm định. \\
-2 & Evidence & Trường cấu hình đã lọc từ GCP/K8s API kèm nguồn, thời điểm và lỗi đọc. & Kiểm chứng lại mà không lưu secret hay token. \\
-3 & \texttt{report.json} & Dữ liệu có cấu trúc gồm metadata, \texttt{findings}, \texttt{control\_summary} và độ phủ. & Phục vụ lưu trữ, so sánh và xử lý tự động. \\
-4 & \texttt{report.html} & Giao diện tổng hợp thống kê trạng thái, lỗi nguồn và bằng chứng chi tiết. & Hỗ trợ đọc nhanh và thẩm định mục \texttt{REVIEW}. \\
-5 & Tóm tắt CLI & Bảng tóm tắt trên terminal về phạm vi, số trạng thái và lỗi thu thập. & Xác nhận tức thời tình trạng phiên đánh giá. \\
+1 & Kết luận & Trạng thái của từng tiêu chí và lý do. & Biết mục nào đạt, mục nào cần sửa. \\
+2 & Bằng chứng & Phần cấu hình đã lọc, kèm nguồn và thời điểm đọc. & Kiểm tra lại được mà không lưu bí mật hay token. \\
+3 & \texttt{report.json} & Toàn bộ kết quả ở dạng dữ liệu có cấu trúc. & Lưu trữ và so sánh giữa các lượt đo. \\
+4 & \texttt{report.html} & Trang tổng hợp trạng thái, lỗi và bằng chứng. & Dễ đọc khi xem lại các mục \texttt{REVIEW}. \\
+5 & Tóm tắt trên terminal & Số mục theo từng trạng thái và lỗi thu thập. & Biết ngay kết quả sau khi chạy. \\
 \bottomrule
 \end{tabularx}}
 \end{minipage}

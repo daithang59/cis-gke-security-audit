@@ -10,10 +10,10 @@
     \toprule
     \tablehead CIS ID & \tablehead Khuyến nghị và nội dung kiểm tra & \tablehead Profile & \tablehead Nguồn \\
     \midrule
-    4.1.4 & \emph{Ensure that default service accounts are not actively used}\newline Kiểm tra workload dùng ServiceAccount riêng (\texttt{vleague-*-sa}), không gắn quyền và tắt automount trên \texttt{default}. & L1 & \sourcepage{cis-gke-standard-v2}{40} \\
-    4.3.2 & \emph{Define default deny NetworkPolicies for each workload namespace}\newline Audit CIS kiểm tra cơ chế thực thi; đề tài kiểm tra mở rộng độ phủ \texttt{default-deny-all} hai chiều trong \texttt{vleague}. & L2 & \sourcepage{cis-gke-standard-v2}{67} \\
-    4.4.1 & \emph{Prefer using secrets as files over secrets as environment variables}\newline Kiểm tra workload không nạp Secret qua biến môi trường (\texttt{secretKeyRef}), chuyển sang mount tệp chỉ đọc tại \texttt{/run/secrets/vleague}. & L2 & \sourcepage{cis-gke-standard-v2}{72} \\
-    5.1.1 & \emph{Enable Artifact Analysis scanning for Artifact Registry container images}\newline Kiểm tra bật API quét lỗ hổng, trạng thái \texttt{SCANNING\_ACTIVE} của kho \texttt{vleague-images} và ghim image theo digest \texttt{@sha256}. & L2 & \sourcepage{cis-gke-standard-v2}{95} \\
+    4.1.4 & \emph{Ensure that default service accounts are not actively used}\newline Mỗi workload phải có ServiceAccount riêng. & L1 & \sourcepage{cis-gke-standard-v2}{40} \\
+    4.3.2 & \emph{Define default deny NetworkPolicies for each workload namespace}\newline Mỗi namespace phải chặn mọi luồng mạng, trừ các luồng được mở. & L2 & \sourcepage{cis-gke-standard-v2}{67} \\
+    4.4.1 & \emph{Prefer using secrets as files over secrets as environment variables}\newline Đưa bí mật vào Pod dưới dạng tệp thay cho biến môi trường. & L2 & \sourcepage{cis-gke-standard-v2}{72} \\
+    5.1.1 & \emph{Enable Artifact Analysis scanning for Artifact Registry container images}\newline Kho image phải bật tính năng quét lỗ hổng. & L2 & \sourcepage{cis-gke-standard-v2}{95} \\
     \bottomrule
   \end{tabularx}
 \end{minipage}

@@ -66,7 +66,8 @@ Chương III (Kiến trúc) và IV (Thực nghiệm) đã có file nguồn với
 
 ## Sửa sơ đồ draw.io
 
-Quy chuẩn chung: khổ ngang 594 px, font Arial, tiêu đề khối 13 px đậm, nội dung 12 px, icon 24 px.
+Quy chuẩn chung: khổ ngang 594 px, font Arial, icon 18 px. Mỗi khối có thanh tiêu đề (13 px đậm, nền đậm hơn)
+và phần nội dung bên dưới (12 px). Tiêu đề là tên ngắn; nội dung nói khối đó dùng để làm gì, không liệt kê lệnh hay tham số.
 Khi chèn vào báo cáo, tiêu đề in khoảng 9,8 pt và nội dung khoảng 9 pt ở mọi hình.
 
 | Màu khối | Ý nghĩa |
