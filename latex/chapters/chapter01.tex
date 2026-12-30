@@ -33,27 +33,3 @@ Công cụ \texttt{cis-gke-audit} vẫn thu thập bằng chứng cho các mục
 Bốn khuyến nghị trong Bảng \ref{tab:selected-automated} thuộc loại Automated, nên công cụ có thể tự kết luận từ bằng chứng. Mục 4.3.2 có thêm phần mở rộng của nhóm. CIS chỉ kiểm tra cụm có thực thi NetworkPolicy hay không, còn nhóm kiểm tra cả việc namespace \texttt{vleague} đã chặn mặc định hai chiều hay chưa. Hai kết quả này được ghi riêng~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}.
 
 \input{tables/selected-automated}
-
-\section{Phân công công việc nhóm thực hiện}
-\label{sec:team-allocation}
-
-Nhóm chia việc theo ba mảng: hạ tầng, công cụ đánh giá và phần chạy từ xa (Bảng \ref{tab:team-allocation}).
-
-{\footnotesize\setstretch{1.08}\renewcommand{\arraystretch}{1.1}
-\begin{longtable}{@{}L{3.5cm} L{2.0cm} L{9.1cm}@{}}
-\caption{Phân công trách nhiệm các thành viên Nhóm 03}\label{tab:team-allocation}\\
-\toprule
-\tablehead Thành viên & \tablehead MSSV & \tablehead Công việc phụ trách \\
-\midrule
-\endfirsthead
-\toprule
-\tablehead Thành viên & \tablehead MSSV & \tablehead Công việc phụ trách \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-Huỳnh Lê Đại Thắng & \texttt{23521422} & Dựng hạ tầng Google Cloud bằng Terraform và triển khai ứng dụng VLeague; tăng cường bảo mật theo ba đợt, kiểm thử ứng dụng và xử lý sự cố DNS; quay video demo và dọn hạ tầng. \\
-Trần Nguyễn Việt Hoàng & \texttt{23520541} & Viết công cụ \texttt{cis-gke-audit} gồm 12 quy tắc, 50 unit test, phần xuất báo cáo và lệnh so sánh; soạn tệp \texttt{policy-context.yaml}; cấu hình tên miền và HTTPS trên Cloudflare; thực hiện lượt đo Manual và Local. \\
-Bùi Ngọc Thái & \texttt{23521412} & Viết và vận hành các workflow GitHub Actions để kiểm thử, build image và chạy Remote Audit bằng OIDC/WIF; tạo bộ quyền chỉ đọc cho tài khoản audit; chạy Remote Audit ở mốc Before, After và ca kiểm thử lỗi. \\
-\end{longtable}
-}

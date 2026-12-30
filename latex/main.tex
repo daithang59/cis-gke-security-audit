@@ -55,8 +55,8 @@
 \include{chapters/chapter05}
 
 \appendix
-\titleformat{\chapter}[display]{\normalfont\bfseries\centering}{\MakeUppercase{Phụ lục \thechapter}}{0.5em}{\Large\MakeUppercase}
-\renewcommand{\chaptername}{Phụ lục}
+\titleformat{\chapter}[block]{\normalfont\bfseries\centering}{}{0pt}{\Large\MakeUppercase}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
 \include{chapters/appendix}
 
 \backmatter
