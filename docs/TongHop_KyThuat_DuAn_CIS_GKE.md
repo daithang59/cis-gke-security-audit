@@ -70,14 +70,14 @@ Hệ thống áp dụng cơ chế xác thực bằng **token ngắn hạn** và 
 
 ## 5. Mức độ triển khai CIS GKE Standard Benchmark v2.0.0
 
-### 5.1. Phạm vi trên tổng thể 53 tiêu chí của chuẩn CIS
-Theo mô hình trách nhiệm chung của Google Cloud, Control Plane (Mục 1–2) do Google quản lý; người dùng chịu trách nhiệm **53 tiêu chí** (Mục 3–5):
+### 5.1. Phạm vi trên tổng thể 54 tiêu chí của chuẩn CIS
+Theo mô hình trách nhiệm chung của Google Cloud, Control Plane (Mục 1–2) do Google quản lý; người dùng chịu trách nhiệm **54 tiêu chí** (Mục 3–5):
 
 | Phân nhóm | Số lượng | Nội dung tóm tắt |
 |---|---:|---|
 | **Triển khai đầy đủ trong công cụ CLI (Before → After)** | **12** | Trọng tâm đồ án (**4 Automated + 8 Manual**; **5 Level 1 + 7 Level 2**): có rule đánh giá tự động/bán tự động, runbook kiểm tra thủ công và đối chiếu kết quả trước–sau. |
-| **Đã cấu hình sẵn trên hạ tầng Terraform** | **~18** | Các thực hành tốt nền tảng của Mục 5 (Private Nodes, VPC-native, Shielded Nodes, WIF, Node SA tối thiểu, Logging/Monitoring, Authorized Networks...) nhưng không viết rule riêng trong CLI. |
-| **Ngoài phạm vi trọng tâm** | **~13** | Một số mục RBAC/mạng nâng cao hoặc không áp dụng cho kiến trúc Traefik + Cloudflare. |
+| **Đã cấu hình sẵn trên hạ tầng Terraform** | **19** | Các thực hành tốt nền tảng của Mục 5 (Private Nodes, VPC-native, Shielded Nodes, Secure Boot, WIF, Node SA tối thiểu, Logging/Monitoring, Authorized Networks...) nhưng không viết rule riêng trong CLI. |
+| **Ngoài phạm vi trọng tâm** | **13** | Một số mục RBAC/mạng nâng cao hoặc không áp dụng cho kiến trúc Traefik + Cloudflare. |
 | **Không thực hiện (giới hạn môi trường/chi phí)** | **10** | Các mục yêu cầu truy cập OS trực tiếp trên node (Mục 3), dịch vụ phát sinh chi phí ngoài lab (Binary Authorization, etcd KMS), Google Workspace hoặc gVisor Sandbox. |
 
 ### 5.2. Cơ chế đánh giá & Kết quả thực nghiệm 12 tiêu chí trọng tâm
@@ -98,4 +98,4 @@ Công cụ sử dụng **5 trạng thái chuẩn** (`PASS`, `FAIL`, `REVIEW`, `N
 | **5.1.1** | L2 · Auto | Quét lỗ hổng image tại Artifact Registry | `PASS` | **`PASS`** | Đã bật quét tự động và kéo image theo digest cố định từ CI. |
 | **5.9.1** | L2 · Manual | Mã hóa ổ đĩa DB bằng Cloud KMS (CMEK) | `PASS` | **`PASS`** | Ổ đĩa PostgreSQL được mã hóa bằng khóa KMS tự quản lý. |
 
-**Kết quả tổng quát:** Mốc Before ghi nhận **`4 PASS | 4 FAIL | 4 REVIEW | 0 ERROR`** → Mốc After đạt **`8 PASS | 0 FAIL | 4 REVIEW | 0 ERROR`** (xử lý dứt điểm **4/4 lỗi `FAIL`**, Manual và Local CLI khớp **12/12 tiêu chí**, ứng dụng VLeague vẫn hoạt động ổn định qua HTTPS).
+**Kết quả tổng quát:** Mốc Before ghi nhận **`4 PASS | 4 FAIL | 4 REVIEW | 0 ERROR`** → Mốc After đạt **`8 PASS | 0 FAIL | 4 REVIEW | 0 ERROR`** (xử lý dứt điểm **4/4 lỗi `FAIL`**, Manual, Local CLI và Remote CLI cho cùng trạng thái ở **12/12 tiêu chí**, ứng dụng VLeague vẫn hoạt động ổn định qua HTTPS).

@@ -64,10 +64,22 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{placeins}
 
 \definecolor{reportblue}{HTML}{1F4E78}
 \definecolor{reportlight}{HTML}{EAF2F8}
 \definecolor{reportgray}{HTML}{F2F3F4}
+% Kiểu dùng chung cho các sơ đồ TikZ khổ ngang bằng \textwidth (không co chữ).
+\tikzset{
+  diagram/.style={x=1cm,y=1cm,every node/.append style={font=\scriptsize}},
+  card/.style={draw=reportblue!50,fill=white,rounded corners=2pt,align=center,inner sep=3pt,minimum height=10mm},
+  zone/.style={draw=reportblue!50,fill=reportlight,rounded corners=3pt},
+  subzone/.style={draw=reportblue!30,fill=white,fill opacity=0.55,rounded corners=2pt},
+  zonetitle/.style={anchor=west,font=\scriptsize\bfseries,text=reportblue},
+  lbl/.style={font=\scriptsize,text=reportblue,inner sep=2pt},
+  flow/.style={-{Latex[length=1.7mm]},semithick,draw=reportblue},
+  deny/.style={-{Latex[length=1.7mm]},semithick,dashed,draw=red!65!black}
+}
 \captionsetup{font=small,labelfont=bf,labelsep=period}
 \renewcommand{\arraystretch}{1.18}
 \setlength{\LTpre}{0.5em}

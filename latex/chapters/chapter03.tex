@@ -18,6 +18,17 @@ Chương này trình bày mô hình hệ thống cùng hạ tầng Google Cloud 
   \end{minipage}
   \par\smallskip
 }
+\newcommand{\chapterthreediagram}[3]{%
+  \par\smallskip\noindent
+  \begin{minipage}{\linewidth}
+    \centering
+    \captionsetup{hypcap=false}
+    \input{figures/#1}
+    \captionof{figure}{#2}
+    \label{#3}
+  \end{minipage}
+  \par\smallskip
+}
 \newfontfamily\chapterthreecodefont{Latin Modern Mono}[Scale=0.86,Ligatures=TeXOff]
 \makeatletter
 \newcommand{\chapterthreecodesettings}{%
@@ -29,11 +40,6 @@ Chương này trình bày mô hình hệ thống cùng hạ tầng Google Cloud 
 }
 \newcommand{\chapterthreecheckpart}[1]{%
   \par\smallskip\noindent\textbf{#1}\par\nopagebreak[4]\noindent
-}
-\newcommand{\chapterthreeresultnote}{%
-  \textit{Cách ghi.} \texttt{PASS} là đủ bằng chứng đạt, \texttt{FAIL} là đã xác nhận vi phạm.
-  \texttt{REVIEW} là cần thẩm định ngữ cảnh/ngoại lệ, \texttt{ERROR} là lỗi làm thiếu bằng chứng,
-  \texttt{N/A} là không áp dụng. Với 4.3.2, ghi riêng kết quả Audit CIS và kiểm tra \texttt{default-deny} mở rộng.%
 }
 
 \section{Mô hình hệ thống}
@@ -75,7 +81,7 @@ Python CLI \texttt{cis-gke-audit} & Thu thập, chuẩn hóa bằng chứng, đ�
 
 Hình \ref{fig:ch3-infra} trình bày kiến trúc hạ tầng Google Cloud và 4 tầng triển khai ứng dụng VLeague trong dự án \texttt{cis-gke-vleague-lab}. Để bảo đảm công bằng khi đối chiếu trước và sau tăng cường bảo mật (\emph{Before} $\rightarrow$ \emph{After}), nhóm cố định mã nguồn VLeague (\texttt{SE104\_VLEAGUE}, commit \texttt{94a2bb7}) và hai image digest bất biến xuyên suốt phiên đo (Bảng \ref{tab:ch3-env}).
 
-\chapterthreefigure[0.52\textheight]{vleague-gcp-gke-architecture.pdf}{Kiến trúc hạ tầng Google Cloud và triển khai ứng dụng VLeague 4 tầng trên GKE Standard}{fig:ch3-infra}
+\chapterthreediagram{vleague-architecture}{Kiến trúc hạ tầng Google Cloud và triển khai ứng dụng VLeague 4 tầng trên GKE Standard}{fig:ch3-infra}
 
 {\small\setstretch{1.08}
 \begin{longtable}{@{}L{3.5cm} L{11.1cm}@{}}
@@ -180,7 +186,7 @@ Kiểm tra toàn bộ Pod, Deployment, Service, Job trong namespace \texttt{defa
 \chapterthreecheck{4.3.2 -- Chính sách \texttt{default-deny} và ma trận luồng mạng VLeague}
 Tách biệt hai kết quả: (1) Audit chuẩn của CIS xác nhận cơ chế thực thi NetworkPolicy của cụm~\mbox{\sourcepage{cis-gke-standard-v2}{67--69}}; (2) Kiểm chứng mở rộng của đề tài xác nhận namespace \texttt{vleague} áp dụng \texttt{default-deny-all} chọn toàn bộ Pod (\texttt{podSelector: \{\}}) ở cả hai chiều Ingress và Egress, kèm đúng năm chính sách Allow (đóng gói trong bốn tệp manifest) theo ma trận tại Hình \ref{fig:ch3-netpol} và Bảng \ref{tab:ch3-netpol-matrix}~\mbox{\parencite{k8s-netpol}}.
 
-\chapterthreefigure[0.48\textheight]{vleague-network-policy-matrix.pdf}{Ma trận luồng mạng NetworkPolicy (ALLOW/DENY) cho CIS 4.3.2 trong namespace \texttt{vleague}}{fig:ch3-netpol}
+\chapterthreediagram{vleague-netpol}{Ma trận luồng mạng NetworkPolicy (ALLOW/DENY) cho CIS 4.3.2 trong namespace \texttt{vleague}}{fig:ch3-netpol}
 
 {\small\setstretch{1.08}
 \begin{longtable}{@{}L{3.2cm} L{3.4cm} L{2.1cm} L{5.9cm}@{}}
@@ -218,9 +224,7 @@ Kiểm tra bật \texttt{artifactregistry.googleapis.com} và \texttt{containers
 \chapterthreecheck{5.9.1 -- Sử dụng \texttt{StorageClass} mã hóa bằng khóa tự quản CMEK}
 Truy vết đầy đủ chuỗi lưu trữ dữ liệu PostgreSQL: \texttt{CNPG Cluster vleague-postgres} $\rightarrow$ \texttt{PVC vleague-postgres-1} $\rightarrow$ \texttt{PV} thuộc \texttt{StorageClass pd-cmek} $\rightarrow$ ổ đĩa Persistent Disk trên Compute Engine có \texttt{diskEncryptionKey.kmsKeyName} trỏ đúng khóa Cloud KMS \texttt{vleague-pd-cmek}~\mbox{\sourcepage{cis-gke-standard-v2}{185--187}}.
 
-\subsection{Phiếu tổng hợp kết quả đánh giá thủ công}
-
-{\small\setstretch{1.08}\input{tables/chapter03-manual}}
+Kết quả đánh giá thủ công được ghi theo năm trạng thái đã nêu ở Mục \ref{sec:manual-method} và tổng hợp tại Bảng \ref{tab:res-before-after}.
 
 \section{Triển khai tự động hóa (Automation) và quy trình Hardening}
 
@@ -299,7 +303,7 @@ cis-gke-audit compare --input comparison/comparison-input.yaml \
 
 Để vận hành đánh giá lặp lại trên GitHub Actions mà không lưu khóa tĩnh Google Cloud và không mở rộng \texttt{0.0.0.0/0} trên \texttt{master\_authorized\_networks}, nhóm triển khai mô hình phân quyền Zero Static Keys và tách biệt trách nhiệm tại Hình \ref{fig:ch3-remote}.
 
-\chapterthreefigure[0.50\textheight]{vleague-iam-wif-topology.pdf}{Kiến trúc phân quyền IAM, OIDC/WIF không khóa tĩnh và GKE DNS endpoint cho Remote Audit}{fig:ch3-remote}
+\chapterthreediagram{vleague-iam-wif}{Kiến trúc phân quyền IAM, OIDC/WIF không khóa tĩnh và GKE DNS endpoint cho Remote Audit}{fig:ch3-remote}
 
 Workflow \texttt{.github/workflows/remote-audit.yml} kích hoạt qua \texttt{workflow\_dispatch} trên nhánh \texttt{refs/heads/main}, thực hiện bốn lớp kiểm soát an toàn:
 \begin{itemize}[leftmargin=1.0cm,itemsep=1pt,topsep=2pt]
@@ -309,11 +313,11 @@ Workflow \texttt{.github/workflows/remote-audit.yml} kích hoạt qua \texttt{wo
   \item \textbf{Xuất artifact và Job Summary:} Tự động đính kèm \texttt{report.json}, \texttt{report.html}, tệp \texttt{diagnostics}, SHA-256 của \texttt{policy-context.yaml} (ép chuẩn \texttt{eol=lf} qua \texttt{.gitattributes} để khớp giữa Windows Local và Linux Remote) và tách bạch trạng thái job CI với kết luận CIS.
 \end{itemize}
 
-\subsection{Quy trình Hardening cuốn chiếu 3 đợt và phiếu kết quả tự động hóa}
+\subsection{Quy trình Hardening cuốn chiếu 3 đợt}
 
 Để tránh gián đoạn dây chuyền và cô lập lỗi chính xác trên hệ thống đang chạy, nhóm triển khai tăng cường bảo mật cuốn chiếu theo 3 đợt từ \texttt{k8s/workloads/hardened/} (Hình \ref{fig:ch3-hardening} và Bảng \ref{tab:ch3-hardening-waves}), giữ nguyên volume CMEK của PostgreSQL và chạy kiểm thử chức năng tự động (\texttt{k8s/scripts/verify-vleague.ps1}) sau từng đợt.
 
-\chapterthreefigure[0.50\textheight]{vleague-baseline-vs-hardened.pdf}{Lộ trình tăng cường bảo mật cuốn chiếu 3 đợt từ Baseline đến Hardened trên namespace \texttt{vleague}}{fig:ch3-hardening}
+\chapterthreediagram{hardening-waves}{Lộ trình tăng cường bảo mật cuốn chiếu 3 đợt từ Baseline đến Hardened trên namespace \texttt{vleague}}{fig:ch3-hardening}
 
 {\small\setstretch{1.06}
 \begin{longtable}{@{}L{2.0cm} L{2.3cm} L{5.7cm} L{4.6cm}@{}}
@@ -334,5 +338,5 @@ Workflow \texttt{.github/workflows/remote-audit.yml} kích hoạt qua \texttt{wo
 \end{longtable}
 }
 
-{\small\setstretch{1.08}\input{tables/chapter03-automation}}
+Kết quả đo bằng Local CLI và Remote CLI sau khi hoàn tất ba đợt được trình bày tại Bảng \ref{tab:res-before-after} và Bảng \ref{tab:res-remote-runs}.
 \par\endgroup

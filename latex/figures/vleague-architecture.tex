@@ -1,0 +1,43 @@
+\begin{tikzpicture}[diagram]
+  % Luồng người dùng
+  \node[card,text width=1.9cm] (user) at (1.1,-1.0) {\textbf{Người dùng}\\HTTPS};
+  \node[card,text width=1.9cm] (cf) at (1.1,-2.6) {\textbf{Cloudflare}\\Full (Strict)};
+  \node[card,text width=1.9cm] (lb) at (1.1,-4.2) {\textbf{Cân bằng tải}\\TCP 443};
+  % Vùng cụm GKE
+  \draw[zone] (2.9,0.95) rectangle (15.8,-6.15);
+  \node[zonetitle] at (3.1,0.6) {GKE Standard · Dataplane V2 · 2 Private Nodes};
+  \draw[subzone] (3.2,0.2) rectangle (6.9,-5.0);
+  \node[zonetitle] at (3.3,-0.1) {Tầng 2 · add-on};
+  \draw[subzone] (8.1,0.2) rectangle (15.5,-5.0);
+  \node[zonetitle] at (8.2,-0.1) {Tầng 3--4 · namespace \texttt{vleague}};
+  \node[card,text width=2.9cm] (tr) at (5.05,-1.0) {\textbf{Traefik}\\Ingress, kết cuối TLS};
+  \node[card,text width=2.9cm] (eso) at (5.05,-2.6) {\textbf{External Secrets}\\đồng bộ 4 bí mật};
+  \node[card,text width=2.9cm] (op) at (5.05,-4.2) {\textbf{CNPG Operator}\\quản trị PostgreSQL};
+  \node[card,text width=2.7cm] (web) at (9.8,-1.0) {\textbf{\texttt{vleague-web}}\\Nginx, cổng 8080};
+  \node[card,text width=2.7cm] (api) at (9.8,-2.6) {\textbf{\texttt{vleague-api}}\\NestJS, cổng 8080};
+  \node[card,text width=2.7cm] (mig) at (13.75,-1.0) {\textbf{Job migration}\\Prisma};
+  \node[card,text width=2.7cm] (pg) at (13.75,-2.6) {\textbf{PostgreSQL 16}\\CNPG, cổng 5432};
+  \node[card,text width=7.1cm,minimum height=6mm] (sc) at (11.8,-5.6) {\textbf{Tầng 1} · \texttt{StorageClass pd-cmek}};
+  \draw[flow] (user) -- (cf);
+  \draw[flow] (cf) -- (lb);
+  \draw[flow] (lb.east) -- (2.6,-4.2) |- (tr.west);
+  \draw[flow] (tr) -- (web);
+  \draw[flow] (7.5,-1.0) |- ([yshift=2mm]api.west);
+  \draw[flow] ([yshift=-2mm]eso.east) -- ([yshift=-2mm]api.west);
+  \draw[flow] (api) -- (pg);
+  \draw[flow] (mig) -- (pg);
+  \draw[flow] (op.east) -| ([xshift=-6mm]pg.south);
+  \draw[flow] ([xshift=6mm]pg.south) -- ([xshift=6mm]pg.south |- sc.north);
+  % CI/CD và Remote Audit
+  \node[card,text width=4.2cm] (gh) at (2.3,-7.35) {\textbf{GitHub Actions}\\build image, Remote Audit};
+  \node[card,text width=3.6cm] (wif) at (7.9,-7.35) {\textbf{OIDC / WIF}\\không dùng khóa tĩnh};
+  \node[card,text width=4.2cm] (dns) at (13.5,-7.35) {\textbf{GKE DNS endpoint}\\IAM + RBAC chỉ đọc};
+  \draw[flow] (gh) -- (wif);
+  \draw[flow] (wif) -- (dns);
+  \draw[flow] (dns.north) -- (13.5,-6.15);
+  % Dịch vụ Google Cloud
+  \node[card,text width=3.4cm] at (1.85,-9.1) {\textbf{Artifact Registry}\\quét image (5.1.1)};
+  \node[card,text width=3.4cm] at (5.88,-9.1) {\textbf{Secret Manager}\\4 bí mật (4.4.2)};
+  \node[card,text width=3.4cm] at (9.92,-9.1) {\textbf{Cloud KMS}\\khóa CMEK (5.9.1)};
+  \node[card,text width=3.4cm] at (13.95,-9.1) {\textbf{Cloud NAT}\\egress của private node};
+\end{tikzpicture}

@@ -33,8 +33,8 @@ Hệ thống triển khai ứng dụng web fullstack thực tế **VLeague** (`R
 Tất cả phép đo sử dụng cố định cùng commit ứng dụng (`94a2bb7`), 2 container image digest build từ CI (`build-push-vleague.yml` run `48339149531`) và cùng tệp chính sách [`k8s/handoff/policy-context.yaml`](k8s/handoff/policy-context.yaml) (`SHA-256: 06dd0f14...`):
 
 - **Before (`baseline@6bae343`):** **`4 PASS · 4 FAIL · 4 REVIEW · 0 ERROR`** *(Lab 4.3.2: `FAIL`)*
-- **After (`hardened@2e2fff8`):** **`8 PASS · 0 FAIL · 4 REVIEW · 0 ERROR`** *(xử lý dứt điểm **4/4 lỗi `FAIL`**, nâng `4.6.3` lên `PASS`, **0 downtime** qua cả 3 đợt Hardening, bảo toàn 9/9 tập dữ liệu seed trên đĩa CMEK)*
-- **Độ nhất quán 3 phương pháp (After):** **Manual**, **Local CLI** và **Remote CLI** khớp tuyệt đối **12/12 tiêu chí** (riêng `Local ↔ Remote` qua `cis-gke-audit compare` đạt **`Khớp 12/12`** trên cả 4 trường: trạng thái, phạm vi tài nguyên, lý do và mã băm bằng chứng).
+- **After (`hardened@2e2fff8`):** **`8 PASS · 0 FAIL · 4 REVIEW · 0 ERROR`** *(xử lý dứt điểm **4/4 lỗi `FAIL`**, nâng `4.6.3` lên `PASS`, đạt toàn bộ kiểm thử chức năng sau mỗi đợt Hardening, bảo toàn 9/9 tập dữ liệu seed trên đĩa CMEK)*
+- **Độ nhất quán 3 phương pháp (After):** **Manual**, **Local CLI** và **Remote CLI** cho cùng trạng thái ở **12/12 tiêu chí** (`Manual ↔ Local` mới khớp trạng thái, còn chờ xác nhận bằng chứng; `Local ↔ Remote` qua `cis-gke-audit compare` đạt **`Khớp 12/12`** trên cả 4 trường: trạng thái, phạm vi tài nguyên, lý do và mã băm bằng chứng).
 
 | CIS ID | Nhãn CIS | Nội dung kiểm tra | Before (Remote) | After (Manual) | After (Local) | After (Remote) | Chuyển đổi chính |
 | :---: | :---: | --- | :---: | :---: | :---: | :---: | --- |
@@ -157,6 +157,6 @@ Chi tiết xem tại [`terraform/README.md`](terraform/README.md), [`k8s/README.
 
 - [x] Hoàn tất hạ tầng GCP/GKE Standard bằng Terraform và triển khai ứng dụng fullstack VLeague live HTTPS (`tnvhoang.id.vn`).
 - [x] Hoàn tất công cụ `cis-gke-audit` (12/12 quy tắc CIS v2.0.0, 50/50 unit tests, đối chiếu Before → After).
-- [x] Hoàn tất Hardening cuốn chiếu 3 đợt (`0 downtime`, `4 FAIL → 0 FAIL`) và kiểm chứng đối chiếu 3 phương pháp (`Manual ↔ Local ↔ Remote` khớp 12/12) cùng ca kiểm thử lỗi `ERROR`.
+- [x] Hoàn tất Hardening cuốn chiếu 3 đợt (`4 FAIL → 0 FAIL`, kiểm thử chức năng sau từng đợt) và kiểm chứng đối chiếu 3 phương pháp (`Manual ↔ Local ↔ Remote` cùng trạng thái 12/12) cùng ca kiểm thử lỗi `ERROR`.
 - [x] Hoàn thiện báo cáo đồ án LaTeX 5 chương ([`latex/main.pdf`](latex/main.pdf)), bản tóm tắt kỹ thuật 3 trang và bộ bằng chứng ngoại tuyến.
 - [x] Đã dọn sạch 100% tài nguyên phát sinh phí trên GCP (`terraform/standard` 3/3 + `terraform/shared` 51/51 destroyed, 6/6 kiểm tra tài nguyên `[SẠCH]`, Cloud KMS key `DESTROY_SCHEDULED`).
