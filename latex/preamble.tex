@@ -69,23 +69,6 @@
 \definecolor{reportblue}{HTML}{1F4E78}
 \definecolor{reportlight}{HTML}{EAF2F8}
 \definecolor{reportgray}{HTML}{F2F3F4}
-% Kiểu dùng chung cho các sơ đồ TikZ khổ ngang bằng \textwidth (không co chữ).
-\tikzset{
-  diagram/.style={x=1cm,y=1cm,every node/.append style={font=\scriptsize}},
-  card/.style={draw=reportblue!50,fill=white,rounded corners=2pt,align=center,inner sep=3pt,minimum height=10mm},
-  zone/.style={draw=reportblue!50,fill=reportlight,rounded corners=3pt},
-  subzone/.style={draw=reportblue!30,fill=white,fill opacity=0.55,rounded corners=2pt},
-  zonetitle/.style={anchor=west,font=\scriptsize\bfseries,text=reportblue},
-  lbl/.style={font=\scriptsize,text=reportblue,inner sep=2pt},
-  flow/.style={-{Latex[length=1.7mm]},semithick,draw=reportblue},
-  deny/.style={-{Latex[length=1.7mm]},semithick,dashed,draw=red!65!black}
-}
-% \icocard{icon}{tiêu đề}{mô tả}: icon bên trái; \icotop: icon phía trên (thẻ hẹp).
-\newcommand{\diagramicon}[1]{\includegraphics[width=4.6mm,height=4.6mm,keepaspectratio]{icons/#1.png}}
-\newcommand{\icocard}[3]{\makebox[\linewidth][l]{\renewcommand{\arraystretch}{1}%
-  $\vcenter{\hbox{\diagramicon{#1}}}$\hspace{1.3mm}%
-  $\vcenter{\hbox{\begin{tabular}{@{}l@{}}\textbf{#2}\\#3\end{tabular}}}$}}
-\newcommand{\icotop}[3]{\diagramicon{#1}\\[1pt]\textbf{#2}\\#3}
 \captionsetup{font=small,labelfont=bf,labelsep=period}
 \renewcommand{\arraystretch}{1.18}
 \setlength{\LTpre}{0.5em}

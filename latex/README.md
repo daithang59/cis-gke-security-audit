@@ -47,9 +47,9 @@ report/
 │   ├── control-inventory.csv     # Danh mục đối chiếu CIS đầy đủ
 │   └── *.tex                     # Bảng Level 1 tham khảo (không in)
 ├── figures/
-│   ├── manual-workflow.tex       # Hình 2.1 — TikZ
-│   ├── automated-workflow.tex    # Hình 2.2 — TikZ
-│   └── remote-workflow.tex       # Hình 2.3 — TikZ
+│   ├── *.drawio                  # Nguồn 13 sơ đồ (Hình 2.1–2.3, 3.1–3.10), mở bằng draw.io
+│   ├── *.pdf                     # Bản xuất từ .drawio, được chèn vào báo cáo
+│   └── ch4-*.png                 # Ảnh chụp bằng chứng Chương IV
 └── build/                        # (gitignored) Chứa PDF đầu ra
 ```
 
@@ -64,23 +64,22 @@ Chương III (Kiến trúc) và IV (Thực nghiệm) đã có file nguồn với
 \include{chapters/chapter04}
 ```
 
-## Thêm hình draw.io
+## Sửa sơ đồ draw.io
 
-Báo cáo dùng macro `\placeholderfig` với `\IfFileExists`:
+Quy chuẩn chung: khổ ngang 594 px, font Arial, tiêu đề khối 13 px đậm, nội dung 12 px, icon 24 px.
+Khi chèn vào báo cáo, tiêu đề in khoảng 9,8 pt và nội dung khoảng 9 pt ở mọi hình.
 
-1. Vẽ sơ đồ bằng draw.io
-2. **Export → PDF** (không chọn crop)
-3. Đặt file vào `report/figures/` đúng tên:
+| Màu khối | Ý nghĩa |
+|----------|---------|
+| Xanh nhạt | Bước xử lý, công cụ, danh tính |
+| Trắng | Thành phần, tài nguyên |
+| Xanh lá / đỏ / vàng / tím / xám | PASS, cho phép / FAIL, bị chặn / REVIEW, cần duyệt / ERROR / N/A |
 
-| Tên file | Hình | Chương |
-|----------|------|--------|
-| `system-architecture.pdf` | Kiến trúc tổng thể | III |
-| `system-workflow.pdf` | Luồng end-to-end | III |
-| `audit-engine-architecture.pdf` | Chi tiết Audit Engine | III |
-| `sa-hardening-before-after.pdf` | Before/after SA | IV |
-| `networkpolicy-before-after.pdf` | Before/after NetworkPolicy | IV |
+Mũi tên liền là luồng bình thường, đỏ nét đứt là luồng bị chặn, vàng nét đứt là thay đổi cần phê duyệt.
 
-4. Build lại → hình tự thay placeholder, không cần sửa LaTeX.
+1. Mở `figures/<tên>.drawio`, sửa và giữ nguyên khổ ngang 594 px.
+2. Xuất PDF có crop: `draw.io -x -f pdf --crop -o figures/<tên>.pdf figures/<tên>.drawio`
+3. Build lại báo cáo.
 
 ## Sáu CIS Controls trong phạm vi
 
